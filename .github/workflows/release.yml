@@ -87,7 +87,7 @@ jobs:
 
   build-macos-installer:
     needs: prepare-manifest
-    runs-on: macos-15-intel
+    runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -98,17 +98,22 @@ jobs:
           name: prod-manifest
           path: dist
 
-      - name: Build macOS Installer (.pkg)
+      - name: Install genisoimage
         run: |
-          chmod +x installers/macos/build-pkg.sh installers/macos/uninstall-macos.sh
-          bash installers/macos/build-pkg.sh "${{ needs.prepare-manifest.outputs.version }}" dist/manifest.xml release-artifacts
+          sudo apt-get update
+          sudo apt-get install -y genisoimage
+
+      - name: Build macOS Installer (.dmg)
+        run: |
+          chmod +x installers/macos/build-dmg.sh
+          bash installers/macos/build-dmg.sh "${{ needs.prepare-manifest.outputs.version }}" dist/manifest.xml release-artifacts
           ls -lh release-artifacts
 
       - name: Upload macOS installer artifact
         uses: actions/upload-artifact@v4
         with:
           name: installer-macos
-          path: release-artifacts/ExcelChordDiagrams-Installer-macos.pkg
+          path: release-artifacts/ExcelChordDiagrams-Installer-macos.dmg
 
   publish-release:
     needs: [prepare-manifest, build-windows-installer, build-macos-installer]
@@ -123,7 +128,7 @@ jobs:
       - name: Generate SHA256 checksums
         working-directory: release-bundle
         run: |
-          sha256sum ExcelChordDiagrams-Setup-win.exe ExcelChordDiagrams-Installer-macos.pkg manifest.xml > SHA256SUMS.txt
+          sha256sum ExcelChordDiagrams-Setup-win.exe ExcelChordDiagrams-Installer-macos.dmg manifest.xml > SHA256SUMS.txt
           cat SHA256SUMS.txt
 
       - name: Create GitHub Release
@@ -138,10 +143,10 @@ jobs:
             | Система / Platform | Файл / Asset | Як встановити / How to install |
             | --- | --- | --- |
             | **Windows** (Excel Desktop) | `ExcelChordDiagrams-Setup-win.exe` | Запустіть інсталятор (права адміна не потрібні) та перезапустіть Excel. / Run the installer (no admin rights required) and restart Excel. |
-            | **macOS** (Excel Desktop) | `ExcelChordDiagrams-Installer-macos.pkg` | Відкрийте `.pkg` (ПКМ → Відкрити) та перезапустіть Excel. / Open `.pkg` (right-click → Open) and restart Excel. |
+            | **macOS** (Excel Desktop) | `ExcelChordDiagrams-Installer-macos.dmg` | Відкрийте `.dmg`, натисніть ПКМ по **Install Excel Chord Diagrams.app → Відкрити** та перезапустіть Excel. / Open `.dmg`, right-click **Install Excel Chord Diagrams.app → Open**, and restart Excel. |
             | **Excel for the Web / Linux** | `manifest.xml` | В Excel Web: *Надбудови → Додаткові надбудови → Мої надбудови → Завантажити мою надбудову*. / In Excel Web: *Add-ins → Manage My Add-ins → Upload My Add-in*. |
           files: |
             release-bundle/ExcelChordDiagrams-Setup-win.exe
-            release-bundle/ExcelChordDiagrams-Installer-macos.pkg
+            release-bundle/ExcelChordDiagrams-Installer-macos.dmg
             release-bundle/manifest.xml
             release-bundle/SHA256SUMS.txt

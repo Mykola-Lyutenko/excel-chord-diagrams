@@ -35,12 +35,12 @@ No Node.js, local server, or administrator privileges required.
 
 ### macOS (Excel Desktop)
 
-1. Download **`ExcelChordDiagrams-Installer-macos.pkg`**.
-2. Right-click the `.pkg` file → **Open** (to bypass Gatekeeper for unsigned packages) and complete installation.
+1. Download **`ExcelChordDiagrams-Installer-macos.dmg`**.
+2. Open the `.dmg`, right-click **`Install Excel Chord Diagrams.app`** → **Open** (to bypass Gatekeeper for unsigned apps).
 3. Restart Microsoft Excel.
 4. Open **Insert → Add-ins → My Add-ins** (or **Home → Chord Diagrams**).
 
-**Uninstall**: Run `/Library/Application Support/ExcelChordDiagrams/Uninstall Excel Chord Diagrams.command` and restart Excel.
+**Uninstall**: Open the `.dmg` and run **`Uninstall Excel Chord Diagrams.app`** (or delete `~/Library/Containers/com.microsoft.Excel/Data/Documents/wef/excel-chord-diagrams.xml`) and restart Excel.
 
 ### Excel for the Web / Linux
 
@@ -144,7 +144,7 @@ npm run build:pages   # Build static GitHub Pages bundle + production manifest.x
 
 1. Enable **Settings → Pages → Source: GitHub Actions** in your repository once.
 2. Push to `main` to deploy the static add-in to GitHub Pages.
-3. Tag and push a version to automatically build and publish Windows `.exe`, macOS `.pkg`, and `manifest.xml` to **GitHub Releases**:
+3. Tag and push a version to automatically build and publish Windows `.exe`, macOS `.dmg`, and `manifest.xml` to **GitHub Releases**:
 
 ```bash
 git tag v1.0.0

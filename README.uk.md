@@ -35,12 +35,12 @@ Node.js, локальний сервер і права адміністрато�
 
 ### macOS (Настільний Excel)
 
-1. Завантажте **`ExcelChordDiagrams-Installer-macos.pkg`**.
-2. Натисніть правою кнопкою по файлу `.pkg` → **Відкрити** (для обходу Gatekeeper для непідписаного пакета) та завершіть встановлення.
+1. Завантажте **`ExcelChordDiagrams-Installer-macos.dmg`**.
+2. Відкрийте `.dmg`, натисніть правою кнопкою по **`Install Excel Chord Diagrams.app`** → **Відкрити** (для обходу Gatekeeper для непідписаних застосунків).
 3. Перезапустіть Microsoft Excel.
 4. Відкрийте **Вставлення → Надбудови → Мої надбудови** (або **Основне → Сітки акордів**).
 
-**Видалення**: запустіть `/Library/Application Support/ExcelChordDiagrams/Uninstall Excel Chord Diagrams.command` і перезапустіть Excel.
+**Видалення**: відкрийте `.dmg` і запустіть **`Uninstall Excel Chord Diagrams.app`** (або видаліть `~/Library/Containers/com.microsoft.Excel/Data/Documents/wef/excel-chord-diagrams.xml`) і перезапустіть Excel.
 
 ### Excel for the Web / Linux
 
@@ -144,7 +144,7 @@ npm run build:pages   # Збірка статики для GitHub Pages + produc
 
 1. Одноразово увімкніть у репозиторії **Settings → Pages → Source: GitHub Actions**.
 2. Зробіть `git push` у `main` — GitHub Actions автоматично опублікує файли на GitHub Pages.
-3. Створіть і відправте тег версії — GitHub Actions автоматично збере й прикріпить до **GitHub Releases** інсталятори `ExcelChordDiagrams-Setup-win.exe`, `ExcelChordDiagrams-Installer-macos.pkg` і `manifest.xml`:
+3. Створіть і відправте тег версії — GitHub Actions автоматично збере й прикріпить до **GitHub Releases** інсталятори `ExcelChordDiagrams-Setup-win.exe`, `ExcelChordDiagrams-Installer-macos.dmg` і `manifest.xml`:
 
 ```bash
 git tag v1.0.0
