@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Майстер векторного PDF — Excel Chord Diagrams</title>
+  <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+  <link rel="stylesheet" href="./pdfStudio.css" />
+</head>
+<body>
+  <div class="studio-shell">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="topbar-brand">
+        <span class="topbar-icon">📄</span>
+        <div>
+          <div class="topbar-title">Майстер векторного PDF</div>
+          <div id="studio-stats" class="topbar-sub">Завантаження...</div>
+        </div>
+      </div>
+
+      <div class="topbar-tools">
+        <label class="inline-check" title="Показувати пунктирні лінії полів у прев'ю (не друкуються в PDF)">
+          <input id="opt-show-guides" type="checkbox" checked />
+          <span>Лінії полів</span>
+        </label>
+
+        <select id="opt-preview-zoom" class="zoom-select" title="Масштаб перегляду">
+          <option value="fit">Підігнати</option>
+          <option value="0.5">50%</option>
+          <option value="0.75">75%</option>
+          <option value="1">100%</option>
+          <option value="1.25">125%</option>
+          <option value="1.5">150%</option>
+        </select>
+
+        <button id="btn-studio-print" class="btn btn-sec" type="button" title="Системний друк (чистий векторний SVG)">
+          🖨 Друк
+        </button>
+        <button id="btn-studio-save" class="btn btn-primary" type="button">
+          ⬇ Зберегти векторний PDF
+        </button>
+      </div>
+    </header>
+
+    <div id="studio-status" class="studio-status hidden" role="status" aria-live="polite"></div>
+
+    <!-- Main Split Workspace -->
+    <div class="studio-body">
+      <!-- Left Settings Sidebar -->
+      <aside class="controls-panel">
+        <!-- 1. Data Scope -->
+        <section class="ctrl-section">
+          <div class="sec-title">1. Область даних</div>
+          <select id="st-scope" class="full-select">
+            <option value="auto">Авто (виділення або весь аркуш)</option>
+            <option value="sheet">Весь аркуш</option>
+            <option value="selection">Лише виділена область</option>
+          </select>
+          <div id="st-scope-hint" class="ctrl-hint">—</div>
+        </section>
+
+        <!-- 2. Paper Format -->
+        <section class="ctrl-section">
+          <div class="sec-title">2. Формат паперу</div>
+          <div class="mode-tabs" id="st-paper-mode-tabs">
+            <button type="button" class="mode-tab" data-mode="content">За виділенням</button>
+            <button type="button" class="mode-tab active" data-mode="standard">Стандарт</button>
+            <button type="button" class="mode-tab" data-mode="custom">Власний</button>
+            <button type="button" class="mode-tab" data-mode="combined">Комбінований</button>
+          </div>
+
+          <!-- Content-sized info -->
+          <div id="pane-paper-content" class="paper-subpane hidden">
+            <div class="ctrl-hint">
+              Розмір аркуша PDF визначається автоматично точно за габаритами виділеної таблиці плюс задані поля (1 цільний аркуш без розривів).
+            </div>
+          </div>
+
+          <!-- Standard ISO / US / ANSI / ARCH -->
+          <div id="pane-paper-standard" class="paper-subpane">
+            <label class="field-label">
+              <span>Стандарт (ISO / US / ANSI / ARCH)</span>
+              <select id="st-std-format" class="full-select"></select>
+            </label>
+            <div class="orient-row">
+              <button type="button" class="orient-btn active" id="st-orient-p" data-orient="portrait">▯ Книжкова</button>
+              <button type="button" class="orient-btn" id="st-orient-l" data-orient="landscape">▭ Альбомна</button>
+            </div>
+          </div>
+
+          <!-- Custom dimensions -->
+          <div id="pane-paper-custom" class="paper-subpane hidden">
+            <div class="custom-size-row">
+              <label class="mini-field">
+                <span>Ширина</span>
+                <input id="st-custom-w" type="number" min="10" max="5000" step="1" value="210" />
+              </label>
+              <button id="btn-swap-custom" class="btn-swap" type="button" title="Поміняти ширину і висоту">⇄</button>
+              <label class="mini-field">
+                <span>Висота</span>
+                <input id="st-custom-h" type="number" min="10" max="5000" step="1" value="297" />
+              </label>
+              <label class="mini-field unit-col">
+                <span>Од.</span>
+                <select id="st-custom-unit">
+                  <option value="mm">мм</option>
+                  <option value="cm">см</option>
+                  <option value="in">in</option>
+                  <option value="pt">pt</option>
+                </select>
+              </label>
+            </div>
+          </div>
+
+          <!-- Combined formats -->
+          <div id="pane-paper-combined" class="paper-subpane hidden">
+            <label class="field-label">
+              <span>Спосіб комбінування</span>
+              <select id="st-comb-strategy" class="full-select">
+                <option value="tile">Кратний аркуш (N × M, напр. A4×3)</option>
+                <option value="join_horizontal">Стикувати горизонтально (Формат 1 + 2)</option>
+                <option value="join_vertical">Стикувати вертикально (Формат 1 + 2)</option>
+                <option value="mix_axes">Ширина формату 1 × Висота формату 2</option>
+              </select>
+            </label>
+
+            <div class="comb-block">
+              <span class="sub-label">Основний формат</span>
+              <div class="comb-format-row">
+                <select id="st-comb-f1"></select>
+                <select id="st-comb-o1" title="Орієнтація">
+                  <option value="portrait">Книж.</option>
+                  <option value="landscape">Альб.</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="comb-tile-wrap" class="comb-tile-row">
+              <label class="mini-field">
+                <span>По ширині (×)</span>
+                <input id="st-comb-cols" type="number" min="1" max="8" step="1" value="2" />
+              </label>
+              <label class="mini-field">
+                <span>По висоті (×)</span>
+                <input id="st-comb-rows" type="number" min="1" max="8" step="1" value="1" />
+              </label>
+            </div>
+
+            <div id="comb-second-wrap" class="comb-block hidden">
+              <span class="sub-label">Другий формат</span>
+              <div class="comb-format-row">
+                <select id="st-comb-f2"></select>
+                <select id="st-comb-o2" title="Орієнтація">
+                  <option value="portrait">Книж.</option>
+                  <option value="landscape">Альб.</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div id="st-paper-summary" class="size-pill">—</div>
+        </section>
+
+        <!-- 3. Margins -->
+        <section class="ctrl-section">
+          <div class="sec-head-row">
+            <span class="sec-title">3. Поля сторінки</span>
+            <select id="st-margin-unit" class="compact-select" title="Одиниці полів">
+              <option value="mm">мм</option>
+              <option value="cm">см</option>
+              <option value="in">in</option>
+              <option value="pt">pt</option>
+            </select>
+          </div>
+          <div class="preset-chips">
+            <button type="button" class="chip-btn" data-margin-mm="0">0</button>
+            <button type="button" class="chip-btn" data-margin-mm="5">5 мм</button>
+            <button type="button" class="chip-btn" data-margin-mm="10">10 мм</button>
+            <button type="button" class="chip-btn" data-margin-mm="15">15 мм</button>
+            <button type="button" class="chip-btn" data-margin-mm="20">20 мм</button>
+          </div>
+          <div class="margins-grid">
+            <label class="mini-field">
+              <span>Верх</span>
+              <input id="st-m-top" type="number" min="0" max="200" step="0.5" value="10" />
+            </label>
+            <label class="mini-field">
+              <span>Право</span>
+              <input id="st-m-right" type="number" min="0" max="200" step="0.5" value="10" />
+            </label>
+            <label class="mini-field">
+              <span>Низ</span>
+              <input id="st-m-bottom" type="number" min="0" max="200" step="0.5" value="10" />
+            </label>
+            <label class="mini-field">
+              <span>Ліво</span>
+              <input id="st-m-left" type="number" min="0" max="200" step="0.5" value="10" />
+            </label>
+          </div>
+        </section>
+
+        <!-- 4. Scale & Alignment on Sheet -->
+        <section class="ctrl-section">
+          <div class="sec-title">4. Масштаб і вирівнювання</div>
+          <label class="field-label">
+            <span>Масштабування</span>
+            <select id="st-scale-mode" class="full-select">
+              <option value="fit_width">Вписати ширину в сторінку</option>
+              <option value="fill_width">Розтягнути на всю ширину</option>
+              <option value="fit_page">Вписати все на 1 сторінку</option>
+              <option value="custom">Власний масштаб (%)</option>
+            </select>
+          </label>
+
+          <div id="st-custom-scale-wrap" class="scale-slider-row hidden">
+            <input id="st-scale-range" type="range" min="25" max="250" step="5" value="100" />
+            <div class="scale-num-box">
+              <input id="st-scale-num" type="number" min="25" max="300" step="5" value="100" />
+              <span>%</span>
+            </div>
+          </div>
+
+          <div id="st-align-block" class="align-block">
+            <div class="align-info">
+              <span class="sub-label">Вирівнювання на аркуші</span>
+              <div id="st-align-label" class="ctrl-hint">Зверху ліворуч</div>
+            </div>
+            <div class="align-matrix" id="st-align-matrix" role="group" aria-label="Вирівнювання друкованої області">
+              <button type="button" class="align-cell" data-h="left" data-v="top" title="Зверху ліворуч">↖</button>
+              <button type="button" class="align-cell" data-h="center" data-v="top" title="Зверху по центру">↑</button>
+              <button type="button" class="align-cell" data-h="right" data-v="top" title="Зверху праворуч">↗</button>
+              <button type="button" class="align-cell" data-h="left" data-v="center" title="По центру ліворуч">←</button>
+              <button type="button" class="align-cell" data-h="center" data-v="center" title="По центру аркуша">•</button>
+              <button type="button" class="align-cell" data-h="right" data-v="center" title="По центру праворуч">→</button>
+              <button type="button" class="align-cell" data-h="left" data-v="bottom" title="Знизу ліворуч">↙</button>
+              <button type="button" class="align-cell" data-h="center" data-v="bottom" title="Знизу по центру">↓</button>
+              <button type="button" class="align-cell" data-h="right" data-v="bottom" title="Знизу праворуч">↘</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. Borders & Appearance -->
+        <section class="ctrl-section">
+          <div class="sec-title">5. Межі клітинок та вигляд</div>
+          <label class="field-label">
+            <span>Межі клітинок</span>
+            <select id="st-border-mode" class="full-select">
+              <option value="none">Не друкувати межі</option>
+              <option value="gridlines">Тонка сітка всіх клітинок</option>
+              <option value="excel">Лише рамки з Excel</option>
+              <option value="both">Сітка + рамки з Excel</option>
+            </select>
+          </label>
+
+          <label class="field-label">
+            <span>Тема сіток у PDF</span>
+            <select id="st-theme" class="full-select">
+              <option value="current">Як у налаштуваннях</option>
+              <option value="light">Світла (кольорова)</option>
+              <option value="print-bw">ЧБ для друку</option>
+              <option value="dark">Темна</option>
+              <option value="transparent">Прозора</option>
+            </select>
+          </label>
+
+          <label class="inline-check">
+            <input id="st-page-numbers" type="checkbox" checked />
+            <span>Нумерація сторінок (для багатосторінкових)</span>
+          </label>
+
+          <button id="btn-reset-overrides" class="btn btn-sec btn-small hidden" type="button">
+            Скинути окремі формати сторінок
+          </button>
+        </section>
+      </aside>
+
+      <!-- Right Live Vector Preview Area -->
+      <main class="preview-stage" id="preview-stage">
+        <div id="preview-pages" class="preview-pages"></div>
+      </main>
+    </div>
+  </div>
+
+  <script type="module" src="./pdfStudio.ts"></script>
+</body>
+</html>

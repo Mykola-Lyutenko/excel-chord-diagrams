@@ -1,0 +1,196 @@
+import type {
+  ActiveInstrumentConfig,
+  NotationSystem,
+  RenderConfig,
+} from "../chords/types";
+import { DEFAULT_RENDER_CONFIG } from "../chords/types";
+import {
+  DEFAULT_INSTRUMENT_CONFIG,
+  detectTuningId,
+  getDefaultInstrumentConfig,
+  INSTRUMENT_PROFILES,
+} from "../chords/voicings/instruments";
+import {
+  DEFAULT_PDF_EXPORT_OPTIONS,
+  DEFAULT_PDF_MARGINS,
+  type PdfExportOptions,
+} from "../pdf/vectorPdfExporter";
+import { DEFAULT_PAPER_SIZE_SPEC } from "../pdf/paperFormats";
+
+export type OutputModePreference =
+  | "auto"
+  | "local_image"
+  | "ooxml_tunnel"
+  | "xml_svg"
+  | "shape_image";
+
+export interface PluginSettings {
+  instrument: ActiveInstrumentConfig;
+  notation: NotationSystem;
+  renderConfig: RenderConfig;
+  optimizeProgression: boolean;
+  /** Optimize chord transitions across contiguous chord cells in the selected range (row-by-row) */
+  optimizeAcrossCells: boolean;
+  loopWeight: number;
+  autoResizeCells: boolean;
+  targetRowHeightPt: number;
+  preferFlatsOnTranspose: boolean;
+  outputMode: OutputModePreference;
+  pdfOptions: PdfExportOptions;
+}
+
+export const DEFAULT_PLUGIN_SETTINGS: PluginSettings = {
+  instrument: {
+    ...DEFAULT_INSTRUMENT_CONFIG,
+    tuningMidi: [...DEFAULT_INSTRUMENT_CONFIG.tuningMidi],
+  },
+  notation: "intl",
+  renderConfig: { ...DEFAULT_RENDER_CONFIG },
+  optimizeProgression: true,
+  optimizeAcrossCells: true,
+  loopWeight: 0.25,
+  autoResizeCells: true,
+  targetRowHeightPt: 78,
+  preferFlatsOnTranspose: false,
+  outputMode: "auto",
+  pdfOptions: { ...DEFAULT_PDF_EXPORT_OPTIONS },
+};
+
+const STORAGE_KEY = "excel-chord-diagrams:settings:v1";
+const WORKBOOK_SETTING_KEY = "xcd_settings_v1";
+
+function sanitizeInstrument(
+  raw: Partial<ActiveInstrumentConfig> | undefined
+): ActiveInstrumentConfig {
+  if (!raw || !raw.instrumentId || !(raw.instrumentId in INSTRUMENT_PROFILES)) {
+    return {
+      ...DEFAULT_INSTRUMENT_CONFIG,
+      tuningMidi: [...DEFAULT_INSTRUMENT_CONFIG.tuningMidi],
+    };
+  }
+  const def = getDefaultInstrumentConfig(raw.instrumentId);
+  const profile = INSTRUMENT_PROFILES[raw.instrumentId];
+  if (profile.kind === "piano") {
+    return def;
+  }
+  const midi =
+    Array.isArray(raw.tuningMidi) && raw.tuningMidi.length === profile.stringCount
+      ? raw.tuningMidi.map((n) => Number(n))
+      : [...def.tuningMidi];
+  return {
+    instrumentId: raw.instrumentId,
+    tuningId: detectTuningId(raw.instrumentId, midi),
+    tuningMidi: midi,
+  };
+}
+
+function sanitizePdfOptions(raw: Partial<PdfExportOptions> | undefined): PdfExportOptions {
+  if (!raw || typeof raw !== "object") {
+    return {
+      ...DEFAULT_PDF_EXPORT_OPTIONS,
+      paper: {
+        ...DEFAULT_PAPER_SIZE_SPEC,
+        combined: { ...DEFAULT_PAPER_SIZE_SPEC.combined },
+      },
+      margins: { ...DEFAULT_PDF_MARGINS },
+    };
+  }
+  return {
+    ...DEFAULT_PDF_EXPORT_OPTIONS,
+    ...raw,
+    paper: {
+      ...DEFAULT_PAPER_SIZE_SPEC,
+      ...(raw.paper ?? {}),
+      combined: {
+        ...DEFAULT_PAPER_SIZE_SPEC.combined,
+        ...(raw.paper?.combined ?? {}),
+      },
+    },
+    margins: {
+      ...DEFAULT_PDF_MARGINS,
+      ...(raw.margins ?? {}),
+    },
+  };
+}
+
+function mergeSettings(partial: Partial<PluginSettings> | null | undefined): PluginSettings {
+  if (!partial || typeof partial !== "object") {
+    return {
+      ...DEFAULT_PLUGIN_SETTINGS,
+      instrument: sanitizeInstrument(undefined),
+      renderConfig: { ...DEFAULT_RENDER_CONFIG },
+      pdfOptions: sanitizePdfOptions(undefined),
+    };
+  }
+  return {
+    ...DEFAULT_PLUGIN_SETTINGS,
+    ...partial,
+    instrument: sanitizeInstrument(partial.instrument),
+    renderConfig: {
+      ...DEFAULT_RENDER_CONFIG,
+      ...(partial.renderConfig ?? {}),
+    },
+    pdfOptions: sanitizePdfOptions(partial.pdfOptions),
+  };
+}
+
+export function loadLocalSettings(): PluginSettings {
+  try {
+    const raw = globalThis.localStorage?.getItem(STORAGE_KEY);
+    if (!raw) return mergeSettings(null);
+    return mergeSettings(JSON.parse(raw) as Partial<PluginSettings>);
+  } catch {
+    return mergeSettings(null);
+  }
+}
+
+export function saveLocalSettings(settings: PluginSettings): void {
+  try {
+    globalThis.localStorage?.setItem(STORAGE_KEY, JSON.stringify(settings));
+  } catch {
+    // Ignore storage quota / sandbox restrictions
+  }
+}
+
+/**
+ * Loads workbook-scoped settings if saved in the `.xlsx`, falling back to `localStorage` defaults.
+ */
+export async function loadEffectiveSettings(): Promise<PluginSettings> {
+  const local = loadLocalSettings();
+  if (typeof Excel === "undefined" || !Excel.run) {
+    return local;
+  }
+
+  try {
+    return await Excel.run(async (context) => {
+      const setting = context.workbook.settings.getItemOrNullObject(WORKBOOK_SETTING_KEY);
+      setting.load(["isNullObject", "value"]);
+      await context.sync();
+
+      if (setting.isNullObject || typeof setting.value !== "string") {
+        return local;
+      }
+      return mergeSettings(JSON.parse(setting.value) as Partial<PluginSettings>);
+    });
+  } catch {
+    return local;
+  }
+}
+
+/**
+ * Saves settings both to `localStorage` and inside the current `.xlsx` workbook (`Workbook.settings`).
+ */
+export async function persistSettings(settings: PluginSettings): Promise<void> {
+  saveLocalSettings(settings);
+  if (typeof Excel === "undefined" || !Excel.run) {
+    return;
+  }
+  try {
+    await Excel.run(async (context) => {
+      context.workbook.settings.add(WORKBOOK_SETTING_KEY, JSON.stringify(settings));
+      await context.sync();
+    });
+  } catch {
+    // Non-fatal if workbook is read-only
+  }
+}

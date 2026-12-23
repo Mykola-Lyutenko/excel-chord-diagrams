@@ -1,0 +1,147 @@
+name: Build & Publish Release Installers
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release tag (e.g. v1.0.0)"
+        required: true
+        default: "v1.0.0"
+
+permissions:
+  contents: write
+
+jobs:
+  prepare-manifest:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.meta.outputs.tag }}
+      version: ${{ steps.meta.outputs.version }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Resolve version
+        id: meta
+        shell: bash
+        run: |
+          TAG="${{ github.event.inputs.version || github.ref_name }}"
+          VER="${TAG#v}"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version=$VER" >> "$GITHUB_OUTPUT"
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: "npm"
+
+      - name: Install & Test
+        run: |
+          npm ci
+          npm test
+
+      - name: Generate production manifest.xml
+        env:
+          ADDIN_BASE_URL: https://mykola-lyutenko.github.io/excel-chord-diagrams
+          ADDIN_VERSION: ${{ steps.meta.outputs.version }}
+        run: node scripts/generate-manifest.mjs --out dist/manifest.xml
+
+      - name: Upload manifest artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: prod-manifest
+          path: dist/manifest.xml
+
+  build-windows-installer:
+    needs: prepare-manifest
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download production manifest
+        uses: actions/download-artifact@v4
+        with:
+          name: prod-manifest
+          path: dist
+
+      - name: Compile Windows Installer (.exe) with Inno Setup 6
+        shell: pwsh
+        run: |
+          $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) {
+            choco install innosetup -y --no-progress
+          }
+          & $iscc "/DAppVersion=${{ needs.prepare-manifest.outputs.version }}" "installers\windows\installer.iss"
+          Get-ChildItem release-artifacts
+
+      - name: Upload Windows installer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: installer-windows
+          path: release-artifacts/ExcelChordDiagrams-Setup-win.exe
+
+  build-macos-installer:
+    needs: prepare-manifest
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download production manifest
+        uses: actions/download-artifact@v4
+        with:
+          name: prod-manifest
+          path: dist
+
+      - name: Build macOS Installer (.pkg)
+        run: |
+          chmod +x installers/macos/build-pkg.sh installers/macos/uninstall-macos.sh
+          bash installers/macos/build-pkg.sh "${{ needs.prepare-manifest.outputs.version }}" dist/manifest.xml release-artifacts
+          ls -lh release-artifacts
+
+      - name: Upload macOS installer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: installer-macos
+          path: release-artifacts/ExcelChordDiagrams-Installer-macos.pkg
+
+  publish-release:
+    needs: [prepare-manifest, build-windows-installer, build-macos-installer]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all release artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: release-bundle
+          merge-multiple: true
+
+      - name: Generate SHA256 checksums
+        working-directory: release-bundle
+        run: |
+          sha256sum ExcelChordDiagrams-Setup-win.exe ExcelChordDiagrams-Installer-macos.pkg manifest.xml > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ needs.prepare-manifest.outputs.tag }}
+          name: "Excel Chord Diagrams ${{ needs.prepare-manifest.outputs.tag }}"
+          generate_release_notes: true
+          body: |
+            ## Встановлення / Installation
+
+            | Система / Platform | Файл / Asset | Як встановити / How to install |
+            | --- | --- | --- |
+            | **Windows** (Excel Desktop) | `ExcelChordDiagrams-Setup-win.exe` | Запустіть інсталятор (права адміна не потрібні) та перезапустіть Excel. / Run the installer (no admin rights required) and restart Excel. |
+            | **macOS** (Excel Desktop) | `ExcelChordDiagrams-Installer-macos.pkg` | Відкрийте `.pkg` (ПКМ → Відкрити) та перезапустіть Excel. / Open `.pkg` (right-click → Open) and restart Excel. |
+            | **Excel for the Web / Linux** | `manifest.xml` | В Excel Web: *Надбудови → Додаткові надбудови → Мої надбудови → Завантажити мою надбудову*. / In Excel Web: *Add-ins → Manage My Add-ins → Upload My Add-in*. |
+          files: |
+            release-bundle/ExcelChordDiagrams-Setup-win.exe
+            release-bundle/ExcelChordDiagrams-Installer-macos.pkg
+            release-bundle/manifest.xml
+            release-bundle/SHA256SUMS.txt

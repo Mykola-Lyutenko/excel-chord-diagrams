@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Excel Chord Diagrams</title>
+  <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="shell">
+    <header class="app-header">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">🎸</span>
+        <div>
+          <h1>Chord Diagrams</h1>
+          <div id="host-badge" class="host-badge">Ініціалізація...</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Primary Actions -->
+    <section class="card actions-card">
+      <button id="btn-convert" class="btn btn-primary" type="button" disabled>
+        Перетворити виділення в сітки
+      </button>
+      <div class="btn-row">
+        <button id="btn-revert" class="btn btn-secondary" type="button" disabled>
+          Повернути текст
+        </button>
+        <button id="btn-undo" class="btn btn-secondary" type="button" disabled>
+          ↩ Скасувати <span id="undo-count" class="pill">0</span>
+        </button>
+      </div>
+      <div class="pdf-action-row">
+        <button id="btn-pdf-studio" class="btn btn-pdf" type="button" disabled title="Відкрити незалежний майстер векторного PDF із прев'ю, форматами паперу, полями, межами та вирівнюванням">
+          📄 Майстер векторного PDF
+        </button>
+        <button id="btn-export-pdf" class="btn btn-icon" type="button" disabled title="Швидкий експорт векторного PDF з поточними налаштуваннями">
+          ⬇
+        </button>
+      </div>
+    </section>
+
+    <!-- Instrument & Tuning Card -->
+    <section class="card instrument-card">
+      <div class="card-title">Інструмент і стрій</div>
+
+      <label class="field-row">
+        <span>Інструмент</span>
+        <select id="opt-instrument"></select>
+      </label>
+
+      <label id="tuning-preset-row" class="field-row">
+        <span>Стрій</span>
+        <select id="opt-tuning-preset"></select>
+      </label>
+
+      <div id="custom-tuning-wrap" class="custom-tuning-wrap">
+        <div id="string-tuners" class="string-tuners"></div>
+        <div class="tuning-shift-row">
+          <button id="btn-tune-down" class="btn btn-mini" type="button" title="Опустити всі струни на півтон">−½ тону</button>
+          <button id="btn-tune-up" class="btn btn-mini" type="button" title="Підняти всі струни на півтон">+½ тону</button>
+          <button id="btn-tune-reset" class="btn btn-mini" type="button" title="Повернути стандартний стрій">Скинути</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Status & Diagnostics -->
+    <div id="status-banner" class="status-banner hidden" role="status" aria-live="polite"></div>
+
+    <section id="diagnostics-card" class="card diagnostics-card hidden">
+      <div class="card-title">Попередження (<span id="diag-count">0</span>)</div>
+      <ul id="diag-list" class="diag-list"></ul>
+    </section>
+
+    <!-- Live Selection Inspector -->
+    <section class="card inspector-card">
+      <div class="inspector-header">
+        <span class="card-title">Інспектор клітинки</span>
+        <span id="inspector-addr" class="addr-pill">—</span>
+      </div>
+
+      <div id="inspector-empty" class="inspector-empty">
+        Виділіть клітинку з акордом, послідовністю чи знаками форми (напр. <code>Am7</code>, <code>|: Am F C G :| x2</code>, <code>[1.] Dm E7 :|</code>, <code>Coda</code>, <code>D.S. al Coda</code>).
+      </div>
+
+      <div id="inspector-body" class="inspector-body hidden">
+        <div id="inspector-svg" class="svg-stage"></div>
+
+        <div id="chord-chips" class="chord-chips"></div>
+
+        <div class="voicing-switcher">
+          <button id="btn-voicing-prev" class="btn btn-icon" type="button" title="Попередня аплікатура">◀</button>
+          <div id="voicing-label" class="voicing-label">—</div>
+          <button id="btn-voicing-next" class="btn btn-icon" type="button" title="Наступна аплікатура">▶</button>
+        </div>
+
+        <button id="btn-apply-voicing" class="btn btn-outline" type="button">
+          Застосувати аплікатуру до клітинки
+        </button>
+      </div>
+    </section>
+
+    <!-- Transposition -->
+    <section class="card">
+      <div class="card-title">Транспонування виділення</div>
+      <div class="transpose-row">
+        <button class="btn btn-secondary btn-tr" data-semi="-2" type="button" disabled>-2</button>
+        <button class="btn btn-secondary btn-tr" data-semi="-1" type="button" disabled>-1 півтон</button>
+        <button class="btn btn-secondary btn-tr" data-semi="1" type="button" disabled>+1 півтон</button>
+        <button class="btn btn-secondary btn-tr" data-semi="2" type="button" disabled>+2</button>
+      </div>
+    </section>
+
+    <!-- Settings Accordion -->
+    <details class="card settings-card">
+      <summary class="card-title">Налаштування</summary>
+      <div class="settings-body">
+        <div class="setting-group">
+          <div class="group-label">Послідовності (Вітербі)</div>
+          <label class="check-row">
+            <input id="opt-optimize" type="checkbox" checked />
+            <span>Оптимізувати переходи в послідовності</span>
+          </label>
+          <label class="check-row">
+            <input id="opt-across-cells" type="checkbox" checked />
+            <span>Враховувати сусідні клітинки рядка</span>
+          </label>
+        </div>
+
+        <div class="setting-group">
+          <div class="group-label">Музика</div>
+          <label class="field-row">
+            <span>Нотація</span>
+            <select id="opt-notation">
+              <option value="intl">Міжнародна (B / Bb)</option>
+              <option value="eu_h">Європейська (H / B)</option>
+            </select>
+          </label>
+          <label class="check-row">
+            <input id="opt-lefthand" type="checkbox" />
+            <span>Режим ліворукого гітариста</span>
+          </label>
+          <label class="check-row">
+            <input id="opt-flats" type="checkbox" />
+            <span>Бемолі при транспонуванні (Bb)</span>
+          </label>
+        </div>
+
+        <div class="setting-group">
+          <div class="group-label">Оформлення та вставка</div>
+          <label class="field-row">
+            <span>Тема сітки</span>
+            <select id="opt-theme">
+              <option value="light">Світла</option>
+              <option value="print-bw">ЧБ для друку</option>
+              <option value="dark">Темна</option>
+              <option value="transparent">Прозора</option>
+            </select>
+          </label>
+          <label class="field-row">
+            <span>Підпис строю</span>
+            <select id="opt-tuning-labels">
+              <option value="auto">Авто (нестандартний)</option>
+              <option value="always">Завжди</option>
+              <option value="never">Не показувати</option>
+            </select>
+          </label>
+          <label class="field-row">
+            <span>Якість PNG</span>
+            <select id="opt-dpr">
+              <option value="3">3× Hi-DPI (чіткий)</option>
+              <option value="2">2× Стандарт</option>
+            </select>
+          </label>
+          <label class="check-row">
+            <input id="opt-fingers" type="checkbox" checked />
+            <span>Показувати номери пальців</span>
+          </label>
+          <label class="check-row">
+            <input id="opt-notes" type="checkbox" />
+            <span>Показувати назви нот на точках</span>
+          </label>
+          <label class="check-row">
+            <input id="opt-root" type="checkbox" checked />
+            <span>Підсвічувати тоніку</span>
+          </label>
+          <label class="check-row">
+            <input id="opt-autoresize" type="checkbox" checked />
+            <span>Автопідгін висоти рядків</span>
+          </label>
+          <label class="field-row">
+            <span>Висота рядка без знаків (pt)</span>
+            <input id="opt-rowheight" type="number" min="40" max="200" step="2" value="78" />
+          </label>
+          <div class="field-hint">
+            Для рядків із вольтами, сеньйо, кодою чи ×2 висота збільшується автоматично, щоб сітки залишались однакового розміру.
+          </div>
+          <label class="field-row">
+            <span>Спосіб вставки</span>
+            <select id="opt-output-mode">
+              <option value="auto">Авто (В клітинку)</option>
+              <option value="local_image">LocalImage (В клітинку)</option>
+              <option value="ooxml_tunnel">OOXML Tunnel (В клітинку)</option>
+              <option value="xml_svg">SVG поверх клітинок</option>
+              <option value="shape_image">PNG поверх клітинок</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="setting-group">
+          <div class="group-label">Експорт у векторний PDF</div>
+          <label class="field-row">
+            <span>Область експорту</span>
+            <select id="opt-pdf-scope">
+              <option value="auto">Авто (виділення або аркуш)</option>
+              <option value="sheet">Весь аркуш</option>
+              <option value="selection">Лише виділення</option>
+            </select>
+          </label>
+          <label class="field-row">
+            <span>Швидкий формат</span>
+            <select id="opt-pdf-page">
+              <option value="content">За розміром виділення</option>
+              <option value="a4:portrait">A4 Книжкова</option>
+              <option value="a4:landscape">A4 Альбомна</option>
+              <option value="a3:landscape">A3 Альбомна</option>
+              <option value="letter:portrait">US Letter Книжкова</option>
+              <option value="custom_other" disabled>Інший (задано в Майстрі)</option>
+            </select>
+          </label>
+          <label class="field-row">
+            <span>Межі клітинок</span>
+            <select id="opt-pdf-borders">
+              <option value="none">Не друкувати</option>
+              <option value="gridlines">Тонка сітка</option>
+              <option value="excel">Лише рамки Excel</option>
+              <option value="both">Сітка + рамки Excel</option>
+            </select>
+          </label>
+          <label class="field-row">
+            <span>Тема у PDF</span>
+            <select id="opt-pdf-theme">
+              <option value="current">Як у налаштуваннях</option>
+              <option value="light">Світла (кольорова)</option>
+              <option value="print-bw">ЧБ для друку</option>
+              <option value="dark">Темна</option>
+              <option value="transparent">Прозора</option>
+            </select>
+          </label>
+          <div class="field-hint">
+            Усі формати ISO / US / ANSI / ARCH, власні та комбіновані розміри, поля, масштаб і вирівнювання — у «Майстрі векторного PDF».
+          </div>
+        </div>
+      </div>
+    </details>
+  </div>
+
+  <script type="module" src="./main.ts"></script>
+</body>
+</html>

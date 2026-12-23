@@ -1,0 +1,34 @@
+{
+  "name": "excel-chord-diagrams",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Microsoft Excel Office.js Add-in that converts chord notation and progressions into in-cell chord diagrams with 100% Vector PDF export.",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Mykola-Lyutenko/excel-chord-diagrams.git"
+  },
+  "homepage": "https://mykola-lyutenko.github.io/excel-chord-diagrams/",
+  "license": "MIT",
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc --noEmit && vite build",
+    "build:pages": "node scripts/build-pages.mjs",
+    "manifest:prod": "node scripts/generate-manifest.mjs",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "jspdf": "^4.2.1",
+    "jszip": "^3.10.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/office-js": "^1.0.510",
+    "typescript": "^5.8.2",
+    "vite": "^6.2.0",
+    "vitest": "^3.0.9"
+  }
+}
