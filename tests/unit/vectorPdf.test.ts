@@ -13,6 +13,7 @@ import {
   generateMultiRangeVectorPdf,
   generateVectorPdf,
   getStandardPaperFormat,
+  readPdfSheetSnapshot,
   renderPlannedPageHtml,
   resolvePaperDimensionsPt,
   resolvePdfGrid,
@@ -663,5 +664,66 @@ describe("Multi-Range Vector PDF Composition & Inter-Range Relative Alignment", 
     );
     expect(plan.pages.length).toBe(1);
     expect(plan.pages[0].blocks.length).toBe(2);
+  });
+
+  it("syncs sheet.name before reading when capturing selection scope in readPdfSheetSnapshot", async () => {
+    let sheetNameLoaded = false;
+    let sheetNameSynced = false;
+
+    const makeBorder = () => ({
+      style: "None",
+      weight: "Thin",
+      color: "#000000",
+      load: () => {},
+    });
+
+    const fakeRange = {
+      address: "Аркуш1!A1:A1",
+      rowCount: 1,
+      columnCount: 1,
+      values: [["G"]],
+      text: [["G"]],
+      valuesAsJson: [[{ type: "String", basicValue: "G" }]],
+      load: () => {},
+      getRow: () => ({ format: { rowHeight: 78, load: () => {} } }),
+      getColumn: () => ({ format: { columnWidth: 90, load: () => {} } }),
+      getCell: () => ({
+        format: {
+          horizontalAlignment: "Left",
+          verticalAlignment: "Bottom",
+          load: () => {},
+          fill: { color: "#FFFFFF", load: () => {} },
+          font: { bold: false, italic: false, size: 11, color: "#000000", load: () => {} },
+          borders: { getItem: () => makeBorder() },
+        },
+      }),
+    };
+
+    const fakeSheet = {
+      load(prop: string) {
+        if (prop === "name") sheetNameLoaded = true;
+      },
+      get name() {
+        if (!sheetNameSynced) {
+          throw new Error('Property "name" is not available before context.sync()');
+        }
+        return "Аркуш1";
+      },
+    };
+
+    const fakeCtx = {
+      workbook: {
+        worksheets: { getActiveWorksheet: () => fakeSheet },
+        getSelectedRange: () => fakeRange,
+      },
+      async sync() {
+        if (sheetNameLoaded) sheetNameSynced = true;
+      },
+    } as unknown as Excel.RequestContext;
+
+    const snap = await readPdfSheetSnapshot(fakeCtx, "selection");
+    expect(snap.sheetName).toBe("Аркуш1");
+    expect(snap.rangeAddress).toBe("Аркуш1!A1:A1");
+    expect(snap.cells[0][0].displayText).toBe("G");
   });
 });

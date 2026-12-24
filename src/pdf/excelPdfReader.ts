@@ -275,6 +275,7 @@ export async function readPdfSheetSnapshot(
     targetRange = used;
   } else if (scope === "selection") {
     targetRange = context.workbook.getSelectedRange();
+    await context.sync();
     trimTrailing = false;
   } else {
     const sel = context.workbook.getSelectedRange();
