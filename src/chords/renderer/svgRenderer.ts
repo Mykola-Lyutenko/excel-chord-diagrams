@@ -17,7 +17,10 @@ import {
   isActiveTuningReentrant,
   isStandardSixStringGuitar,
 } from "../voicings/instruments";
-import { PIANO_MAX_MIDI, PIANO_MIN_MIDI } from "../voicings/pianoVoicings";
+import {
+  computePianoKeyboardWindow,
+  isBlackMidi,
+} from "../voicings/pianoVoicings";
 import { hasHeaderNotationMarks } from "../parser/notationMarks";
 import {
   NOTATION_HEADER_H,
@@ -278,7 +281,8 @@ function renderFrettedChordGroup(
 }
 
 /**
- * Renders a crisp 2-octave piano keyboard chord diagram (C3..B4, 14 white keys + 10 black keys).
+ * Renders a crisp floating 2-octave piano keyboard chord diagram (fixed 14 white keys,
+ * anchored at C or F — or lowest white key fallback — so no chord is ever squashed).
  */
 function renderPianoChordGroup(
   chord: ChordSymbol,
@@ -288,35 +292,36 @@ function renderPianoChordGroup(
   offsetY: number
 ): string {
   const palette = CHORD_THEMES[config.theme] ?? CHORD_THEMES.light;
-  const activeMidi = new Set(voicing.midiNotes ?? []);
+  const midiList = voicing.midiNotes ?? [];
+  const activeMidi = new Set(midiList);
   const preferFlats = chord.rootName.includes("b");
+  const { startMidi, whiteCount } = computePianoKeyboardWindow(midiList);
 
   const padX = 14;
   const kbY = 58;
   const kbW = PIANO_CARD_W - padX * 2;
-  const whiteCount = 14;
   const whiteW = kbW / whiteCount;
   const whiteH = 108;
   const blackW = whiteW * 0.62;
   const blackH = 66;
 
-  const isBlackPc = (pc: number) => pc === 1 || pc === 3 || pc === 6 || pc === 8 || pc === 10;
-
-  // Build ordered key descriptors for C3 (48) .. B4 (71)
+  // Build ordered key descriptors for the floating 14-white-key window starting at `startMidi`
   const whiteKeys: Array<{ midi: number; pc: PitchClass; x: number }> = [];
   const blackKeys: Array<{ midi: number; pc: PitchClass; x: number }> = [];
 
   let wIdx = 0;
-  for (let m = PIANO_MIN_MIDI; m <= PIANO_MAX_MIDI; m++) {
-    const pc = (m % 12) as PitchClass;
-    if (!isBlackPc(pc)) {
+  let m = startMidi;
+  while (wIdx < whiteCount) {
+    const pc = (((m % 12) + 12) % 12) as PitchClass;
+    if (!isBlackMidi(m)) {
       whiteKeys.push({ midi: m, pc, x: padX + wIdx * whiteW });
       wIdx++;
-    } else {
+    } else if (wIdx > 0 && wIdx < whiteCount) {
       // Positioned cleanly straddling the gap between previous white key (wIdx - 1) and next (wIdx)
       const boundaryX = padX + wIdx * whiteW;
       blackKeys.push({ midi: m, pc, x: boundaryX - blackW / 2 });
     }
+    m++;
   }
 
   const parts: string[] = [];

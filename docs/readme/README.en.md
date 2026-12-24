@@ -108,7 +108,7 @@ Marks work both **alongside chords** (`Segno |: Cmaj9 C`, `[1.] Am7`, `G/B :| x2
 | **Guitars** | 6-String Guitar (Standard, Eb, D, Drop D, Double Drop D, Drop C, DADGAD, Open G/D/E), 7-String Classical (Open G), 7-String Electric, 8-String Guitar, Guitalele |
 | **Folk / Small** | Ukulele (High-G, Low-G, D-tuning, Baritone), Mandolin / 4-String Domra, 4-String Tenor Banjo / Bouzouki, 5-String Banjo, 3-String Domra, 3-String Balalaika |
 | **Bass** | 4-String Bass, 5-String Bass |
-| **Keyboards** | Piano / Synth (2-octave keyboard with inversions and voice leading) |
+| **Keyboards** | Piano / Synth (floating `C/F`-anchored 2-octave keyboard, 1-hand voicings up to 5 notes within a 9th, true slash inversions, and voice leading) |
 
 Tune individual strings or transpose the entire tuning by ±½ step directly in the taskpane.
 

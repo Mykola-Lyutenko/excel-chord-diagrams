@@ -1,18 +1,21 @@
 import { describe, expect, it } from "vitest";
 import {
   ALL_INSTRUMENTS,
+  computePianoKeyboardWindow,
   DEFAULT_RENDER_CONFIG,
+  enforceOneHandPianoSpan,
   findTuningPreset,
   getChordIntervals,
   getDefaultInstrumentConfig,
   optimizeProgression,
   parseCellText,
   parseChordSymbol,
-  PIANO_MAX_MIDI,
-  PIANO_MIN_MIDI,
+  PIANO_MAX_SPAN_SEMITONES,
+  PIANO_WHITE_KEY_COUNT,
   renderCellDiagramsSvgWithMetrics,
   renderSingleChordSvg,
   resolveChordVoicings,
+  SUPPORTED_QUALITY_KEYS,
   type ActiveInstrumentConfig,
 } from "../../src/chords";
 import { decodeAltText, encodeAltText } from "../../src/excel/altTextCodec";
@@ -39,9 +42,14 @@ describe("Multi-instrument & custom tuning CSP solver", () => {
           for (const v of voicings) {
             expect(v.frets).toHaveLength(0);
             expect(v.midiNotes && v.midiNotes.length).toBeGreaterThanOrEqual(3);
+            expect(v.midiNotes!.length).toBeLessThanOrEqual(5);
+            const span = Math.max(...v.midiNotes!) - Math.min(...v.midiNotes!);
+            expect(span).toBeLessThanOrEqual(PIANO_MAX_SPAN_SEMITONES);
+            const win = computePianoKeyboardWindow(v.midiNotes!);
+            expect(win.whiteCount).toBe(PIANO_WHITE_KEY_COUNT);
             for (const m of v.midiNotes!) {
-              expect(m).toBeGreaterThanOrEqual(PIANO_MIN_MIDI);
-              expect(m).toBeLessThanOrEqual(PIANO_MAX_MIDI);
+              expect(m).toBeGreaterThanOrEqual(win.startMidi);
+              expect(m).toBeLessThanOrEqual(win.endMidi);
               const iv = (((m - chord.root) % 12) + 12) % 12;
               expect(formula.allowed).toContain(iv);
             }
@@ -156,6 +164,103 @@ describe("Multi-instrument & custom tuning CSP solver", () => {
     expect(rendered.svg).toContain(">Am</text>");
     expect(rendered.svg).toContain("<rect ");
     expect(rendered.svg).toContain("<circle ");
+  });
+
+  it("enforces 1-hand piano rules (<=5 notes, <=9th/14st), clean slash inversions, and floating C/F keyboard window", () => {
+    const pianoCfg = getDefaultInstrumentConfig("piano");
+
+    // 1. Audit ALL 12 roots x ALL supported qualities on piano: <= 5 notes, <= 14 semitones, fits floating C/F window
+    const rootNames = ["C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"];
+    for (const r of rootNames) {
+      for (const q of SUPPORTED_QUALITY_KEYS) {
+        const token = q === "maj" ? r : `${r}${q}`;
+        const ch = parseChordSymbol(token);
+        if (!ch) continue;
+        const voicings = resolveChordVoicings(ch, pianoCfg);
+        expect(voicings.length, `No piano voicings for ${token}`).toBeGreaterThan(0);
+        for (const v of voicings) {
+          const notes = v.midiNotes!;
+          expect(notes.length, `${token} > 5 notes`).toBeLessThanOrEqual(5);
+          expect(
+            notes[notes.length - 1] - notes[0],
+            `${token} span > 14 semitones: [${notes.join(",")}]`
+          ).toBeLessThanOrEqual(14);
+          const win = computePianoKeyboardWindow(notes);
+          expect(win.whiteCount).toBe(14);
+          expect(win.startMidi % 12 === 0 || win.startMidi % 12 === 5).toBe(true);
+          expect(notes[0]).toBeGreaterThanOrEqual(win.startMidi);
+          expect(notes[notes.length - 1]).toBeLessThanOrEqual(win.endMidi);
+        }
+      }
+    }
+
+    // 2. Slash chords where bass IS in the chord: exact inversion, ZERO bass duplication!
+    const pcs = (notes: number[]) => notes.map((m) => ((m % 12) + 12) % 12);
+
+    const dOverFs = resolveChordVoicings(parseChordSymbol("D/F#")!, pianoCfg)[0].midiNotes!;
+    expect(dOverFs).toHaveLength(3); // F#, A, D (no duplicated F#)
+    expect(pcs(dOverFs)).toEqual([6, 9, 2]);
+    expect(dOverFs[2] - dOverFs[0]).toBe(8);
+
+    const cOverG = resolveChordVoicings(parseChordSymbol("C/G")!, pianoCfg)[0].midiNotes!;
+    expect(cOverG).toHaveLength(3); // G, C, E (no duplicated G)
+    expect(pcs(cOverG)).toEqual([7, 0, 4]);
+    expect(cOverG[2] - cOverG[0]).toBe(9);
+
+    const gOverB = resolveChordVoicings(parseChordSymbol("G/B")!, pianoCfg)[0].midiNotes!;
+    expect(gOverB).toHaveLength(3); // B, D, G (no duplicated B)
+    expect(pcs(gOverB)).toEqual([11, 2, 7]);
+    expect(gOverB[2] - gOverB[0]).toBe(8);
+
+    // 3. Slash chords where bass is NOT in the chord: closest upper inversion + bass at bottom, capped at 5 notes
+    const amOverG = resolveChordVoicings(parseChordSymbol("Am/G")!, pianoCfg)[0].midiNotes!;
+    expect(pcs(amOverG)).toEqual([7, 9, 0, 4]); // G + A-C-E
+    expect(amOverG[amOverG.length - 1] - amOverG[0]).toBe(9);
+
+    const cOverD = resolveChordVoicings(parseChordSymbol("C/D")!, pianoCfg)[0].midiNotes!;
+    expect(pcs(cOverD)).toEqual([2, 4, 7, 0]); // D + E-G-C
+    expect(cOverD[cOverD.length - 1] - cOverD[0]).toBe(10);
+
+    const gOverFs = resolveChordVoicings(parseChordSymbol("G/F#")!, pianoCfg)[0].midiNotes!;
+    expect(pcs(gOverFs)).toEqual([6, 7, 11, 2]); // F# + G-B-D
+    expect(gOverFs[gOverFs.length - 1] - gOverFs[0]).toBe(8);
+
+    const c9OverFs = resolveChordVoicings(parseChordSymbol("C9/F#")!, pianoCfg)[0].midiNotes!;
+    expect(c9OverFs.length).toBeLessThanOrEqual(5);
+    expect(c9OverFs[0] % 12).toBe(6); // F# strictly at bottom
+    expect(c9OverFs[c9OverFs.length - 1] - c9OverFs[0]).toBeLessThanOrEqual(14);
+
+    // 4. enforceOneHandPianoSpan folds notes > base + 14 down by an octave without altering lowest note
+    const folded = enforceOneHandPianoSpan([60, 64, 67, 71, 77]); // C4..F5 (17 semitones)
+    expect(folded[0]).toBe(60);
+    expect(folded).toEqual([60, 64, 65, 67, 71]);
+    expect(folded[folded.length - 1] - folded[0]).toBe(11);
+
+    // 5. Floating keyboard window C/F anchor + white-key fallback (including preceding white key for black bottom note)
+    expect(computePianoKeyboardWindow([59, 63, 66, 71, 73])).toEqual({
+      startMidi: 53, // F3..E5 covers B3..C#5 cleanly without clipping black keys!
+      endMidi: 76,
+      whiteCount: 14,
+    });
+    // Synthetic wide 20-semitone chord overflowing F3..E5 (76) -> falls back to lowest white key A3 (57)
+    expect(computePianoKeyboardWindow([57, 77])).toEqual({
+      startMidi: 57,
+      endMidi: 80 - 1, // 14 white keys starting at A3 -> G5 (79)
+      whiteCount: 14,
+    });
+    // Synthetic wide chord starting on black key A#3 (58) -> falls back to preceding white key A3 (57)
+    expect(computePianoKeyboardWindow([58, 78])).toEqual({
+      startMidi: 57,
+      endMidi: 79,
+      whiteCount: 14,
+    });
+
+    // 6. SVG renders every pressed note of a high B9 chord on its F-anchored floating keyboard
+    const b9 = parseChordSymbol("B9")!;
+    const b9Voicing = resolveChordVoicings(b9, pianoCfg)[0];
+    const b9Svg = renderSingleChordSvg(b9, b9Voicing, DEFAULT_RENDER_CONFIG, pianoCfg);
+    const dotCount = (b9Svg.match(/<circle /g) ?? []).length;
+    expect(dotCount).toBe(b9Voicing.midiNotes!.length);
   });
 
   it("renders adaptive widths for 3-string, 4-string, 7-string, and 8-string instruments", () => {
