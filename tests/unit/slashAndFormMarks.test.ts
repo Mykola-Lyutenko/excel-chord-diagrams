@@ -225,3 +225,80 @@ describe("Reprises, Voltas, Codas, Segno, D.S., D.C., Fine", () => {
     expect(kPlain).not.toBe(kRepeat);
   });
 });
+
+describe("Thumb (0) on 6th string & ergonomic G/slash fingerings", () => {
+  it("uses thumb (0) on 6th string for D/F# ([0,0,0,1,3,2]) when enabled and switches cleanly when disabled", () => {
+    const dfSharp = parseChordSymbol("D/F#")!;
+
+    const withThumb = resolveChordVoicings(dfSharp, DEFAULT_INSTRUMENT_CONFIG, {
+      useThumbOnSixthString: true,
+    });
+    expect(withThumb[0].frets).toEqual([2, 0, 0, 2, 3, 2]);
+    expect(withThumb[0].fingers).toEqual([0, 0, 0, 1, 3, 2]);
+    expect(withThumb[0].usesThumb).toBe(true);
+
+    const svgThumb = renderCellDiagramsSvgWithMetrics(
+      [{ chord: dfSharp, voicing: withThumb[0] }],
+      DEFAULT_RENDER_CONFIG,
+      DEFAULT_INSTRUMENT_CONFIG
+    ).svg;
+    expect(svgThumb).toContain(">0</text>");
+    expect(svgThumb).toContain(">1</text>");
+    expect(svgThumb).toContain(">3</text>");
+    expect(svgThumb).toContain(">2</text>");
+
+    const withoutThumb = resolveChordVoicings(dfSharp, DEFAULT_INSTRUMENT_CONFIG, {
+      useThumbOnSixthString: false,
+    });
+    expect(withoutThumb[0].frets).toEqual([2, 0, 0, 2, 3, 2]);
+    expect(withoutThumb[0].fingers).toEqual([1, 0, 0, 2, 4, 3]);
+    expect(withoutThumb[0].usesThumb).toBeUndefined();
+
+    const svgNoThumb = renderCellDiagramsSvgWithMetrics(
+      [{ chord: dfSharp, voicing: withoutThumb[0] }],
+      DEFAULT_RENDER_CONFIG,
+      DEFAULT_INSTRUMENT_CONFIG
+    ).svg;
+    expect(svgNoThumb).not.toContain(">0</text>");
+
+    // Render cache keys must distinguish thumb vs non-thumb on identical frets
+    const keyThumb = buildRenderCacheKey(
+      [{ chord: dfSharp, voicing: withThumb[0] }],
+      DEFAULT_RENDER_CONFIG,
+      DEFAULT_INSTRUMENT_CONFIG
+    );
+    const keyNoThumb = buildRenderCacheKey(
+      [{ chord: dfSharp, voicing: withoutThumb[0] }],
+      DEFAULT_RENDER_CONFIG,
+      DEFAULT_INSTRUMENT_CONFIG
+    );
+    expect(keyThumb).not.toBe(keyNoThumb);
+  });
+
+  it("uses pinky (4) on 1st string for open G voicings (never finger 3 on 1st string)", () => {
+    const g = parseChordSymbol("G")!;
+    const voicings = resolveChordVoicings(g, DEFAULT_INSTRUMENT_CONFIG);
+    // 3-finger open G (320003) uses 3-2-0-0-0-4
+    expect(voicings[0].frets).toEqual([3, 2, 0, 0, 0, 3]);
+    expect(voicings[0].fingers).toEqual([3, 2, 0, 0, 0, 4]);
+    // 4-finger open G (320033) uses 2-1-0-0-3-4
+    expect(voicings[1].frets).toEqual([3, 2, 0, 0, 3, 3]);
+    expect(voicings[1].fingers).toEqual([2, 1, 0, 0, 3, 4]);
+  });
+
+  it("keeps D -> D/F# thumb transition effortlessly anchored on fingers 1, 3, 2", () => {
+    const prog = parseCellText("D D/F#");
+    const candsThumb = prog.chords.map((c) =>
+      resolveChordVoicings(c, DEFAULT_INSTRUMENT_CONFIG, { useThumbOnSixthString: true })
+    );
+    const candsNoThumb = prog.chords.map((c) =>
+      resolveChordVoicings(c, DEFAULT_INSTRUMENT_CONFIG, { useThumbOnSixthString: false })
+    );
+    const optThumb = optimizeProgression(candsThumb, { enabled: true, loopWeight: 0 });
+    const optNoThumb = optimizeProgression(candsNoThumb, { enabled: true, loopWeight: 0 });
+
+    expect(optThumb.stepTransitionCosts[0]).toBeLessThan(optNoThumb.stepTransitionCosts[0]);
+    expect(optThumb.voicings[1].usesThumb).toBe(true);
+    expect(optThumb.voicings[1].fingers).toEqual([0, 0, 0, 1, 3, 2]);
+  });
+});

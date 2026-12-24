@@ -5,6 +5,7 @@ import type {
   FingerNumber,
   FretValue,
   PitchClass,
+  VoicingResolveOptions,
 } from "../types";
 import {
   getCuratedSlashVoicings,
@@ -54,13 +55,14 @@ function computeBaseFret(frets: FretValue[]): number {
 /**
  * Builds an explicit user-supplied voicing like `C [x32010]` or `C [0003]`.
  */
-function buildExplicitVoicing(frets: FretValue[]): ChordVoicing {
-  const assigned = assignFingersAndBarres(frets);
+function buildExplicitVoicing(frets: FretValue[], allowThumb = false): ChordVoicing {
+  const assigned = assignFingersAndBarres(frets, allowThumb);
   const fingers: FingerNumber[] =
     assigned?.fingers ?? new Array<FingerNumber>(frets.length).fill(0);
   return {
     frets: [...frets],
     fingers,
+    usesThumb: assigned?.usesThumb || undefined,
     baseFret: computeBaseFret(frets),
     barres: assigned?.barres ?? [],
     difficulty: assigned?.difficulty ?? "easy",
@@ -109,7 +111,8 @@ export function getLowestSoundingPitchClass(
  */
 function adaptVoicingsForSlashBass(
   baseVoicings: ChordVoicing[],
-  bass: PitchClass
+  bass: PitchClass,
+  useThumb = true
 ): ChordVoicing[] {
   const adapted: ChordVoicing[] = [];
   const seen = new Set<string>();
@@ -142,6 +145,7 @@ function adaptVoicingsForSlashBass(
             ...v,
             frets: newFrets,
             fingers: newFingers,
+            usesThumb: undefined,
             baseFret: computeBaseFret(newFrets),
             barres: v.barres
               .filter((b) => b.toString >= cut)
@@ -170,17 +174,53 @@ function adaptVoicingsForSlashBass(
             Math.max(maxF, bf) - Math.min(minF, bf) <= 4);
         if (reachable) {
           const newFrets = [...v.frets];
-          const newFingers = [...v.fingers];
           newFrets[0] = bf;
-          newFingers[0] = bf === 0 ? 0 : 1;
-          pushUnique({
-            ...v,
-            frets: newFrets,
-            fingers: newFingers,
-            baseFret: computeBaseFret(newFrets),
-            difficulty: bf === 0 ? v.difficulty : "jazz",
-            source: "slash_adapted",
-          });
+          if (bf === 0) {
+            const newFingers = [...v.fingers];
+            newFingers[0] = 0;
+            pushUnique({
+              ...v,
+              frets: newFrets,
+              fingers: newFingers,
+              usesThumb: undefined,
+              baseFret: computeBaseFret(newFrets),
+              source: "slash_adapted",
+            });
+          } else if (
+            useThumb &&
+            bf <= 12 &&
+            (v.frets[1] === 0 || v.frets[1] === "x") &&
+            bf >= minF - 2 &&
+            bf <= maxF + 1
+          ) {
+            // Ergonomic thumb (`0`) wrap over 6th string preserves upper fingers 1..4 intact!
+            const newFingers = [...v.fingers];
+            newFingers[0] = 0;
+            pushUnique({
+              ...v,
+              frets: newFrets,
+              fingers: newFingers,
+              usesThumb: true,
+              baseFret: computeBaseFret(newFrets),
+              difficulty: v.difficulty === "open" ? "open" : "easy",
+              source: "slash_adapted",
+            });
+          } else {
+            // Non-thumb: recompute valid non-colliding fingers 1..4 via finger solver
+            const assigned = assignFingersAndBarres(newFrets, useThumb);
+            if (assigned) {
+              pushUnique({
+                ...v,
+                frets: newFrets,
+                fingers: assigned.fingers,
+                usesThumb: assigned.usesThumb || undefined,
+                barres: assigned.barres,
+                baseFret: computeBaseFret(newFrets),
+                difficulty: assigned.difficulty,
+                source: "slash_adapted",
+              });
+            }
+          }
         }
       }
     }
@@ -210,9 +250,13 @@ function mergeUniqueVoicings(lists: ChordVoicing[][]): ChordVoicing[] {
  */
 export function resolveChordVoicings(
   chord: ChordSymbol,
-  instrument: ActiveInstrumentConfig = DEFAULT_INSTRUMENT_CONFIG
+  instrument: ActiveInstrumentConfig = DEFAULT_INSTRUMENT_CONFIG,
+  options?: VoicingResolveOptions
 ): ChordVoicing[] {
   const profile = getInstrumentProfile(instrument.instrumentId);
+  const allowThumb =
+    (options?.useThumbOnSixthString ?? true) &&
+    (instrument.instrumentId === "guitar-6" || instrument.instrumentId === "guitalele");
 
   // 1. Piano / Keyboard
   if (profile.kind === "piano") {
@@ -221,7 +265,7 @@ export function resolveChordVoicings(
 
   // 2. Explicit user-supplied frets matching active string count (e.g. `C [x32010]`, `C [0003]`)
   if (chord.explicitFrets && chord.explicitFrets.length === instrument.tuningMidi.length) {
-    return [buildExplicitVoicing(chord.explicitFrets)];
+    return [buildExplicitVoicing(chord.explicitFrets, allowThumb)];
   }
 
   let voicings: ChordVoicing[];
@@ -236,7 +280,7 @@ export function resolveChordVoicings(
 
     let baseVoicings: ChordVoicing[] = [];
     for (const qk of keysToTry) {
-      const found = getGuitarVoicingsForRootAndQuality(chord.root, qk);
+      const found = getGuitarVoicingsForRootAndQuality(chord.root, qk, allowThumb);
       if (found.length > 0) {
         baseVoicings =
           qk === chord.qualityKey
@@ -247,9 +291,9 @@ export function resolveChordVoicings(
     }
 
     if (chord.bass !== undefined && chord.bass !== chord.root) {
-      const curatedSlash = getCuratedSlashVoicings(chord.canonicalKey);
-      const adaptedSlash = adaptVoicingsForSlashBass(baseVoicings, chord.bass);
-      const solvedSlash = solveFretboardVoicings(chord, instrument, 5);
+      const curatedSlash = getCuratedSlashVoicings(chord.canonicalKey, allowThumb);
+      const adaptedSlash = adaptVoicingsForSlashBass(baseVoicings, chord.bass, allowThumb);
+      const solvedSlash = solveFretboardVoicings(chord, instrument, 5, allowThumb);
       const combined = mergeUniqueVoicings([curatedSlash, adaptedSlash, solvedSlash]);
       // Strictly keep ONLY voicings whose acoustic lowest note is the requested slash bass!
       const exactBass = combined.filter(
@@ -268,12 +312,12 @@ export function resolveChordVoicings(
       chord.bass === undefined || chord.bass === chord.root
         ? getCuratedUkuleleVoicings(chord.root, chord.qualityKey)
         : [];
-    const solved = solveFretboardVoicings(chord, instrument, 5);
+    const solved = solveFretboardVoicings(chord, instrument, 5, false);
     voicings = mergeUniqueVoicings([curatedUke, solved]).slice(0, 6);
   } else {
     // 5. All other instruments & custom tunings (Drop D, Open G, DADGAD, Eb, Mandolin, Bass 4/5,
     //    Banjo 4/5, 7/8-string guitars, Guitalele, Domra, Balalaika, custom per-string tunings!)
-    voicings = solveFretboardVoicings(chord, instrument, 5);
+    voicings = solveFretboardVoicings(chord, instrument, 5, allowThumb);
   }
 
   // 6. Explicit base-fret hint e.g. `Am(5)` prioritizes voicings nearest that fret

@@ -18,6 +18,7 @@ export const STANDARD_GUITAR_TUNING_MIDI: SixStringTuple<number> = [40, 45, 50, 
 interface OpenVoicingSpec {
   frets: SixStringTuple<FretValue>;
   fingers: SixStringTuple<FingerNumber>;
+  usesThumb?: boolean;
   barres?: BarreSpan[];
   difficulty: VoicingDifficulty;
   shapeFamily?: VoicingShapeFamily;
@@ -147,6 +148,7 @@ const OPEN_VOICINGS: Record<string, OpenVoicingSpec[]> = {
   "4:m7": [
     { frets: [0, 2, 0, 0, 0, 0], fingers: [0, 2, 0, 0, 0, 0], difficulty: "open" },
     { frets: [0, 2, 2, 0, 3, 0], fingers: [0, 2, 3, 0, 4, 0], difficulty: "open" },
+    { frets: [0, 2, 2, 0, 3, 3], fingers: [0, 1, 2, 0, 3, 4], difficulty: "open" },
   ],
   "4:maj7": [
     { frets: [0, 2, 1, 1, 0, 0], fingers: [0, 3, 1, 2, 0, 0], difficulty: "open" },
@@ -204,7 +206,7 @@ const OPEN_VOICINGS: Record<string, OpenVoicingSpec[]> = {
 
   // G (7)
   "7:maj": [
-    { frets: [3, 2, 0, 0, 0, 3], fingers: [2, 1, 0, 0, 0, 3], difficulty: "open" },
+    { frets: [3, 2, 0, 0, 0, 3], fingers: [3, 2, 0, 0, 0, 4], difficulty: "open" },
     { frets: [3, 2, 0, 0, 3, 3], fingers: [2, 1, 0, 0, 3, 4], difficulty: "open" },
   ],
   "7:7": [
@@ -293,7 +295,7 @@ const SLASH_VOICINGS: Record<string, OpenVoicingSpec[]> = {
   // G slash chords
   "7:maj/11": [{ frets: ["x", 2, 0, 0, 3, 3], fingers: [0, 1, 0, 0, 3, 4], difficulty: "open" }], // G/B
   "7:maj/6": [{ frets: [2, "x", 0, 0, 3, 3], fingers: [1, 0, 0, 0, 3, 4], difficulty: "open" }], // G/F#
-  "7:maj/5": [{ frets: [1, "x", 0, 0, 0, 3], fingers: [1, 0, 0, 0, 0, 3], difficulty: "open" }], // G/F
+  "7:maj/5": [{ frets: [1, "x", 0, 0, 0, 3], fingers: [1, 0, 0, 0, 0, 4], difficulty: "open" }], // G/F
   "7:maj/2": [{ frets: ["x", "x", 0, 0, 0, 3], fingers: [0, 0, 0, 0, 0, 3], difficulty: "open" }], // G/D
   // D slash chords
   "2:maj/6": [{ frets: [2, 0, 0, 2, 3, 2], fingers: [1, 0, 0, 2, 4, 3], difficulty: "open" }], // D/F#
@@ -301,7 +303,7 @@ const SLASH_VOICINGS: Record<string, OpenVoicingSpec[]> = {
   "2:maj/0": [{ frets: ["x", 3, 0, 2, 3, 2], fingers: [0, 2, 0, 1, 4, 3], difficulty: "easy" }], // D/C
   "2:maj/11": [{ frets: ["x", 2, 0, 2, 3, 2], fingers: [0, 1, 0, 2, 4, 3], difficulty: "easy" }], // D/B
   // Dm slash chords
-  "2:m/5": [{ frets: [1, "x", 0, 2, 3, 1], fingers: [1, 0, 0, 2, 4, 1], difficulty: "easy" }], // Dm/F
+  "2:m/5": [{ frets: ["x", "x", 3, 2, 3, 1], fingers: [0, 0, 3, 2, 4, 1], difficulty: "easy" }], // Dm/F
   "2:m/9": [{ frets: ["x", 0, 0, 2, 3, 1], fingers: [0, 0, 0, 2, 3, 1], difficulty: "open" }], // Dm/A
   "2:m/0": [{ frets: ["x", 3, 0, 2, 3, 1], fingers: [0, 3, 0, 2, 4, 1], difficulty: "easy" }], // Dm/C
   "2:m/11": [{ frets: ["x", 2, 0, 2, 3, 1], fingers: [0, 2, 0, 3, 4, 1], difficulty: "easy" }], // Dm/B
@@ -343,9 +345,95 @@ const SLASH_VOICINGS: Record<string, OpenVoicingSpec[]> = {
   ], // A/C#
   "9:maj/7": [{ frets: [3, 0, 2, 2, 2, 0], fingers: [4, 0, 1, 2, 3, 0], difficulty: "easy" }], // A/G
   "9:maj/4": [{ frets: [0, 0, 2, 2, 2, 0], fingers: [0, 0, 1, 2, 3, 0], difficulty: "open" }], // A/E
-  "4:maj/8": [{ frets: [4, "x", 2, 4, 5, 4], fingers: [1, 0, 1, 2, 4, 3], difficulty: "jazz" }], // E/G#
+  "4:maj/8": [
+    { frets: [4, "x", 2, 4, 5, "x"], fingers: [2, 0, 1, 3, 4, 0], difficulty: "jazz" },
+    {
+      frets: [4, 7, 6, 4, 5, 4],
+      fingers: [1, 4, 3, 1, 2, 1],
+      barres: [{ fret: 4, fromString: 0, toString: 5, finger: 1 }],
+      difficulty: "barre",
+    },
+  ], // E/G#
   "4:maj/11": [{ frets: ["x", 2, 2, 1, 0, 0], fingers: [0, 2, 3, 1, 0, 0], difficulty: "open" }], // E/B
   "4:maj/2": [{ frets: ["x", "x", 0, 1, 0, 0], fingers: [0, 0, 0, 1, 0, 0], difficulty: "open" }], // E/D
+};
+
+/**
+ * Curated ergonomic thumb-over-6th-string voicings (thumb labeled `0` on string 6)
+ * for open chords where thumb grip is idiomatic (e.g. Hendrix/folk F, Fmaj7).
+ */
+const THUMB_OPEN_VOICINGS: Record<string, OpenVoicingSpec[]> = {
+  "5:maj": [
+    {
+      frets: [1, "x", 3, 2, 1, 1],
+      fingers: [0, 0, 3, 2, 1, 1],
+      usesThumb: true,
+      barres: [{ fret: 1, fromString: 4, toString: 5, finger: 1 }],
+      difficulty: "easy",
+    },
+  ],
+  "5:maj7": [
+    {
+      frets: [1, "x", 3, 2, 1, 0],
+      fingers: [0, 0, 3, 2, 1, 0],
+      usesThumb: true,
+      difficulty: "open",
+    },
+  ],
+};
+
+/**
+ * Curated thumb-over-6th-string slash voicings (thumb = `0` on string 6),
+ * prioritized when `useThumbOnSixthString` is enabled (e.g. D/F# = 200232 with fingers 0-0-0-1-3-2).
+ */
+const THUMB_SLASH_VOICINGS: Record<string, OpenVoicingSpec[]> = {
+  // D family over F# / F
+  "2:maj/6": [
+    { frets: [2, 0, 0, 2, 3, 2], fingers: [0, 0, 0, 1, 3, 2], usesThumb: true, difficulty: "open" },
+  ], // D/F#: 6th=0 (thumb), 5th & 4th open, 3rd=1, 2nd=3, 1st=2
+  "2:7/6": [
+    { frets: [2, 0, 0, 2, 1, 2], fingers: [0, 0, 0, 2, 1, 3], usesThumb: true, difficulty: "open" },
+  ], // D7/F#
+  "2:sus4/6": [
+    { frets: [2, 0, 0, 2, 3, 3], fingers: [0, 0, 0, 1, 3, 4], usesThumb: true, difficulty: "open" },
+  ], // Dsus4/F#
+  "2:add9/6": [
+    { frets: [2, 0, 0, 2, 3, 0], fingers: [0, 0, 0, 1, 3, 0], usesThumb: true, difficulty: "open" },
+  ], // Dadd9/F#
+  "2:m/5": [
+    { frets: [1, "x", 0, 2, 3, 1], fingers: [0, 0, 0, 2, 3, 1], usesThumb: true, difficulty: "open" },
+  ], // Dm/F
+  // G family over F# / F
+  "7:maj/6": [
+    { frets: [2, "x", 0, 0, 3, 3], fingers: [0, 0, 0, 0, 3, 4], usesThumb: true, difficulty: "open" },
+    { frets: [2, "x", 0, 0, 0, 3], fingers: [0, 0, 0, 0, 0, 4], usesThumb: true, difficulty: "open" },
+  ], // G/F#
+  "7:maj/5": [
+    { frets: [1, "x", 0, 0, 0, 3], fingers: [0, 0, 0, 0, 0, 4], usesThumb: true, difficulty: "open" },
+    { frets: [1, "x", 0, 0, 3, 3], fingers: [0, 0, 0, 0, 3, 4], usesThumb: true, difficulty: "open" },
+  ], // G/F
+  // Am / A / Em over low bass
+  "9:m/6": [
+    { frets: [2, 0, 2, 2, 1, 0], fingers: [0, 0, 2, 3, 1, 0], usesThumb: true, difficulty: "open" },
+  ], // Am/F#
+  "9:m/7": [
+    { frets: [3, 0, 2, 2, 1, 0], fingers: [0, 0, 2, 3, 1, 0], usesThumb: true, difficulty: "open" },
+  ], // Am/G
+  "9:m7/6": [
+    { frets: [2, 0, 2, 0, 1, 0], fingers: [0, 0, 2, 0, 1, 0], usesThumb: true, difficulty: "open" },
+  ], // Am7/F#
+  "9:m7/7": [
+    { frets: [3, 0, 2, 0, 1, 0], fingers: [0, 0, 2, 0, 1, 0], usesThumb: true, difficulty: "open" },
+  ], // Am7/G
+  "9:maj/7": [
+    { frets: [3, 0, 2, 2, 2, 0], fingers: [0, 0, 1, 2, 3, 0], usesThumb: true, difficulty: "open" },
+  ], // A/G
+  "4:m/6": [
+    { frets: [2, 2, 2, 0, 0, 0], fingers: [0, 2, 3, 0, 0, 0], usesThumb: true, difficulty: "open" },
+  ], // Em/F#
+  "4:m7/6": [
+    { frets: [2, 2, 0, 0, 0, 0], fingers: [0, 2, 0, 0, 0, 0], usesThumb: true, difficulty: "open" },
+  ], // Em7/F#
 };
 
 /**
@@ -997,12 +1085,24 @@ function instantiateMovableTemplate(
   return results;
 }
 
-export function getCuratedSlashVoicings(canonicalKey: string): ChordVoicing[] {
-  const specs = SLASH_VOICINGS[canonicalKey];
-  if (!specs) return [];
-  return specs.map((spec, idx) => ({
+export function getCuratedSlashVoicings(
+  canonicalKey: string,
+  useThumb = true
+): ChordVoicing[] {
+  const thumbSpecs = useThumb ? THUMB_SLASH_VOICINGS[canonicalKey] ?? [] : [];
+  const regularSpecs = SLASH_VOICINGS[canonicalKey] ?? [];
+  const combined: OpenVoicingSpec[] = [];
+  const seen = new Set<string>();
+  for (const spec of [...thumbSpecs, ...regularSpecs]) {
+    const sig = spec.frets.join(",");
+    if (seen.has(sig)) continue;
+    seen.add(sig);
+    combined.push(spec);
+  }
+  return combined.map((spec, idx) => ({
     frets: [...spec.frets] as SixStringTuple<FretValue>,
     fingers: [...spec.fingers] as SixStringTuple<FingerNumber>,
+    usesThumb: spec.usesThumb || undefined,
     baseFret: computeBaseFret(spec.frets),
     barres: spec.barres ? spec.barres.map((b) => ({ ...b })) : [],
     difficulty: spec.difficulty,
@@ -1014,7 +1114,8 @@ export function getCuratedSlashVoicings(canonicalKey: string): ChordVoicing[] {
 
 export function getGuitarVoicingsForRootAndQuality(
   root: PitchClass,
-  qualityKey: string
+  qualityKey: string,
+  useThumb = true
 ): ChordVoicing[] {
   const key = `${root}:${qualityKey}`;
   const list: ChordVoicing[] = [];
@@ -1033,6 +1134,7 @@ export function getGuitarVoicingsForRootAndQuality(
     pushUnique({
       frets: [...spec.frets] as SixStringTuple<FretValue>,
       fingers: [...spec.fingers] as SixStringTuple<FingerNumber>,
+      usesThumb: spec.usesThumb || undefined,
       baseFret: computeBaseFret(spec.frets),
       barres: spec.barres ? spec.barres.map((b) => ({ ...b })) : [],
       difficulty: spec.difficulty,
@@ -1040,6 +1142,24 @@ export function getGuitarVoicingsForRootAndQuality(
       positionIndex: 0,
       source: "db",
     });
+  }
+
+  // 1b. Optional thumb-over-6th-string ergonomic alternatives (e.g. thumb F / Fmaj7)
+  if (useThumb) {
+    const thumbSpecs = THUMB_OPEN_VOICINGS[key] ?? [];
+    for (const spec of thumbSpecs) {
+      pushUnique({
+        frets: [...spec.frets] as SixStringTuple<FretValue>,
+        fingers: [...spec.fingers] as SixStringTuple<FingerNumber>,
+        usesThumb: true,
+        baseFret: computeBaseFret(spec.frets),
+        barres: spec.barres ? spec.barres.map((b) => ({ ...b })) : [],
+        difficulty: spec.difficulty,
+        shapeFamily: spec.shapeFamily ?? "open",
+        positionIndex: 0,
+        source: "db",
+      });
+    }
   }
 
   // 2. Movable fretboard templates sorted by lower neck position first

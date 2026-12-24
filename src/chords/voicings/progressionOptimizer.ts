@@ -22,10 +22,10 @@ interface PrecomputedVoicingFeatures {
   midiSorted: number[];
   midiSet: Set<number>;
   meanMidi: number;
-  /** Indexed 0..3 for fingers 1..4 */
-  fHas: [boolean, boolean, boolean, boolean];
-  fStr: [number, number, number, number];
-  fFret: [number, number, number, number];
+  /** Indexed 0..4 where 0 = thumb on 6th string (`usesThumb`), 1..4 = fingers 1..4 */
+  fHas: [boolean, boolean, boolean, boolean, boolean];
+  fStr: [number, number, number, number, number];
+  fFret: [number, number, number, number, number];
 }
 
 /**
@@ -85,38 +85,46 @@ function precomputeFeatures(
       ? midiSorted.reduce((a, b) => a + b, 0) / midiSorted.length
       : 60;
 
-  const strSum = [0, 0, 0, 0];
-  const fretSum = [0, 0, 0, 0];
-  const counts = [0, 0, 0, 0];
+  const strSum = [0, 0, 0, 0, 0];
+  const fretSum = [0, 0, 0, 0, 0];
+  const counts = [0, 0, 0, 0, 0];
 
   for (let s = 0; s < voicing.frets.length; s++) {
     const fret = voicing.frets[s];
     const finger = voicing.fingers[s] ?? 0;
-    if (typeof fret === "number" && fret > 0 && finger >= 1 && finger <= 4) {
-      const idx = finger - 1;
-      strSum[idx] += s;
-      fretSum[idx] += fret;
-      counts[idx]++;
+    if (typeof fret === "number" && fret > 0) {
+      if (finger >= 1 && finger <= 4) {
+        strSum[finger] += s;
+        fretSum[finger] += fret;
+        counts[finger]++;
+      } else if (s === 0 && finger === 0 && voicing.usesThumb) {
+        strSum[0] += s;
+        fretSum[0] += fret;
+        counts[0]++;
+      }
     }
   }
 
-  const fHas: [boolean, boolean, boolean, boolean] = [
+  const fHas: [boolean, boolean, boolean, boolean, boolean] = [
     counts[0] > 0,
     counts[1] > 0,
     counts[2] > 0,
     counts[3] > 0,
+    counts[4] > 0,
   ];
-  const fStr: [number, number, number, number] = [
+  const fStr: [number, number, number, number, number] = [
     counts[0] ? strSum[0] / counts[0] : 0,
     counts[1] ? strSum[1] / counts[1] : 0,
     counts[2] ? strSum[2] / counts[2] : 0,
     counts[3] ? strSum[3] / counts[3] : 0,
+    counts[4] ? strSum[4] / counts[4] : 0,
   ];
-  const fFret: [number, number, number, number] = [
+  const fFret: [number, number, number, number, number] = [
     counts[0] ? fretSum[0] / counts[0] : 0,
     counts[1] ? fretSum[1] / counts[1] : 0,
     counts[2] ? fretSum[2] / counts[2] : 0,
     counts[3] ? fretSum[3] / counts[3] : 0,
+    counts[4] ? fretSum[4] / counts[4] : 0,
   ];
 
   return {
@@ -178,7 +186,10 @@ function fastTransitionCost(
   if (prev.sig === curr.sig) return 0;
 
   const handShift = Math.abs(curr.handCenter - prev.handCenter);
-  let cost = handShift * 0.85;
+  // Baseline non-identical chord switch cost keeps multi-anchor transitions (2-3 anchored fingers)
+  // distinguishable above the 0 floor while rewarding true same-finger anchors far more than
+  // same-fret notes that require swapping fingers.
+  let cost = 1.8 + handShift * 0.85;
 
   // 1. Anchor fretted notes & anchor fingers bonus (works for any string count 3..8)
   const pFrets = prev.voicing.frets;
@@ -189,17 +200,24 @@ function fastTransitionCost(
   for (let s = 0; s < len; s++) {
     const fp = pFrets[s];
     if (typeof fp === "number" && fp > 0 && fp === cFrets[s]) {
-      cost -= 0.85;
-      if (pFingers[s] > 0 && pFingers[s] === cFingers[s]) {
-        cost -= 0.35;
+      cost -= 0.25;
+      const sameRegularFinger = pFingers[s] > 0 && pFingers[s] === cFingers[s];
+      const sameThumb =
+        s === 0 &&
+        pFingers[0] === 0 &&
+        cFingers[0] === 0 &&
+        Boolean(prev.voicing.usesThumb) &&
+        Boolean(curr.voicing.usesThumb);
+      if (sameRegularFinger || sameThumb) {
+        cost -= 0.85;
       }
     }
   }
 
-  // 2. Per-finger travel distance for shared fingers 1..4
+  // 2. Per-finger travel distance for shared fingers (0 = thumb, 1..4 = fingers)
   let fingerTravel = 0;
   let sharedFingers = 0;
-  for (let f = 0; f < 4; f++) {
+  for (let f = 0; f < 5; f++) {
     if (prev.fHas[f] && curr.fHas[f]) {
       sharedFingers++;
       fingerTravel +=

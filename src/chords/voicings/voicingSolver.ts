@@ -17,6 +17,7 @@ interface FingerAssignment {
   fingers: FingerNumber[];
   barres: BarreSpan[];
   difficulty: VoicingDifficulty;
+  usesThumb?: boolean;
 }
 
 function computeBaseFret(frets: FretValue[]): number {
@@ -28,11 +29,72 @@ function computeBaseFret(frets: FretValue[]): number {
 }
 
 /**
- * Checks physical hand playability (<= 4 fingers or valid index-finger barre + <= 3 remaining fingers)
- * and assigns idiomatic finger numbers 1..4 and BarreSpan objects.
+ * Checks physical hand playability (<= 4 fingers or valid index-finger barre + <= 3 remaining fingers,
+ * plus optional thumb (`0`) wrap over the 6th string on 6-string guitars)
+ * and assigns idiomatic finger numbers 1..4 (and `0` for thumb when `usesThumb` is true).
  */
-export function assignFingersAndBarres(frets: FretValue[]): FingerAssignment | null {
+export function assignFingersAndBarres(
+  frets: FretValue[],
+  allowThumb = false
+): FingerAssignment | null {
   const sCount = frets.length;
+  const f0 = frets[0];
+
+  // Try ergonomic thumb (`0`) on 6th string when enabled on 6-string instruments and appropriate:
+  // string 0 is fretted (1..12), and either string 1 is open/muted (thumb naturally wraps over low E
+  // leaving fingers 1..4 free on the upper strings, e.g. D/F# 200232, Dm/F 1x0231, F 1x3211, B7sus4/F# 202200)
+  // OR standard 4-finger assignment fails without thumb!
+  const tryThumbAssignment = (): FingerAssignment | null => {
+    if (!allowThumb || sCount !== 6 || typeof f0 !== "number" || f0 <= 0 || f0 > 12) {
+      return null;
+    }
+    const upperFrets: FretValue[] = ["x", ...frets.slice(1)];
+    const upperPressed = upperFrets
+      .map((f, s) => ({ s, f }))
+      .filter((p): p is { s: number; f: number } => typeof p.f === "number" && p.f > 0);
+    if (upperPressed.length === 0) return null;
+
+    const minUpper = Math.min(...upperPressed.map((p) => p.f));
+    const maxUpper = Math.max(...upperPressed.map((p) => p.f));
+    // Thumb can comfortably sit at or slightly below/above the upper hand position (within ±2 frets)
+    if (f0 < minUpper - 2 || f0 > maxUpper + 1 || maxUpper - Math.min(minUpper, f0) > 4) {
+      return null;
+    }
+
+    const upperAssign = assignFingersAndBarres(upperFrets, false);
+    if (!upperAssign) return null;
+
+    const thumbFingers: FingerNumber[] = [0, ...upperAssign.fingers.slice(1)];
+    const hasOpen = frets.some((f) => f === 0);
+    const maxFret = Math.max(f0, maxUpper);
+    const difficulty: VoicingDifficulty =
+      upperAssign.barres.length > 0
+        ? "easy"
+        : hasOpen && maxFret <= 4
+          ? "open"
+          : upperAssign.difficulty;
+
+    return {
+      fingers: thumbFingers,
+      barres: upperAssign.barres,
+      difficulty,
+      usesThumb: true,
+    };
+  };
+
+  // Prefer thumb immediately when string 1 (A string) is open/muted and >= 2 upper strings are fretted
+  // (classic thumb-over-6th grip like D/F# 200232, B7sus4/F# 202200, G/F# 2x0033, F 1x3211)
+  if (allowThumb && sCount === 6 && typeof f0 === "number" && f0 > 0) {
+    const str1Unfretted = frets[1] === 0 || frets[1] === "x";
+    const upperFrettedCount = frets
+      .slice(1)
+      .filter((f): f is number => typeof f === "number" && f > 0).length;
+    if (str1Unfretted && upperFrettedCount >= 2) {
+      const thumbRes = tryThumbAssignment();
+      if (thumbRes) return thumbRes;
+    }
+  }
+
   const fingers: FingerNumber[] = new Array<FingerNumber>(sCount).fill(0);
   const pressed: Array<{ s: number; f: number }> = [];
 
@@ -120,7 +182,10 @@ export function assignFingersAndBarres(frets: FretValue[]): FingerAssignment | n
           };
         }
       }
-      if (!rescued) return null;
+      if (!rescued) {
+        // Fallback rescue via thumb on 6th string (e.g. 5-finger thumb chord like 1-3-3-2-1-x)
+        return tryThumbAssignment();
+      }
     }
 
     // Standard index-finger barre at minFret + fingers 2..4 above
@@ -151,6 +216,22 @@ export function assignFingersAndBarres(frets: FretValue[]): FingerAssignment | n
     fingers[p.s] = Math.min(4, idx + 1) as FingerNumber;
   });
 
+  // Ergonomic guitar rule: when a 6-string voicing has 2..3 fretted notes spanning from bass string 6 (s=0)
+  // all the way to treble string 1 (s=5), use pinky (4) on string 1 rather than stretching finger 3 across 5 strings
+  if (
+    sCount === 6 &&
+    pressed.length >= 2 &&
+    pressed.length <= 3 &&
+    typeof frets[0] === "number" &&
+    frets[0] > 0 &&
+    typeof frets[5] === "number" &&
+    frets[5] > 0 &&
+    fingers[5] === 3 &&
+    !fingers.includes(4)
+  ) {
+    fingers[5] = 4;
+  }
+
   const maxFret = Math.max(...pressed.map((p) => p.f));
   const span = maxFret - minFret;
   const difficulty: VoicingDifficulty =
@@ -174,13 +255,19 @@ interface ScoredCandidate {
 export function solveFretboardVoicings(
   chord: ChordSymbol,
   instrument: ActiveInstrumentConfig,
-  maxResults = 5
+  maxResults = 5,
+  allowThumb = false
 ): ChordVoicing[] {
   const tuningMidi = instrument.tuningMidi;
   const sCount = tuningMidi.length;
   if (sCount < 3) return [];
 
-  const cacheKey = `${instrument.instrumentId}:${tuningMidi.join(",")}:${chord.canonicalKey}:${maxResults}`;
+  const canThumb =
+    allowThumb &&
+    sCount === 6 &&
+    (instrument.instrumentId === "guitar-6" || instrument.instrumentId === "guitalele");
+
+  const cacheKey = `${instrument.instrumentId}:${tuningMidi.join(",")}:${chord.canonicalKey}:${maxResults}:${canThumb ? 1 : 0}`;
   const cached = SOLVER_CACHE.get(cacheKey);
   if (cached) return cached;
 
@@ -259,8 +346,9 @@ export function solveFretboardVoicings(
       // Prune: limit internal muted gaps (0 allowed for <= 4 strings, max 1 for 5+ strings)
       const maxInternalMutes = sCount <= 4 ? 0 : 1;
       if (internalMutes > maxInternalMutes) return;
-      // Prune: impossible hand finger budget (> 4 fretted notes AND > 3 notes above minFret)
-      if (frettedCount > 4 && aboveMinCount > 3) return;
+      // Prune: impossible hand finger budget (> 4 fretted notes AND > 3 notes above minFret; allow +1 with thumb on string 0)
+      const maxSingleFingers = canThumb && typeof current[0] === "number" && current[0] > 0 ? 5 : 4;
+      if (frettedCount > maxSingleFingers && aboveMinCount > maxSingleFingers - 1) return;
 
       if (s === sCount) {
         if ((presentMask & reqMask) !== reqMask) return;
@@ -269,7 +357,7 @@ export function solveFretboardVoicings(
         const sig = current.join(",");
         if (bestBySig.has(sig)) return;
 
-        const assignment = assignFingersAndBarres(current);
+        const assignment = assignFingersAndBarres(current, canThumb);
         if (!assignment) return;
 
         // Score the playable voicing
@@ -434,7 +522,12 @@ export function solveFretboardVoicings(
       qualityKey: chord.quality === "minor" ? "m" : "maj",
       canonicalKey: `${chord.root}:${chord.quality === "minor" ? "m" : "maj"}`,
     };
-    const fallback = solveFretboardVoicings(relaxedChord, instrument, maxResults).map((v) => ({
+    const fallback = solveFretboardVoicings(
+      relaxedChord,
+      instrument,
+      maxResults,
+      allowThumb
+    ).map((v) => ({
       ...v,
       source: "fallback" as const,
     }));
@@ -486,6 +579,7 @@ export function solveFretboardVoicings(
   const voicings: ChordVoicing[] = selected.map((c, idx) => ({
     frets: c.frets,
     fingers: c.assignment.fingers,
+    usesThumb: c.assignment.usesThumb || undefined,
     baseFret: c.baseFret,
     barres: c.assignment.barres,
     midiNotes: c.midiNotes,

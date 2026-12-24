@@ -240,8 +240,14 @@ function renderFrettedChordGroup(
     let innerLabel = "";
     if (config.showNoteNames) {
       innerLabel = pitchClassToName(pc, chord.rootName.includes("b"));
-    } else if (config.showFingers && (voicing.fingers[s] ?? 0) > 0) {
-      innerLabel = String(voicing.fingers[s]);
+    } else if (config.showFingers) {
+      const fNum = voicing.fingers[s] ?? 0;
+      if (fNum > 0) {
+        innerLabel = String(fNum);
+      } else if (s === 0 && voicing.usesThumb) {
+        // Thumb on the 6th string is labeled "0"
+        innerLabel = "0";
+      }
     }
 
     if (innerLabel) {

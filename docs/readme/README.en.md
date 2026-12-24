@@ -11,7 +11,8 @@ A Microsoft Excel Add-in that converts chord notation, progressions, and musical
 - **Embedded directly inside cells**: diagrams replace text inside cells (`LocalImage` / *Place in Cell*) with automatic OOXML fallback.
 - **Two-way Notation ⇄ Diagram**: original text, selected voicings, locks, instrument, and tuning are stored in image `altText` — revert to text, transpose diagrams directly, or switch voicings anytime.
 - **15 instruments + custom tunings**: 6/7/8-string guitars, guitalele, ukulele, mandolin, 4/5-string banjo, 4/5-string bass, domra, balalaika, and 2-octave piano. Edit any string individually or shift the entire tuning by ±½ step.
-- **Global transition optimization (Viterbi algorithm)**: picks the smoothest fingering sequence across a progression (inside a cell and across neighboring cells in a row), including the opening chord.
+- **Global transition optimization (Viterbi algorithm)**: picks the smoothest fingering sequence across the entire selected range in the reading order of the active interface language (LTR / RTL), including the opening chord.
+- **Thumb (`0`) on 6th string**: optional (enabled by default) thumb-over-neck grip on the 6th string for ergonomic 6-string guitar voicings (e.g. `D/F#`: `6→0`, `5–4` open, `3→1`, `2→3`, `1→2`).
 - **Strict bass note for slash chords**: in `C/G`, `D/F#`, `Am/F#`, the bass note is guaranteed to be the lowest sounding pitch.
 - **Reprises, voltas, codas, and segno**: crisp vector marks (`|:`, `:|`, `:|:`, `x2`, `[1.]`, `[2.]`, `Segno`, `Coda`, `To Coda`, `D.S.`, `D.C.`, `Fine`). Rows with top marks auto-expand and sibling chords receive transparent top padding so all chord grids keep identical size.
 - **100% Vector Multi-Range PDF Studio**: live page-by-page preview, 0% raster/JPEG noise, add **multiple Excel ranges** onto the same sheet or separate sheets, **align ranges relative to each other** or page margins, all ISO / US / ANSI / ARCH formats, fit-to-selection sheet size, custom & combined formats, 4-side margins, and cell borders.
@@ -163,8 +164,8 @@ npm run build:pages   # Build static GitHub Pages bundle + manifest.xml + versio
 2. Tag and push to build and attach `ExcelChordDiagrams-Setup-win.exe`, `ExcelChordDiagrams-Installer-macos.dmg`, `manifest.xml`, and `SHA256SUMS.txt` to **GitHub Releases**:
 
 ```bash
-git tag v1.1.0
-git push origin v1.1.0
+git tag v1.2.0
+git push origin v1.2.0
 ```
 
 ---

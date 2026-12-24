@@ -60,6 +60,10 @@ export function getActiveLanguageCode(): string {
   return activeLangCode;
 }
 
+export function getActiveReadingDirection(): "ltr" | "rtl" {
+  return getLanguageSpec(activeLangCode)?.dir ?? "ltr";
+}
+
 /**
  * Translates a UI key with optional `{placeholder}` interpolation.
  * Falls back cleanly to English, then Ukrainian, then the raw key.

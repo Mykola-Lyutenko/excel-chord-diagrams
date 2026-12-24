@@ -23,6 +23,8 @@ export interface AltTextMetadata {
   instrument?: ActiveInstrumentConfig;
   /** True when transparent top header padding was reserved to align with volta/coda/segno in the same row */
   reserveHeaderSpace?: boolean;
+  /** Whether thumb (`0`) on 6th string was enabled when choosing voicingIndices */
+  useThumb?: boolean;
 }
 
 const META_LINE_RE = /^\[xcd:v1\|([^\]]+)\]$/;
@@ -61,6 +63,10 @@ export function encodeAltText(meta: AltTextMetadata): string {
 
   if (meta.reserveHeaderSpace) {
     parts.push("h=1");
+  }
+
+  if (meta.useThumb !== undefined) {
+    parts.push(`th=${meta.useThumb ? "1" : "0"}`);
   }
 
   return `${meta.rawText}\n[xcd:v1|${parts.join("|")}]`;
@@ -144,6 +150,8 @@ export function decodeAltText(altText: string | undefined): AltTextMetadata | nu
   }
 
   const reserveHeaderSpace = kv.get("h") === "1" ? true : undefined;
+  const thRaw = kv.get("th");
+  const useThumb = thRaw === "1" ? true : thRaw === "0" ? false : undefined;
 
   return {
     schemaVersion: 1,
@@ -154,6 +162,7 @@ export function decodeAltText(altText: string | undefined): AltTextMetadata | nu
     pinned,
     instrument,
     reserveHeaderSpace,
+    useThumb,
   };
 }
 

@@ -34,6 +34,7 @@ import {
   type RollbackSnapshot,
 } from "../excel/rollbackManager";
 import type { PluginSettings } from "../excel/settingsStore";
+import { getActiveReadingDirection } from "../i18n";
 
 export interface DiagnosticEntry {
   cellAddress: string;
@@ -99,6 +100,7 @@ interface PlannedCell {
   marks?: CellNotationMarks;
   reserveHeaderSpace?: boolean;
   instrument: ActiveInstrumentConfig;
+  useThumb: boolean;
   candidatesPerChord: ChordVoicing[][];
   existingPins?: Record<number, number>;
   selectedIndices: number[];
@@ -147,8 +149,9 @@ export class ConversionOrchestrator {
 
   /**
    * Plans and optimizes voicings across parsed chord cells using global Viterbi DP.
-   * When `optimizeAcrossCells` is true, groups chord cells of the same instrument in each row
-   * into one continuous progression (bridging empty rhythm-spacing columns).
+   * When `optimizeAcrossCells` is true, links ALL chord cells of the same instrument across
+   * the ENTIRE selected range in the reading order of the active UI language
+   * (LTR: top-to-bottom, left-to-right; RTL: top-to-bottom, right-to-left).
    */
   private optimizePlannedCells(planned: PlannedCell[], settings: PluginSettings): void {
     const chordCells = planned.filter((p) => p.candidatesPerChord.length > 0);
@@ -166,22 +169,32 @@ export class ConversionOrchestrator {
       return;
     }
 
-    const byRowAndInst = new Map<string, PlannedCell[]>();
+    const readingDir = settings.readingDirection ?? getActiveReadingDirection();
+
+    // Group across the ENTIRE selected range by instrument + tuning + thumb mode
+    const byInstrument = new Map<string, PlannedCell[]>();
     for (const p of chordCells) {
-      const key = `${p.cell.rowOffset}::${p.instrument.instrumentId}:${p.instrument.tuningMidi.join(",")}`;
-      const rowList = byRowAndInst.get(key) ?? [];
-      rowList.push(p);
-      byRowAndInst.set(key, rowList);
+      const key = `${p.instrument.instrumentId}:${p.instrument.tuningMidi.join(",")}:${p.useThumb ? 1 : 0}`;
+      const list = byInstrument.get(key) ?? [];
+      list.push(p);
+      byInstrument.set(key, list);
     }
 
-    for (const rowCells of byRowAndInst.values()) {
-      rowCells.sort((a, b) => a.cell.colOffset - b.cell.colOffset);
+    for (const groupCells of byInstrument.values()) {
+      groupCells.sort((a, b) => {
+        if (a.cell.rowOffset !== b.cell.rowOffset) {
+          return a.cell.rowOffset - b.cell.rowOffset;
+        }
+        return readingDir === "rtl"
+          ? b.cell.colOffset - a.cell.colOffset
+          : a.cell.colOffset - b.cell.colOffset;
+      });
 
       const flatCandidates: ChordVoicing[][] = [];
       const flatPins: Record<number, number> = {};
       const spans: Array<{ cell: PlannedCell; start: number; len: number }> = [];
 
-      for (const p of rowCells) {
+      for (const p of groupCells) {
         const start = flatCandidates.length;
         for (let i = 0; i < p.candidatesPerChord.length; i++) {
           flatCandidates.push(p.candidatesPerChord[i]);
@@ -309,6 +322,7 @@ export class ConversionOrchestrator {
         pinned: p.existingPins,
         instrument: p.instrument,
         reserveHeaderSpace: reserveHeader || undefined,
+        useThumb: p.useThumb,
       });
 
       tasks.push({
@@ -380,13 +394,16 @@ export class ConversionOrchestrator {
           continue;
         }
 
+        const useThumb = settings.useThumbOnSixthString !== false;
         const candidatesPerChord = parsed.chords.map((ch) =>
-          resolveChordVoicings(ch, settings.instrument)
+          resolveChordVoicings(ch, settings.instrument, { useThumbOnSixthString: useThumb })
         );
-        // Preserve manual pins only if the instrument & tuning did NOT change!
+        // Preserve manual pins only if the instrument, tuning, and thumb mode did NOT change!
+        const prevThumb = cell.existingDiagram?.useThumb ?? useThumb;
         const keepPins =
           cell.existingDiagram &&
-          sameInstrumentConfig(cell.existingDiagram.instrument, settings.instrument)
+          sameInstrumentConfig(cell.existingDiagram.instrument, settings.instrument) &&
+          prevThumb === useThumb
             ? cell.existingDiagram.pinned
             : undefined;
 
@@ -397,6 +414,7 @@ export class ConversionOrchestrator {
           separators: parsed.separators,
           marks: parsed.marks,
           instrument: settings.instrument,
+          useThumb,
           candidatesPerChord,
           existingPins: keepPins,
           selectedIndices: [],
@@ -619,6 +637,7 @@ export class ConversionOrchestrator {
 
         if (cell.existingDiagram) {
           const cellInstrument = cell.existingDiagram.instrument ?? settings.instrument;
+          const cellThumb = cell.existingDiagram.useThumb ?? settings.useThumbOnSixthString !== false;
           const parsedNew = parseCellText(newText, notation);
           if (parsedNew.kind === "single" || parsedNew.kind === "progression") {
             diagramPlanned.push({
@@ -629,8 +648,9 @@ export class ConversionOrchestrator {
               marks: parsedNew.marks,
               reserveHeaderSpace: cell.existingDiagram.reserveHeaderSpace,
               instrument: cellInstrument,
+              useThumb: cellThumb,
               candidatesPerChord: parsedNew.chords.map((ch) =>
-                resolveChordVoicings(ch, cellInstrument)
+                resolveChordVoicings(ch, cellInstrument, { useThumbOnSixthString: cellThumb })
               ),
               existingPins: undefined,
               selectedIndices: [],
@@ -771,8 +791,9 @@ export class ConversionOrchestrator {
         };
       }
 
+      const cellThumb = cell.existingDiagram?.useThumb ?? settings.useThumbOnSixthString !== false;
       const candidatesPerChord = parsed.chords.map((ch) =>
-        resolveChordVoicings(ch, effectiveInstrument)
+        resolveChordVoicings(ch, effectiveInstrument, { useThumbOnSixthString: cellThumb })
       );
       let selectedIndices: number[];
       if (
@@ -852,8 +873,9 @@ export class ConversionOrchestrator {
         throw new Error("Активна клітинка не містить розпізнаних акордів.");
       }
 
+      const useThumb = settings.useThumbOnSixthString !== false;
       const candidatesPerChord = parsed.chords.map((ch) =>
-        resolveChordVoicings(ch, effectiveInstrument)
+        resolveChordVoicings(ch, effectiveInstrument, { useThumbOnSixthString: useThumb })
       );
       const planned: PlannedCell = {
         cell,
@@ -864,6 +886,7 @@ export class ConversionOrchestrator {
         reserveHeaderSpace:
           cell.existingDiagram?.reserveHeaderSpace || hasHeaderNotationMarks(parsed.marks),
         instrument: effectiveInstrument,
+        useThumb,
         candidatesPerChord,
         existingPins: Object.keys(pinned).length > 0 ? pinned : undefined,
         selectedIndices: selectedIndices.map((idx, i) =>

@@ -102,8 +102,10 @@ export interface ChordSymbol {
 export interface ChordVoicing {
   /** Fret values per string (length 3..8 for fretted; empty [] for piano) */
   frets: FretValue[];
-  /** Finger numbers per string (length 3..8 for fretted; empty [] for piano) */
+  /** Finger numbers per string (length 3..8 for fretted; 0 = open/muted, or thumb when `usesThumb` is true on string 0) */
   fingers: FingerNumber[];
+  /** True when the thumb (`0`) is used on the lowest (6th) string (`frets[0] > 0`, `fingers[0] === 0`) */
+  usesThumb?: boolean;
   baseFret: number;
   barres: BarreSpan[];
   /** Sounded MIDI note numbers (primary representation for piano; optional for fretted) */
@@ -195,6 +197,11 @@ export const DEFAULT_RENDER_CONFIG: RenderConfig = {
   showBarDividers: true,
   showTuningLabels: "auto",
 };
+
+export interface VoicingResolveOptions {
+  /** Allow thumb (`0`) wrap on the 6th string for ergonomic 6-string guitar voicings (e.g. D/F#) */
+  useThumbOnSixthString?: boolean;
+}
 
 export interface OptimizerOptions {
   enabled?: boolean;

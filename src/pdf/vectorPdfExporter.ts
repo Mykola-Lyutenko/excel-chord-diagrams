@@ -17,6 +17,7 @@ import {
 } from "../chords";
 import type { AltTextMetadata } from "../excel/altTextCodec";
 import type { PluginSettings } from "../excel/settingsStore";
+import { getActiveReadingDirection } from "../i18n";
 import {
   DEFAULT_PAPER_SIZE_SPEC,
   resolvePaperDimensionsPt,
@@ -365,7 +366,8 @@ function resolveEffectiveRenderConfig(
 function buildDiagramSvgFromMetadata(
   meta: AltTextMetadata,
   renderConfig: RenderConfig,
-  reserveHeaderOverride?: boolean
+  reserveHeaderOverride?: boolean,
+  defaultUseThumb = true
 ): ResolvedDiagramCell | null {
   const parsed = parseCellText(meta.rawText, meta.notation);
   const inst: ActiveInstrumentConfig = meta.instrument ?? DEFAULT_INSTRUMENT_CONFIG;
@@ -390,8 +392,9 @@ function buildDiagramSvgFromMetadata(
     return null;
   }
 
+  const useThumb = meta.useThumb ?? defaultUseThumb;
   const items: ChordDiagramItem[] = parsed.chords.map((chord, idx) => {
-    const cands = resolveChordVoicings(chord, inst);
+    const cands = resolveChordVoicings(chord, inst, { useThumbOnSixthString: useThumb });
     const chosenIdx = Math.max(0, Math.min(meta.voicingIndices[idx] ?? 0, cands.length - 1));
     const repeatBefore = parsed.marks?.innerRepeats?.[idx];
     const barBefore =
@@ -471,7 +474,8 @@ export function resolvePdfGrid(
           const diag = buildDiagramSvgFromMetadata(
             src.existingDiagram,
             renderConfig,
-            rowsWithHeader.has(r)
+            rowsWithHeader.has(r),
+            settings.useThumbOnSixthString !== false
           );
           if (diag) {
             diag.format = src.format;
@@ -502,8 +506,10 @@ export function resolvePdfGrid(
       format?: PdfCellFormat;
     }
 
-    const rowPlans = new Map<number, RawChordPlan[]>();
+    const allPlans: RawChordPlan[] = [];
     const rowsWithHeader = new Set<number>();
+    const useThumb = settings.useThumbOnSixthString !== false;
+    const readingDir = settings.readingDirection ?? getActiveReadingDirection();
 
     for (let r = 0; r < snapshot.rowCount; r++) {
       for (let c = 0; c < snapshot.columnCount; c++) {
@@ -524,21 +530,18 @@ export function resolvePdfGrid(
           if (parsed.chords.length > 0 && hasHeaderNotationMarks(parsed.marks)) {
             rowsWithHeader.add(r);
           }
-          const plan: RawChordPlan = {
+          allPlans.push({
             r,
             c,
             chords: parsed.chords,
             separators: parsed.separators,
             marks: parsed.marks,
             candidatesPerChord: parsed.chords.map((ch) =>
-              resolveChordVoicings(ch, settings.instrument)
+              resolveChordVoicings(ch, settings.instrument, { useThumbOnSixthString: useThumb })
             ),
             selectedIndices: [],
             format: src.format,
-          };
-          const list = rowPlans.get(r) ?? [];
-          list.push(plan);
-          rowPlans.set(r, list);
+          });
         } else {
           cells[r][c] = { kind: "text", text: src.displayText, format: src.format };
           textCellCount++;
@@ -546,65 +549,67 @@ export function resolvePdfGrid(
       }
     }
 
-    for (const [r, plans] of rowPlans) {
-      const chordPlans = plans.filter((p) => p.candidatesPerChord.length > 0);
-      if (settings.optimizeAcrossCells && chordPlans.length > 0) {
-        const flatCands: ChordVoicing[][] = [];
-        const spans: Array<{ plan: RawChordPlan; start: number; len: number }> = [];
-        for (const p of chordPlans) {
-          const start = flatCands.length;
-          flatCands.push(...p.candidatesPerChord);
-          spans.push({ plan: p, start, len: p.candidatesPerChord.length });
-        }
-        const opt = optimizeProgression(flatCands, {
+    const chordPlans = allPlans.filter((p) => p.candidatesPerChord.length > 0);
+    if (settings.optimizeAcrossCells && chordPlans.length > 0) {
+      chordPlans.sort((a, b) => {
+        if (a.r !== b.r) return a.r - b.r;
+        return readingDir === "rtl" ? b.c - a.c : a.c - b.c;
+      });
+      const flatCands: ChordVoicing[][] = [];
+      const spans: Array<{ plan: RawChordPlan; start: number; len: number }> = [];
+      for (const p of chordPlans) {
+        const start = flatCands.length;
+        flatCands.push(...p.candidatesPerChord);
+        spans.push({ plan: p, start, len: p.candidatesPerChord.length });
+      }
+      const opt = optimizeProgression(flatCands, {
+        enabled: settings.optimizeProgression,
+        loopWeight: settings.loopWeight,
+      });
+      for (const sp of spans) {
+        sp.plan.selectedIndices = opt.selectedIndices.slice(sp.start, sp.start + sp.len);
+      }
+    } else {
+      for (const p of chordPlans) {
+        const opt = optimizeProgression(p.candidatesPerChord, {
           enabled: settings.optimizeProgression,
           loopWeight: settings.loopWeight,
         });
-        for (const sp of spans) {
-          sp.plan.selectedIndices = opt.selectedIndices.slice(sp.start, sp.start + sp.len);
-        }
-      } else {
-        for (const p of chordPlans) {
-          const opt = optimizeProgression(p.candidatesPerChord, {
-            enabled: settings.optimizeProgression,
-            loopWeight: settings.loopWeight,
-          });
-          p.selectedIndices = opt.selectedIndices;
-        }
+        p.selectedIndices = opt.selectedIndices;
       }
+    }
 
-      const reserveHeader = rowsWithHeader.has(r);
-      for (const p of plans) {
-        const items: ChordDiagramItem[] = p.chords.map((chord, idx) => {
-          const cands = p.candidatesPerChord[idx];
-          const vIdx = Math.min(p.selectedIndices[idx] ?? 0, cands.length - 1);
-          const repeatBefore = p.marks?.innerRepeats?.[idx];
-          const barBefore =
-            !repeatBefore && idx > 0 && (p.separators[idx - 1]?.includes("|") ?? false);
-          return {
-            chord,
-            voicing: cands[vIdx],
-            barBefore,
-            repeatBefore,
-          };
-        });
-        const out = renderCellDiagramsSvgWithMetrics(
-          items,
-          renderConfig,
-          settings.instrument,
-          p.marks,
-          { reserveHeaderSpace: reserveHeader }
-        );
-        cells[p.r][p.c] = {
-          kind: "diagram",
-          svg: out.svg,
-          width: out.width,
-          height: out.height,
-          baseCardHeight: out.baseCardHeight,
-          format: p.format,
+    for (const p of allPlans) {
+      const reserveHeader = rowsWithHeader.has(p.r);
+      const items: ChordDiagramItem[] = p.chords.map((chord, idx) => {
+        const cands = p.candidatesPerChord[idx];
+        const vIdx = Math.min(p.selectedIndices[idx] ?? 0, cands.length - 1);
+        const repeatBefore = p.marks?.innerRepeats?.[idx];
+        const barBefore =
+          !repeatBefore && idx > 0 && (p.separators[idx - 1]?.includes("|") ?? false);
+        return {
+          chord,
+          voicing: cands[vIdx],
+          barBefore,
+          repeatBefore,
         };
-        diagramCount++;
-      }
+      });
+      const out = renderCellDiagramsSvgWithMetrics(
+        items,
+        renderConfig,
+        settings.instrument,
+        p.marks,
+        { reserveHeaderSpace: reserveHeader }
+      );
+      cells[p.r][p.c] = {
+        kind: "diagram",
+        svg: out.svg,
+        width: out.width,
+        height: out.height,
+        baseCardHeight: out.baseCardHeight,
+        format: p.format,
+      };
+      diagramCount++;
     }
   }
 

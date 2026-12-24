@@ -33,8 +33,12 @@ export interface PluginSettings {
   notation: NotationSystem;
   renderConfig: RenderConfig;
   optimizeProgression: boolean;
-  /** Optimize chord transitions across contiguous chord cells in the selected range (row-by-row) */
+  /** Optimize chord transitions across the entire selected range in the active UI reading order */
   optimizeAcrossCells: boolean;
+  /** Allow thumb (`0`) on the 6th string for ergonomic 6-string guitar voicings (e.g. D/F#) */
+  useThumbOnSixthString: boolean;
+  /** Optional explicit reading order override for Viterbi cell traversal ("ltr" | "rtl"); defaults to active UI language direction */
+  readingDirection?: "ltr" | "rtl";
   loopWeight: number;
   autoResizeCells: boolean;
   targetRowHeightPt: number;
@@ -54,6 +58,7 @@ export const DEFAULT_PLUGIN_SETTINGS: PluginSettings = {
   renderConfig: { ...DEFAULT_RENDER_CONFIG },
   optimizeProgression: true,
   optimizeAcrossCells: true,
+  useThumbOnSixthString: true,
   loopWeight: 0.25,
   autoResizeCells: true,
   targetRowHeightPt: 78,
@@ -153,6 +158,7 @@ function mergeSettings(partial: Partial<PluginSettings> | null | undefined): Plu
     },
     pdfOptions: sanitizePdfOptions(partial.pdfOptions),
     language: sanitizeLanguage(partial.language),
+    useThumbOnSixthString: partial.useThumbOnSixthString !== false,
     autoUpdate: partial.autoUpdate !== false,
   };
 }

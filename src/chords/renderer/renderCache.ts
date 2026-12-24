@@ -22,7 +22,7 @@ export function buildRenderCacheKey(
     .map((it) => {
       const shapeSig =
         it.voicing.frets.length > 0
-          ? `${it.voicing.frets.join(",")}|${it.voicing.fingers.join(",")}|${it.voicing.baseFret}`
+          ? `${it.voicing.frets.join(",")}|${it.voicing.fingers.join(",")}|${it.voicing.usesThumb ? 1 : 0}|${it.voicing.baseFret}`
           : `piano:${(it.voicing.midiNotes ?? []).join(",")}`;
       return `${it.chord.displayName}|${it.chord.root}|${shapeSig}|${it.barBefore ? 1 : 0}|${it.repeatBefore ?? ""}`;
     })

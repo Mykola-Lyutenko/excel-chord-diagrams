@@ -382,4 +382,91 @@ describe("ConversionOrchestrator integration", () => {
     expect(res.adapterId).toBe("ooxml_tunnel");
     expect(router.lastAutoAdapterId).toBe("ooxml_tunnel");
   });
+
+  it("runs Viterbi across the entire selected range following the active UI language reading order (LTR vs RTL)", async () => {
+    const amOpenPin = {
+      schemaVersion: 1 as const,
+      rawText: "Am",
+      voicingIndices: [0],
+      notation: "intl" as const,
+      optimized: true,
+      pinned: { 0: 0 },
+      useThumb: true,
+    };
+    const amBarrePin = {
+      schemaVersion: 1 as const,
+      rawText: "Am",
+      voicingIndices: [1],
+      notation: "intl" as const,
+      optimized: true,
+      pinned: { 0: 1 },
+      useThumb: true,
+    };
+
+    // 3x2 asymmetric grid:
+    // Row 0: A1 = Am(open), B1 = Am(5fr)
+    // Row 1: A2 = Dm,       B2 = Dm
+    // Row 2: A3 = Am(5fr),  B3 = Am(open)
+    //
+    // In LTR (A1 -> B1 -> A2 -> B2 -> A3 -> B3): A2 & B2 sit between B1(5fr) and A3(5fr) -> both jump to 5fr!
+    // In RTL (B1 -> A1 -> B2 -> A2 -> B3 -> A3): B2 & A2 sit between A1(open) and B3(open) -> both stay open!
+    const snapshot: ReadRangeSnapshot = {
+      sheetId: "{SHEET-1}",
+      sheetName: "Sheet1",
+      rangeAddress: "Sheet1!A1:B3",
+      startRow: 0,
+      startCol: 0,
+      rowCount: 3,
+      columnCount: 2,
+      rowHeights: [78, 78, 78],
+      columnWidths: [48, 48],
+      cells: [
+        [
+          makeCell(0, 0, { effectiveText: "Am", isLocalImage: true, existingDiagram: amOpenPin }),
+          makeCell(0, 1, { effectiveText: "Am", isLocalImage: true, existingDiagram: amBarrePin }),
+        ],
+        [
+          makeCell(1, 0, { effectiveText: "Dm" }),
+          makeCell(1, 1, { effectiveText: "Dm" }),
+        ],
+        [
+          makeCell(2, 0, { effectiveText: "Am", isLocalImage: true, existingDiagram: amBarrePin }),
+          makeCell(2, 1, { effectiveText: "Am", isLocalImage: true, existingDiagram: amOpenPin }),
+        ],
+      ],
+    };
+
+    const runWithDir = async (dir: "ltr" | "rtl") => {
+      const tasks: CellWriteTask[] = [];
+      const orch = new ConversionOrchestrator({
+        router: new OutputAdapterRouter({
+          local_image: {
+            id: "local_image",
+            label: "Mock",
+            async writeCells(_c, _s, _r, t) {
+              tasks.push(...t);
+              return { adapterId: "local_image", adapterLabel: "Mock", writtenCount: t.length };
+            },
+          },
+        }),
+        rasterize: fakeRasterizer,
+        readSnapshot: async () => snapshot,
+      });
+      const fake = makeFakeRange();
+      await orch.convertRange(fake.context, fake.range, {
+        ...DEFAULT_PLUGIN_SETTINGS,
+        loopWeight: 0,
+        readingDirection: dir,
+      });
+      return tasks;
+    };
+
+    const ltrTasks = await runWithDir("ltr");
+    expect(ltrTasks.find((t) => t.cellAddress === "A2")!.svg).toContain("5fr");
+    expect(ltrTasks.find((t) => t.cellAddress === "B2")!.svg).toContain("5fr");
+
+    const rtlTasks = await runWithDir("rtl");
+    expect(rtlTasks.find((t) => t.cellAddress === "A2")!.svg).not.toContain("5fr");
+    expect(rtlTasks.find((t) => t.cellAddress === "B2")!.svg).not.toContain("5fr");
+  });
 });

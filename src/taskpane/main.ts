@@ -141,6 +141,7 @@ const btnCheckUpdates = document.getElementById("btn-check-updates") as HTMLButt
 const optOptimize = document.getElementById("opt-optimize") as HTMLInputElement;
 const optAcrossCells = document.getElementById("opt-across-cells") as HTMLInputElement;
 const optNotation = document.getElementById("opt-notation") as HTMLSelectElement;
+const optThumbSixth = document.getElementById("opt-thumb-sixth") as HTMLInputElement;
 const optLefthand = document.getElementById("opt-lefthand") as HTMLInputElement;
 const optFlats = document.getElementById("opt-flats") as HTMLInputElement;
 const optTheme = document.getElementById("opt-theme") as HTMLSelectElement;
@@ -377,7 +378,9 @@ function recomputeInspectionWithInstrument(inst: ActiveInstrumentConfig): void {
     return;
   }
 
-  const cands = parsed.chords.map((c) => resolveChordVoicings(c, inst));
+  const cands = parsed.chords.map((c) =>
+    resolveChordVoicings(c, inst, { useThumbOnSixthString: settings.useThumbOnSixthString })
+  );
   const opt = optimizeProgression(cands, {
     enabled: settings.optimizeProgression,
     loopWeight: settings.loopWeight,
@@ -483,6 +486,7 @@ function syncSettingsToForm(): void {
   optOptimize.checked = settings.optimizeProgression;
   optAcrossCells.checked = settings.optimizeAcrossCells;
   optNotation.value = settings.notation;
+  optThumbSixth.checked = settings.useThumbOnSixthString;
   optLefthand.checked = settings.renderConfig.leftHanded;
   optFlats.checked = settings.preferFlatsOnTranspose;
   optTheme.value = settings.renderConfig.theme;
@@ -519,6 +523,7 @@ async function readSettingsFromForm(): Promise<void> {
   const nextManualCode = optLangManual.value || "uk";
   const langChanged =
     nextLangMode !== settings.language.mode || nextManualCode !== settings.language.manualCode;
+  const thumbChanged = optThumbSixth.checked !== settings.useThumbOnSixthString;
 
   settings = {
     ...settings,
@@ -534,6 +539,7 @@ async function readSettingsFromForm(): Promise<void> {
     notation: (optNotation.value as NotationSystem) || "intl",
     optimizeProgression: optOptimize.checked,
     optimizeAcrossCells: optAcrossCells.checked,
+    useThumbOnSixthString: optThumbSixth.checked,
     preferFlatsOnTranspose: optFlats.checked,
     autoResizeCells: optAutoResize.checked,
     targetRowHeightPt: Math.max(40, Math.min(200, Number(optRowHeight.value) || 78)),
@@ -561,6 +567,8 @@ async function readSettingsFromForm(): Promise<void> {
   void persistSettings(settings);
   if (langChanged) {
     await applyResolvedLanguage();
+  } else if (thumbChanged) {
+    recomputeInspectionWithInstrument(settings.instrument);
   } else {
     renderInspectorView();
   }
@@ -1063,6 +1071,7 @@ const settingInputs = [
   optOptimize,
   optAcrossCells,
   optNotation,
+  optThumbSixth,
   optLefthand,
   optFlats,
   optTheme,
@@ -1087,7 +1096,11 @@ function initStandaloneBrowserPreview(): void {
   hostBadgeEl.textContent = t("app.browserPreview");
   const sample = parseCellText("| Am | F | C | G |", settings.notation);
   if (sample.kind === "progression") {
-    const cands = sample.chords.map((c) => resolveChordVoicings(c, settings.instrument));
+    const cands = sample.chords.map((c) =>
+      resolveChordVoicings(c, settings.instrument, {
+        useThumbOnSixthString: settings.useThumbOnSixthString,
+      })
+    );
     const opt = optimizeProgression(cands, {
       enabled: settings.optimizeProgression,
       loopWeight: settings.loopWeight,
