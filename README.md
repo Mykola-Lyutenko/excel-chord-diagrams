@@ -1,96 +1,105 @@
 # Excel Chord Diagrams
 
-**English** | **[Українська](README.uk.md)**
+**Українська** | **[English](docs/readme/README.en.md)**
 
-Microsoft Excel Add-in that converts chord symbols, progressions, and musical form marks in cells directly into **in-cell chord diagrams** — with a built-in **100% Vector PDF Studio** (zero rasterization, zero JPEG artifacts, zero backend).
+<details>
+<summary>🌍 Усі 85 мов документації (All 85 languages)</summary>
 
----
+**Українська** · [English](docs/readme/README.en.md) · [Polski](docs/readme/README.pl.md) · [Deutsch](docs/readme/README.de.md) · [Français](docs/readme/README.fr.md) · [Español](docs/readme/README.es.md) · [Italiano](docs/readme/README.it.md) · [Português](docs/readme/README.pt.md) · [Nederlands](docs/readme/README.nl.md) · [Čeština](docs/readme/README.cs.md) · [Slovenčina](docs/readme/README.sk.md) · [Română](docs/readme/README.ro.md) · [Magyar](docs/readme/README.hu.md) · [Български](docs/readme/README.bg.md) · [Hrvatski](docs/readme/README.hr.md) · [Српски](docs/readme/README.sr.md) · [Slovenščina](docs/readme/README.sl.md) · [Bosanski](docs/readme/README.bs.md) · [Македонски](docs/readme/README.mk.md) · [Shqip](docs/readme/README.sq.md) · [Ελληνικά](docs/readme/README.el.md) · [Lietuvių](docs/readme/README.lt.md) · [Latviešu](docs/readme/README.lv.md) · [Eesti](docs/readme/README.et.md) · [Suomi](docs/readme/README.fi.md) · [Svenska](docs/readme/README.sv.md) · [Norsk](docs/readme/README.nb.md) · [Dansk](docs/readme/README.da.md) · [Íslenska](docs/readme/README.is.md) · [Gaeilge](docs/readme/README.ga.md) · [Cymraeg](docs/readme/README.cy.md) · [Català](docs/readme/README.ca.md) · [Euskara](docs/readme/README.eu.md) · [Galego](docs/readme/README.gl.md) · [Malti](docs/readme/README.mt.md) · [Lëtzebuergesch](docs/readme/README.lb.md) · [Беларуская](docs/readme/README.be.md) · [ქართული](docs/readme/README.ka.md) · [Հայերեն](docs/readme/README.hy.md) · [Azərbaycan](docs/readme/README.az.md) · [Қазақша](docs/readme/README.kk.md) · [Монгол](docs/readme/README.mn.md) · [Türkçe](docs/readme/README.tr.md) · [עברית](docs/readme/README.he.md) · [العربية](docs/readme/README.ar.md) · [हिन्दी](docs/readme/README.hi.md) · [বাংলা](docs/readme/README.bn.md) · [ਪੰਜਾਬੀ](docs/readme/README.pa.md) · [ગુજરાતી](docs/readme/README.gu.md) · [मराठी](docs/readme/README.mr.md) · [தமிழ்](docs/readme/README.ta.md) · [తెలుగు](docs/readme/README.te.md) · [ಕನ್ನಡ](docs/readme/README.kn.md) · [മലയാളം](docs/readme/README.ml.md) · [ଓଡ଼ିଆ](docs/readme/README.or.md) · [অসমীয়া](docs/readme/README.as.md) · [සිංහල](docs/readme/README.si.md) · [नेपाली](docs/readme/README.ne.md) · [ไทย](docs/readme/README.th.md) · [Tiếng Việt](docs/readme/README.vi.md) · [Bahasa Indonesia](docs/readme/README.id.md) · [Bahasa Melayu](docs/readme/README.ms.md) · [Filipino](docs/readme/README.fil.md) · [မြန်မာ](docs/readme/README.my.md) · [ខ្មែរ](docs/readme/README.km.md) · [ລາວ](docs/readme/README.lo.md) · [简体中文](docs/readme/README.zh-Hans.md) · [繁體中文](docs/readme/README.zh-Hant.md) · [日本語](docs/readme/README.ja.md) · [한국어](docs/readme/README.ko.md) · [Kiswahili](docs/readme/README.sw.md) · [አማርኛ](docs/readme/README.am.md) · [Afrikaans](docs/readme/README.af.md) · [isiZulu](docs/readme/README.zu.md) · [isiXhosa](docs/readme/README.xh.md) · [Yorùbá](docs/readme/README.yo.md) · [Igbo](docs/readme/README.ig.md) · [Hausa](docs/readme/README.ha.md) · [Soomaali](docs/readme/README.so.md) · [Malagasy](docs/readme/README.mg.md) · [Kinyarwanda](docs/readme/README.rw.md) · [Te Reo Māori](docs/readme/README.mi.md) · [Kreyòl Ayisyen](docs/readme/README.ht.md) · [Runasimi](docs/readme/README.qu.md) · [Avañe'ẽ](docs/readme/README.gn.md)
 
-## Features
+</details>
 
-- **In-cell embedding**: Diagrams replace text directly inside Excel cells (`LocalImage` / `Place in Cell`) with an automatic OOXML fallback.
-- **Bidirectional Text ⇄ Diagram**: Original notation, voicings, pins, instrument, and tuning are stored in image `altText` — revert to text, transpose in-place, or switch voicings anytime.
-- **15 instruments + custom tunings**: 6/7/8-string guitars, guitalele, ukulele, mandolin, 4/5-string banjo, 4/5-string bass, domra, balalaika, and 2-octave piano/keyboard. Per-string tuning editor and half-step shift included.
-- **Global voicing optimization (Viterbi DP)**: Selects ergonomic fret transitions across an entire progression (within a cell and across neighboring cells in a row), including the first chord.
-- **Strict slash-chord bass**: Slash chords (`C/G`, `D/F#`, `Am/F#`) strictly place the requested bass note as the lowest sounding pitch.
-- **Reprises, voltas, codas & segno**: Pure-vector repeat bars (`|:`, `:|`, `:|:`, `x2`), volta brackets (`[1.]`, `[2.]`), `Segno`, `Coda`, `To Coda`, `D.S.`, `D.C.`, `Fine`. Rows with top signs automatically expand so all chord grids keep identical visual height.
-- **Independent Vector PDF Studio**: Live multi-page preview, zero raster/JPEG noise, embedded Unicode fonts (full Cyrillic + Latin), all ISO / US / ANSI / ARCH paper sizes, selection-sized pages, custom & combined formats, 4-sided margins, Excel borders control, and 3×3 page alignment.
-- **Built-in Undo stack**: 15-step rollback for conversions, transpositions, reverts, and row/column resizes.
+Надбудова для Microsoft Excel, яка перетворює акордову цифровку, послідовності та знаки музичної форми в клітинках на **акордові сітки всередині клітинок** — із незалежним **Майстром 100% векторного PDF** (підтримка декількох діапазонів і взаємного вирівнювання), **85 мовами інтерфейсу** та **автооновленням**.
 
 ---
 
-## Installation
+## Можливості
 
-Download the installer for your system from [**GitHub Releases**](https://github.com/Mykola-Lyutenko/excel-chord-diagrams/releases/latest).
-No Node.js, local server, or administrator privileges required.
+- **Вбудовування прямо в клітинки**: сітки замінюють текст всередині клітинок (`LocalImage` / *В клітинку*) з автоматичним резервним режимом OOXML.
+- **Двосторонній режим Цифровка ⇄ Сітка**: вихідний текст, вибрані аплікатури, закріплення, інструмент і стрій зберігаються в `altText` зображення — можна будь-коли повернути текст, транспонувати прямо на сітках або змінити аплікатуру.
+- **15 інструментів + довільний стрій**: 6/7/8-струнні гітари, гіталеле, укулеле, мандоліна, 4/5-струнне банджо, 4/5-струнний бас, домра, балалайка та 2-октавне фортепіано. Є редактор кожної струни окремо та зсув строю на ±½ тону.
+- **Глобальна оптимізація переходів (алгоритм Вітербі)**: підбирає найзручнішу послідовність аплікатур (у межах клітинки та між сусідніми клітинками рядка), включно з першим акордом.
+- **Суворий бас для слеш-акордів**: у `C/G`, `D/F#`, `Am/F#` бас-нота гарантовано є найнижчим звуком аплікатури.
+- **Репризи, вольти, коди та сеньйо**: чисті векторні знаки (`|:`, `:|`, `:|:`, `x2`, `[1.]`, `[2.]`, `Segno`, `Coda`, `To Coda`, `D.S.`, `D.C.`, `Fine`). Рядки зі знаками зверху автоматично збільшуються, а сусідні акорди отримують прозорий відступ вгору — усі сітки на аркуші однакового розміру.
+- **Майстер 100% векторного PDF із мультидіапазонами**: живе посторінкове прев’ю, 0% растру й JPEG-шумів, додавання **декількох діапазонів** на одну або різні сторінки, **вирівнювання діапазонів відносно один одного** та полів аркуша, усі стандарти ISO / US / ANSI / ARCH, розмір аркуша за виділеною областю, власні й комбіновані формати, поля з 4 боків, межі клітинок.
+- **85 мов інтерфейсу**: автоматичний вибір за мовою **Excel**, за мовою **ОС** або **вручну** (з автоматичним переходом на англійську для непідтримуваних мов).
+- **Автооновлення**: автоматична перевірка нових версій у фоні та оновлення одним кліком без повторного встановлення (для змін маніфесту — пряме посилання на інсталятор).
+- **Вбудоване скасування (Undo)**: історія на 15 кроків із відновленням клітинок, висот рядків і ширин стовпців.
 
-### Windows (Excel Desktop)
+---
 
-1. Download **`ExcelChordDiagrams-Setup-win.exe`**.
-2. Run the installer (if Windows SmartScreen prompts for an unsigned app: *More info → Run anyway*).
-3. Restart Microsoft Excel.
-4. Click **Chord Diagrams** (*Сітки акордів*) on the **Home** tab (or *Insert → Add-ins → Developer Add-ins*).
+## Встановлення
 
-**Uninstall**: Open *Windows Settings → Apps → Excel Chord Diagrams (Excel Add-in) → Uninstall*.
+Завантажте інсталятор для вашої ОС на сторінці [**GitHub Releases**](https://github.com/Mykola-Lyutenko/excel-chord-diagrams/releases/latest).
+Node.js, локальний сервер і права адміністратора **не потрібні**.
 
-### macOS (Excel Desktop)
+### Windows (Настільний Excel)
 
-1. Download **`ExcelChordDiagrams-Installer-macos.dmg`**.
-2. Open the `.dmg`, right-click **`Install Excel Chord Diagrams.app`** → **Open** (to bypass Gatekeeper for unsigned apps).
-3. Restart Microsoft Excel.
-4. Open **Insert → Add-ins → My Add-ins** (or **Home → Chord Diagrams**).
+1. Завантажте **`ExcelChordDiagrams-Setup-win.exe`**.
+2. Запустіть інсталятор (якщо Windows SmartScreen покаже попередження для непідписаного файлу: *Докладніше → Виконати в будь-якому разі*).
+3. Перезапустіть Microsoft Excel.
+4. Натисніть **Сітки акордів** на вкладці **Основне** (або *Вставлення → Надбудови → Надбудови розробника*).
 
-**Uninstall**: Open the `.dmg` and run **`Uninstall Excel Chord Diagrams.app`** (or delete `~/Library/Containers/com.microsoft.Excel/Data/Documents/wef/excel-chord-diagrams.xml`) and restart Excel.
+**Видалення**: *Настройки Windows → Програми → Excel Chord Diagrams (Excel Add-in) → Видалити*.
+
+### macOS (Настільний Excel)
+
+1. Завантажте **`ExcelChordDiagrams-Installer-macos.dmg`**.
+2. Відкрийте `.dmg`, натисніть правою кнопкою по **`Install Excel Chord Diagrams.app`** → **Відкрити**.
+3. Перезапустіть Microsoft Excel.
+4. Відкрийте **Вставлення → Надбудови → Мої надбудови** (або **Основне → Сітки акордів**).
+
+**Видалення**: відкрийте `.dmg` і запустіть **`Uninstall Excel Chord Diagrams.app`** (або видаліть `~/Library/Containers/com.microsoft.Excel/Data/Documents/wef/excel-chord-diagrams.xml`) і перезапустіть Excel.
 
 ### Excel for the Web / Linux
 
-1. Download **`manifest.xml`** from the latest Release (or directly from `https://mykola-lyutenko.github.io/excel-chord-diagrams/manifest.xml`).
-2. Open a workbook in Excel for the Web.
-3. Go to **Home → Add-ins → More Add-ins → My Add-ins → Upload My Add-in** and select `manifest.xml`.
+1. Завантажте **`manifest.xml`** з останнього релізу (або напряму за посиланням `https://mykola-lyutenko.github.io/excel-chord-diagrams/manifest.xml`).
+2. Відкрийте книгу в Excel у браузері.
+3. Перейдіть у **Основне → Надбудови → Додаткові надбудови → Мої надбудови → Завантажити мою надбудову** та оберіть `manifest.xml`.
 
 ---
 
-## Quick Start
+## Швидкий старт
 
-1. Type chords or progressions into Excel cells (one chord or a whole bar per cell).
-2. Open the **Chord Diagrams** taskpane and choose your instrument/tuning.
-3. Select the cells (or the whole sheet — headings and lyrics are automatically ignored) and click **Convert Selection to Diagrams** (*Перетворити виділення в сітки*).
-4. Click any diagram cell to preview and switch alternative voicings in the **Cell Inspector**, transpose in-place (`-2`, `-1`, `+1`, `+2`), or click **Vector PDF Studio** (*Майстер векторного PDF*) to export a print-ready PDF.
+1. Впишіть акорди або послідовності у клітинки Excel (один акорд чи кілька тактів в одній клітинці).
+2. Відкрийте бічну панель **Сітки акордів** та оберіть інструмент і стрій.
+3. Виділіть клітинки або всю таблицю (заголовки на кшталт `ВСТУП` чи `КУПЛЕТИ` ігноруються автоматично) та натисніть **«Перетворити виділення в сітки»**.
+4. Натисніть на будь-яку клітинку з акордом, щоб змінити аплікатуру в **Інспекторі клітинки**, транспонуйте виділення (`-2`, `-1`, `+1`, `+2`) або натисніть **«Майстер векторного PDF»**.
 
 ---
 
-## Syntax Reference
+## Синтаксис запису
 
-### Chords & Progressions
+### Акорди та послідовності
 
-| Syntax | Meaning |
+| Запис | Значення |
 | --- | --- |
-| `Am`, `C`, `G7`, `Cmaj9`, `Dsus4`, `F#m7b5`, `Bdim7` | Single chord (International notation `B`/`Bb` by default; European `H`/`B` available in Settings) |
-| `D/F#`, `C/G`, `Cadd9/E`, `Am/G` | Slash chord (bass note strictly lowest sounding pitch) |
-| `Am F C G` or `\| Am \| F \| C \| G \|` | Multi-chord progression strip in one cell (bars `\|` render as dashed dividers) |
+| `Am`, `C`, `G7`, `Cmaj9`, `Dsus4`, `F#m7b5`, `Bdim7` | Одиночний акорд (міжнародна нотація `B`/`Bb` за замовчуванням; європейська `H`/`B` у налаштуваннях) |
+| `D/F#`, `C/G`, `Cadd9/E`, `Am/G` | Слеш-акорд (басова нота обов’язково знизу) |
+| `Am F C G` або `\| Am \| F \| C \| G \|` | Послідовність в одній клітинці (`\|` малює пунктирну тактову риску) |
 
-### Reprises, Voltas, Codas & Navigation (International Notation)
+### Репризи, вольти, коди та навігація (міжнародна нотація)
 
-| Syntax | Rendered Symbol |
+| Запис | Що малюється |
 | --- | --- |
-| `\|:` / `:\|` / `:\|:` | Start repeat / End repeat / Double repeat barline |
-| `:\| x2` / `:\| ×3` / `:\| 4x` | End repeat with repeat count badge |
-| `[1.]`, `[2.]`, `[1-2.]`, `1. Am7` | Volta ending bracket above chord(s) |
-| `Segno` or `𝄋` | Segno glyph |
-| `Coda` or `𝄌` or `⊕` | Coda glyph + label |
-| `To Coda` / `al Coda` / `→ Coda` | Jump-to-Coda badge |
-| `D.S.`, `D.S. al Coda`, `D.S. al Fine` | Dal Segno navigation marks |
-| `D.C.`, `D.C. al Coda`, `D.C. al Fine`, `Fine` | Da Capo & Fine marks |
+| `\|:` / `:\|` / `:\|:` | Початок / кінець / подвійна реприза |
+| `:\| x2` / `:\| ×3` / `:\| 4x` | Кінець репризи з кількістю повторів |
+| `[1.]`, `[2.]`, `[1-2.]`, `1. Am7` | Дужка вольти над акордом |
+| `Segno` або `𝄋` | Знак сеньйо |
+| `Coda` або `𝄌` або `⊕` | Знак коди з підписом |
+| `To Coda` / `al Coda` / `→ Coda` | Перехід на коду |
+| `D.S.`, `D.S. al Coda`, `D.S. al Fine` | Повернення до сеньйо |
+| `D.C.`, `D.C. al Coda`, `D.C. al Fine`, `Fine` | Повернення на початок і фінал |
 
-All marks work both **combined with chords** (`Segno |: Cmaj9 C`, `[1.] Am7`, `G/B :| x2`, `G/B (To Coda)`) and as **standalone cells** (`Coda`, `D.S. al Coda`, `|:`).
+Знаки працюють як **разом з акордами** (`Segno |: Cmaj9 C`, `[1.] Am7`, `G/B :| x2`, `G/B (To Coda)`), так і в **окремій клітинці** (`Coda`, `D.S. al Coda`, `|:`).
 
-### Example Sheet Layout
+### Приклад таблиці композиції в Excel
 
 | | A | B | C | D |
 | --- | --- | --- | --- | --- |
-| **1** | `INTRO` | | | |
+| **1** | `ВСТУП` | | | |
 | **2** | `G` | `D/F#` | `Cadd9/E` | `Dsus4 D` |
-| **3** | `VERSE` | | | |
+| **3** | `КУПЛЕТИ` | | | |
 | **4** | `Segno \|: Cmaj9 C` | `Dsus4 D` | `G` | `G/B (To Coda)` |
 | **5** | `[1.] Am7` | `C/G` | `D/F#` | `G/B :\| x2` |
 | **6** | `[2.] Am7` | `C/G` | `B7sus4/F#` | `B7` |
@@ -98,62 +107,76 @@ All marks work both **combined with chords** (`Segno |: Cmaj9 C`, `[1.] Am7`, `G
 
 ---
 
-## Supported Instruments
+## Підтримувані інструменти
 
-| Category | Instruments |
+| Категорія | Інструменти |
 | --- | --- |
-| **Guitars** | 6-string Guitar (Standard, Eb, D, Drop D, Double Drop D, Drop C, DADGAD, Open G/D/E), 7-string Classical (Open G), 7-string Electric, 8-string Guitar, Guitalele |
-| **Small / Folk** | Ukulele (High-G, Low-G, D-tuning, Baritone), Mandolin / 4-string Domra, 4-string Tenor Banjo / Bouzouki, 5-string Banjo, 3-string Domra, 3-string Balalaika |
-| **Bass** | 4-string Bass, 5-string Bass |
-| **Keyboard** | Piano / Keyboard (2-octave visual keyboard with inversions & voice-leading) |
+| **Гітари** | Гітара 6 струн (Standard, Eb, D, Drop D, Double Drop D, Drop C, DADGAD, Open G/D/E), 7-струнна класична (Open G), 7-струнна електро, 8-струнна гітара, гіталеле |
+| **Народні / малі** | Укулеле (High-G, Low-G, D-стрій, баритон), мандоліна / 4-струнна домра, 4-струнне тенор-банджо / бузукі, 5-струнне банджо, 3-струнна домра, 3-струнна балалайка |
+| **Бас** | 4-струнна бас-гітара, 5-струнна бас-гітара |
+| **Клавішні** | Фортепіано / синтезатор (2-октавна клавіатура з оберненнями й голосоведенням) |
 
-Any fretted string can be retuned individually in the taskpane, or shifted ±½ step across all strings.
-
----
-
-## Vector PDF Studio
-
-Excel's built-in PDF export and *Microsoft Print to PDF* re-compress in-cell PNG images into lossy JPEG, creating visible artifacts around sharp lines.
-The built-in **Vector PDF Studio** generates a **100% pure vector PDF** directly from SVG paths and embedded TrueType fonts (zero raster images, zero JPEG streams):
-
-- **Page sizes**:
-  - **Fit to selection** (1 seamless page sized directly to selection + margins)
-  - **ISO**: `A0–A10`, `B0–B10`, `C0–C10`, `RA0–RA4`, `SRA0–SRA4`
-  - **North American**: `US Letter`, `Legal`, `Tabloid/Ledger`, `Half Letter`, `Junior Legal`, `Executive`, `Government Letter`, `Folio`, `ANSI A–E`, `ARCH A–E / E1`
-  - **Custom**: arbitrary width × height in `mm`, `cm`, `in`, or `pt`
-  - **Combined formats**: multi-sheet tiling (`A4×3`, `N×M`), horizontal/vertical format joining (`A4 + A5`), mixed axes (`Width A3 × Height Letter`), and **per-page format overrides** inside multi-page PDFs
-- **Margins**: independent Top / Right / Bottom / Left (`mm`, `cm`, `in`, `pt`) with quick presets and preview margin guides
-- **Alignment**: 3×3 alignment matrix (Left/Center/Right × Top/Center/Bottom)
-- **Cell borders**: None / Subtle gridlines / Real Excel borders only / Gridlines + Excel borders
-- **Scaling**: Fit width / Fill width / Fit to 1 page / Custom scale (`25%–300%`)
+У бічній панелі можна змінити стрій кожної струни окремо або зсунути весь стрій на ±½ тону.
 
 ---
 
-## Local Development & Releasing
+## Майстер векторного PDF (Мультидіапазони)
 
-Requires **Node.js 20+**.
+Вбудований експорт Excel та *Microsoft Print to PDF* примусово перетискають зображення у JPEG із втратами, через що на лініях з’являються шуми.
+**Майстер векторного PDF** формує **100% векторний PDF** напряму з SVG-примітивів і вбудованих шрифтів TrueType (жодного растру й жодного JPEG):
+
+- **Декілька діапазонів на одній або різних сторінках**:
+  - Кнопки **«+ Додати виділення»** та **«+ Додати аркуш»** додають нові блоки прямо з відкритої книги Excel на поточну або нову сторінку PDF.
+  - Кожен діапазон має власне вирівнювання, масштаб, межі клітинок, тему та цільову сторінку.
+- **Вирівнювання діапазонів відносно один одного**:
+  - Коли на одній сторінці 2+ діапазони, доступне прив’язування до будь-якого іншого діапазону: **під**, **над**, **праворуч**, **ліворуч** або **накладання/вирівнювання осей**.
+  - Вирівнювання по поперечній осі: **по початку**, **по центру**, **по кінцю** або **підігнати розмір під опорний**.
+  - Налаштування відступу між діапазонами, точного зсуву `X / Y` та швидкі кнопки: **Стек вертикально**, **Поруч горизонтально**, **Розподілити верт. / гориз.**
+- **Формати паперу**:
+  - **За розміром виділеної області** (автоматично охоплює всі діапазони сторінки + поля)
+  - **Усі стандарти ISO**: `A0–A10`, `B0–B10`, `C0–C10`, `RA0–RA4`, `SRA0–SRA4`
+  - **Американські стандарти**: `US Letter`, `Legal`, `Tabloid/Ledger`, `Half Letter`, `Junior Legal`, `Executive`, `Government Letter`, `Folio`, `ANSI A–E`, `ARCH A–E / E1`
+  - **Власні та комбіновані формати**: `мм / см / in / pt`, кратні аркуші (`A4×3`), стикування (`A4 + A5`), змішані осі та окремі формати для кожної сторінки
+- **Поля, межі, вирівнювання**: поля з 4 боків, матриця `3×3` для кожного блоку, межі (без меж / тонка сітка / рамки Excel / сітка + рамки).
+
+---
+
+## Мова інтерфейсу та автооновлення
+
+- **Джерело мови** (*Налаштування → Мова інтерфейсу*):
+  - **За мовою Excel** (за замовчуванням), **За мовою ОС** або **Вручну** (85 мов).
+  - Якщо мова Excel/ОС відсутня у списку, автоматично обирається англійська (`English`).
+  - Якщо мова Excel/ОС визначена як російська, надбудова пропонує обрати **українську**, **англійську** або **мову країни користувача** (якщо вона є у списку).
+- **Автооновлення** (*Налаштування → Автооновлення*):
+  - Під час відкриття панелі плагін перевіряє `version.json` на GitHub Pages.
+  - За наявності нової версії веб-частина оновлюється автоматично (або за кнопкою **«Оновити зараз»**); якщо змінився маніфест, пропонується завантаження нового інсталятора.
+
+---
+
+## Локальна розробка та випуск релізів
+
+Потрібен **Node.js 20+**.
 
 ```bash
 npm install
-npm test              # Run all Vitest unit & integration tests
-npm run dev           # Start local HTTPS dev server on https://localhost:3443
-npm run build:pages   # Build static GitHub Pages bundle + production manifest.xml
+npm test              # Запуск усіх тестів Vitest
+npm run dev           # Локальний HTTPS dev-сервер на https://localhost:3443
+npm run build:pages   # Збірка статики для GitHub Pages + production manifest.xml + version.json
 ```
 
-### Publishing a New Release
+### Публікація нової версії
 
-1. Enable **Settings → Pages → Source: GitHub Actions** in your repository once.
-2. Push to `main` to deploy the static add-in to GitHub Pages.
-3. Tag and push a version to automatically build and publish Windows `.exe`, macOS `.dmg`, and `manifest.xml` to **GitHub Releases**:
+1. Оновіть версію в `package.json`, зробіть коміт і `git push` у `main` — GitHub Pages оновиться автоматично.
+2. Створіть і відправте тег версії — GitHub Actions збере та опублікує в **GitHub Releases** файли `ExcelChordDiagrams-Setup-win.exe`, `ExcelChordDiagrams-Installer-macos.dmg`, `manifest.xml` та `SHA256SUMS.txt`:
 
 ```bash
-git tag v1.0.0
-git push origin v1.0.0
+git tag v1.1.0
+git push origin v1.1.0
 ```
 
 ---
 
-## License
+## Ліцензія
 
-Code: [MIT License](LICENSE).
-Embedded PDF fonts (`Liberation Sans`): [SIL Open Font License 1.1](assets/fonts/OFL.txt).
+Код: [MIT License](LICENSE).
+Вбудовані PDF-шрифти (`Liberation Sans`): [SIL Open Font License 1.1](assets/fonts/OFL.txt).

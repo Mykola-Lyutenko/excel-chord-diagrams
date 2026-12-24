@@ -5,11 +5,15 @@ import { defineConfig } from "vitest/config";
 const certPath = path.resolve(__dirname, ".certs/localhost.pem");
 const keyPath = path.resolve(__dirname, ".certs/localhost.key");
 const hasCerts = fs.existsSync(certPath) && fs.existsSync(keyPath);
+const pkg = JSON.parse(fs.readFileSync(path.resolve(__dirname, "package.json"), "utf8"));
 
 export default defineConfig({
   root: ".",
   base: process.env.VITE_BASE_URL || "/",
   publicDir: "assets",
+  define: {
+    __APP_VERSION__: JSON.stringify(pkg.version || "1.1.0"),
+  },
   server: {
     host: "localhost",
     port: 3443,

@@ -172,6 +172,123 @@ export interface ResolvedPdfGrid {
   textCellCount: number;
 }
 
+// ============================================================================
+// Multi-Range Composition Types (Same-Page & Multi-Page + Relative Alignment)
+// ============================================================================
+
+export type RangeAlignTarget = "page" | "range";
+
+export type RelativeRangeRelation =
+  | "below"
+  | "above"
+  | "right_of"
+  | "left_of"
+  | "align_only";
+
+export type RelativeCrossAlign =
+  | "start"
+  | "center"
+  | "end"
+  | "match_size";
+
+export interface PdfRangePlacement {
+  /** 0-based target page index */
+  targetPage: number;
+  /** Align relative to the page margin box OR relative to another range on the same page */
+  alignTarget: RangeAlignTarget;
+  /** Used when alignTarget === "page" */
+  horizontalAlign: PdfHorizontalAlign;
+  verticalAlign: PdfVerticalAlign;
+  /** Used when alignTarget === "range" */
+  anchorRangeId?: string;
+  relation: RelativeRangeRelation;
+  /** Cross-axis alignment relative to anchor (for below/above: left/center/right/match width; for left/right: top/center/bottom/match height) */
+  crossAlign: RelativeCrossAlign;
+  /** Gap between anchor and this range when stacked/side-by-side */
+  gap: number;
+  gapUnit: LengthUnit;
+  /** Optional fine offset in `gapUnit` */
+  offsetX: number;
+  offsetY: number;
+  /** Per-range scale override ("inherit" uses document options.scaleMode) */
+  scaleMode: "inherit" | PdfScaleMode;
+  customScalePercent: number;
+  /** Per-range border override */
+  borderMode: "inherit" | PdfBorderMode;
+  /** Per-range theme override */
+  themeOverride: "inherit" | PdfThemeOption;
+}
+
+export interface PdfRangeItem {
+  id: string;
+  label: string;
+  snapshot: PdfSheetSnapshot;
+  placement: PdfRangePlacement;
+}
+
+export function createDefaultRangePlacement(
+  targetPage = 0,
+  anchorRangeId?: string
+): PdfRangePlacement {
+  if (anchorRangeId) {
+    return {
+      targetPage,
+      alignTarget: "range",
+      horizontalAlign: "left",
+      verticalAlign: "top",
+      anchorRangeId,
+      relation: "below",
+      crossAlign: "start",
+      gap: 6,
+      gapUnit: "mm",
+      offsetX: 0,
+      offsetY: 0,
+      scaleMode: "inherit",
+      customScalePercent: 100,
+      borderMode: "inherit",
+      themeOverride: "inherit",
+    };
+  }
+  return {
+    targetPage,
+    alignTarget: "page",
+    horizontalAlign: "left",
+    verticalAlign: "top",
+    relation: "below",
+    crossAlign: "start",
+    gap: 6,
+    gapUnit: "mm",
+    offsetX: 0,
+    offsetY: 0,
+    scaleMode: "inherit",
+    customScalePercent: 100,
+    borderMode: "inherit",
+    themeOverride: "inherit",
+  };
+}
+
+/**
+ * A concrete placed range block on a specific planned PDF page.
+ * Single-range pagination emits 1 block per page; multi-range composition emits 1..N blocks per page!
+ */
+export interface PlannedPageBlock {
+  rangeId: string;
+  label: string;
+  grid: ResolvedPdfGrid;
+  borderMode: PdfBorderMode;
+  scale: number;
+  blockX: number;
+  blockY: number;
+  blockW: number;
+  blockH: number;
+  rowIndices: number[];
+  colIndices: number[];
+  colXs: number[];
+  colWidths: number[];
+  rowYs: number[];
+  rowHeights: number[];
+}
+
 export interface PlannedPdfPage {
   pageIndex: number;
   widthPt: number;
@@ -180,21 +297,19 @@ export interface PlannedPdfPage {
   formatLabel: string;
   isCustomOverride: boolean;
   marginsPt: { top: number; right: number; bottom: number; left: number };
+  /** All content blocks placed on this page (1 for single-range mode, 1..N for multi-range mode) */
+  blocks: PlannedPageBlock[];
+  // Backwards-compatible shortcuts mirroring `blocks[0]`
   scale: number;
-  /** Top-left position of the printed content block on this page (incorporating margins + 3x3 alignment) */
   blockX: number;
   blockY: number;
   blockW: number;
   blockH: number;
   rowIndices: number[];
   colIndices: number[];
-  /** Absolute X coordinates on the page for each column in `colIndices` */
   colXs: number[];
-  /** Scaled widths in pt for each column in `colIndices` */
   colWidths: number[];
-  /** Absolute Y coordinates on the page for each row in `rowIndices` */
   rowYs: number[];
-  /** Scaled heights in pt for each row in `rowIndices` */
   rowHeights: number[];
 }
 
@@ -204,6 +319,8 @@ export interface PdfLayoutPlan {
   baseMarginsPt: { top: number; right: number; bottom: number; left: number };
   rawTableWidthPt: number;
   rawTableHeightPt: number;
+  totalDiagramCount: number;
+  totalTextCellCount: number;
 }
 
 export interface VectorPdfExportResult {
@@ -305,7 +422,7 @@ function buildDiagramSvgFromMetadata(
 export function resolvePdfGrid(
   snapshot: PdfSheetSnapshot,
   settings: PluginSettings,
-  options: PdfExportOptions
+  options: Pick<PdfExportOptions, "themeOverride">
 ): ResolvedPdfGrid {
   const renderConfig = resolveEffectiveRenderConfig(settings.renderConfig, options.themeOverride);
   let hasAnyExistingDiagram = false;
@@ -567,17 +684,90 @@ function computeAlignedBlockOrigin(
   return { blockX, blockY };
 }
 
+function buildBlockGeometry(
+  rangeId: string,
+  label: string,
+  grid: ResolvedPdfGrid,
+  borderMode: PdfBorderMode,
+  rowIndices: number[],
+  colIndices: number[],
+  scale: number,
+  blockX: number,
+  blockY: number
+): PlannedPageBlock {
+  const colWidths = colIndices.map((c) => grid.columnWidths[c] * scale);
+  const rowHeights = rowIndices.map((r) => grid.rowHeights[r] * scale);
+  const blockW = colWidths.reduce((s, w) => s + w, 0);
+  const blockH = rowHeights.reduce((s, h) => s + h, 0);
+
+  const colXs: number[] = [];
+  let cx = blockX;
+  for (const w of colWidths) {
+    colXs.push(cx);
+    cx += w;
+  }
+  const rowYs: number[] = [];
+  let ry = blockY;
+  for (const h of rowHeights) {
+    rowYs.push(ry);
+    ry += h;
+  }
+
+  return {
+    rangeId,
+    label,
+    grid,
+    borderMode,
+    scale,
+    blockX,
+    blockY,
+    blockW,
+    blockH,
+    rowIndices,
+    colIndices,
+    colXs,
+    colWidths,
+    rowYs,
+    rowHeights,
+  };
+}
+
+function makePlannedPage(
+  pageIndex: number,
+  widthPt: number,
+  heightPt: number,
+  orientation: PageOrientation,
+  formatLabel: string,
+  isCustomOverride: boolean,
+  marginsPt: { top: number; right: number; bottom: number; left: number },
+  blocks: PlannedPageBlock[]
+): PlannedPdfPage {
+  const b0 = blocks[0];
+  return {
+    pageIndex,
+    widthPt,
+    heightPt,
+    orientation,
+    formatLabel,
+    isCustomOverride,
+    marginsPt,
+    blocks,
+    scale: b0?.scale ?? 1,
+    blockX: b0?.blockX ?? marginsPt.left,
+    blockY: b0?.blockY ?? marginsPt.top,
+    blockW: b0?.blockW ?? 0,
+    blockH: b0?.blockH ?? 0,
+    rowIndices: b0?.rowIndices ?? [],
+    colIndices: b0?.colIndices ?? [],
+    colXs: b0?.colXs ?? [],
+    colWidths: b0?.colWidths ?? [],
+    rowYs: b0?.rowYs ?? [],
+    rowHeights: b0?.rowHeights ?? [],
+  };
+}
+
 /**
- * Pure deterministic layout planner shared by BOTH the interactive Vector PDF Studio live preview
- * AND the jsPDF vector generator — guaranteeing exact 1:1 WYSIWYG parity!
- *
- * Supports:
- * - Page sized directly to the selection bounds (`paper.mode === "content"`)
- * - All ISO (A/B/C/RA/SRA), US, ANSI, ARCH, Custom, and Combined formats
- * - Per-page format overrides (`options.pageFormatOverrides`)
- * - Custom 4-sided margins (`mm` / `cm` / `in` / `pt`)
- * - Scale modes (`fit_width`, `fill_width`, `fit_page`, `custom` with 2D tiling)
- * - 3x3 Horizontal & Vertical alignment of the printed area on every page
+ * Pure deterministic layout planner for a single range (auto-paginated across 1..N pages).
  */
 export function computePdfLayoutPlan(
   grid: ResolvedPdfGrid,
@@ -595,7 +785,7 @@ export function computePdfLayoutPlan(
   const allRows = Array.from({ length: grid.rowCount }, (_, i) => i);
   const allCols = Array.from({ length: grid.columnCount }, (_, i) => i);
 
-  // Mode 1: Page sized directly to the selected area + margins (always 1 seamless page!)
+  // Mode 1: Page sized directly to selection + margins (1 seamless page)
   if (options.paper.mode === "content") {
     const scale =
       options.scaleMode === "custom"
@@ -608,56 +798,40 @@ export function computePdfLayoutPlan(
       { widthPt: blockW, heightPt: blockH },
       marginsPt
     );
-
-    const colWidths = grid.columnWidths.map((w) => w * scale);
-    const rowHeights = grid.rowHeights.map((h) => h * scale);
-    const blockX = marginsPt.left;
-    const blockY = marginsPt.top;
-
-    const colXs: number[] = [];
-    let cx = blockX;
-    for (const w of colWidths) {
-      colXs.push(cx);
-      cx += w;
-    }
-    const rowYs: number[] = [];
-    let ry = blockY;
-    for (const h of rowHeights) {
-      rowYs.push(ry);
-      ry += h;
-    }
+    const block = buildBlockGeometry(
+      "range-1",
+      grid.sheetName,
+      grid,
+      options.borderMode,
+      allRows,
+      allCols,
+      scale,
+      marginsPt.left,
+      marginsPt.top
+    );
 
     return {
       grid,
       baseMarginsPt: marginsPt,
       rawTableWidthPt,
       rawTableHeightPt,
+      totalDiagramCount: grid.diagramCount,
+      totalTextCellCount: grid.textCellCount,
       pages: [
-        {
-          pageIndex: 0,
-          widthPt: dims.widthPt,
-          heightPt: dims.heightPt,
-          orientation: dims.orientation,
-          formatLabel: dims.label,
-          isCustomOverride: false,
+        makePlannedPage(
+          0,
+          dims.widthPt,
+          dims.heightPt,
+          dims.orientation,
+          dims.label,
+          false,
           marginsPt,
-          scale,
-          blockX,
-          blockY,
-          blockW,
-          blockH,
-          rowIndices: allRows,
-          colIndices: allCols,
-          colXs,
-          colWidths,
-          rowYs,
-          rowHeights,
-        },
+          [block]
+        ),
       ],
     };
   }
 
-  // Standard / Custom / Combined paper mode
   const baseDims = resolvePaperDimensionsPt(options.paper);
   const footerReserve = options.showPageNumbers ? 14 : 0;
   const basePrintableW = Math.max(40, baseDims.widthPt - marginsPt.left - marginsPt.right);
@@ -666,7 +840,6 @@ export function computePdfLayoutPlan(
     baseDims.heightPt - marginsPt.top - marginsPt.bottom - footerReserve
   );
 
-  // Determine uniform scale for the document
   let baseScale = 1;
   if (options.scaleMode === "fit_width") {
     baseScale = rawTableWidthPt > basePrintableW ? basePrintableW / rawTableWidthPt : 1;
@@ -685,8 +858,6 @@ export function computePdfLayoutPlan(
     const pW = Math.max(40, dims.widthPt - marginsPt.left - marginsPt.right);
     const pH = Math.max(40, dims.heightPt - marginsPt.top - marginsPt.bottom);
     const scale = Math.min(pW / rawTableWidthPt, pH / rawTableHeightPt);
-    const colWidths = grid.columnWidths.map((w) => w * scale);
-    const rowHeights = grid.rowHeights.map((h) => h * scale);
     const blockW = rawTableWidthPt * scale;
     const blockH = rawTableHeightPt * scale;
     const { blockX, blockY } = computeAlignedBlockOrigin(
@@ -698,52 +869,41 @@ export function computePdfLayoutPlan(
       options.horizontalAlign,
       options.verticalAlign
     );
-
-    const colXs: number[] = [];
-    let cx = blockX;
-    for (const w of colWidths) {
-      colXs.push(cx);
-      cx += w;
-    }
-    const rowYs: number[] = [];
-    let ry = blockY;
-    for (const h of rowHeights) {
-      rowYs.push(ry);
-      ry += h;
-    }
+    const block = buildBlockGeometry(
+      "range-1",
+      grid.sheetName,
+      grid,
+      options.borderMode,
+      allRows,
+      allCols,
+      scale,
+      blockX,
+      blockY
+    );
 
     return {
       grid,
       baseMarginsPt: marginsPt,
       rawTableWidthPt,
       rawTableHeightPt,
+      totalDiagramCount: grid.diagramCount,
+      totalTextCellCount: grid.textCellCount,
       pages: [
-        {
-          pageIndex: 0,
-          widthPt: dims.widthPt,
-          heightPt: dims.heightPt,
-          orientation: dims.orientation,
-          formatLabel: dims.label,
-          isCustomOverride: Boolean(ov),
+        makePlannedPage(
+          0,
+          dims.widthPt,
+          dims.heightPt,
+          dims.orientation,
+          dims.label,
+          Boolean(ov),
           marginsPt,
-          scale,
-          blockX,
-          blockY,
-          blockW,
-          blockH,
-          rowIndices: allRows,
-          colIndices: allCols,
-          colXs,
-          colWidths,
-          rowYs,
-          rowHeights,
-        },
+          [block]
+        ),
       ],
     };
   }
 
-  // Mode 3: Multi-page vertical (and horizontal if custom scale exceeds page width) pagination
-  // First compute column bands (almost always 1 band unless custom scale > printable width)
+  // Mode 3: Multi-page pagination
   const colBands: number[][] = [];
   if (options.scaleMode === "custom" && rawTableWidthPt * baseScale > basePrintableW + 0.5) {
     let curCols: number[] = [];
@@ -763,13 +923,11 @@ export function computePdfLayoutPlan(
     colBands.push(allCols);
   }
 
-  // Paginate rows vertically, accounting for per-page format overrides when present
   const pages: PlannedPdfPage[] = [];
   let rowCursor = 0;
   let pageCounter = 0;
 
   while (rowCursor < grid.rowCount || pageCounter === 0) {
-    // Determine available height on this page (respecting any per-page format override!)
     const firstBandOverride = options.pageFormatOverrides?.[pageCounter];
     const bandDims = firstBandOverride ? resolvePaperDimensionsPt(firstBandOverride) : baseDims;
     const bandPrintableH = Math.max(
@@ -806,7 +964,6 @@ export function computePdfLayoutPlan(
         pageDims.heightPt - marginsPt.top - marginsPt.bottom - footerReserve
       );
 
-      // If this page has a custom format override (e.g. A3 Landscape on Page 2!), adapt width-fit cleanly
       const rawBandW = colIndices.reduce((s, c) => s + grid.columnWidths[c], 0) || 1;
       let pageScale = baseScale;
       if (ov && options.scaleMode === "fit_width") {
@@ -815,11 +972,8 @@ export function computePdfLayoutPlan(
         pageScale = printableW / rawBandW;
       }
 
-      const colWidths = colIndices.map((c) => grid.columnWidths[c] * pageScale);
-      const rowHeights = bandRows.map((r) => grid.rowHeights[r] * pageScale);
-      const blockW = colWidths.reduce((s, w) => s + w, 0);
-      const blockH = rowHeights.reduce((s, h) => s + h, 0);
-
+      const blockW = colIndices.reduce((s, c) => s + grid.columnWidths[c] * pageScale, 0);
+      const blockH = bandRows.reduce((s, r) => s + grid.rowHeights[r] * pageScale, 0);
       const { blockX, blockY } = computeAlignedBlockOrigin(
         marginsPt,
         printableW,
@@ -830,39 +984,30 @@ export function computePdfLayoutPlan(
         options.verticalAlign
       );
 
-      const colXs: number[] = [];
-      let cx = blockX;
-      for (const w of colWidths) {
-        colXs.push(cx);
-        cx += w;
-      }
-      const rowYs: number[] = [];
-      let ry = blockY;
-      for (const h of rowHeights) {
-        rowYs.push(ry);
-        ry += h;
-      }
-
-      pages.push({
-        pageIndex: pageCounter,
-        widthPt: pageDims.widthPt,
-        heightPt: pageDims.heightPt,
-        orientation: pageDims.orientation,
-        formatLabel: pageDims.label,
-        isCustomOverride: Boolean(ov),
-        marginsPt,
-        scale: pageScale,
-        blockX,
-        blockY,
-        blockW,
-        blockH,
-        rowIndices: bandRows,
+      const block = buildBlockGeometry(
+        "range-1",
+        grid.sheetName,
+        grid,
+        options.borderMode,
+        bandRows,
         colIndices,
-        colXs,
-        colWidths,
-        rowYs,
-        rowHeights,
-      });
+        pageScale,
+        blockX,
+        blockY
+      );
+
+      pages.push(
+        makePlannedPage(
+          pageCounter,
+          pageDims.widthPt,
+          pageDims.heightPt,
+          pageDims.orientation,
+          pageDims.label,
+          Boolean(ov),
+          marginsPt,
+          [block]
+        )
+      );
       pageCounter++;
     }
 
@@ -871,10 +1016,355 @@ export function computePdfLayoutPlan(
 
   return {
     grid,
-    pages,
     baseMarginsPt: marginsPt,
     rawTableWidthPt,
     rawTableHeightPt,
+    totalDiagramCount: grid.diagramCount,
+    totalTextCellCount: grid.textCellCount,
+    pages,
+  };
+}
+
+/**
+ * Multi-range PDF composition planner:
+ * Places 1..N ranges across 1..M pages, supporting:
+ * - Independent alignment (3x3), scaling, borders, and theme per range
+ * - Relative alignment between ranges on the same page (`below`, `above`, `right_of`, `left_of`, `align_only` + cross-axis `start`/`center`/`end`/`match_size` + custom gap & offsets, with automatic cycle protection!)
+ * - Content-sized pages (`mode === "content"`) tightly wrapping ALL ranges placed on that page!
+ * - Per-page paper format overrides!
+ */
+export function computeMultiRangePdfLayoutPlan(
+  ranges: PdfRangeItem[],
+  settings: PluginSettings,
+  options: PdfExportOptions
+): PdfLayoutPlan {
+  if (ranges.length === 0) {
+    throw new Error("Немає жодного діапазону для експорту.");
+  }
+
+  // Single-range fast path preserves full multi-page automatic pagination!
+  if (ranges.length === 1 && ranges[0].placement.targetPage === 0) {
+    const r0 = ranges[0];
+    const effOpts: PdfExportOptions = {
+      ...options,
+      horizontalAlign: r0.placement.horizontalAlign,
+      verticalAlign: r0.placement.verticalAlign,
+      scaleMode: r0.placement.scaleMode === "inherit" ? options.scaleMode : r0.placement.scaleMode,
+      customScalePercent:
+        r0.placement.scaleMode === "inherit"
+          ? options.customScalePercent
+          : r0.placement.customScalePercent,
+      borderMode: r0.placement.borderMode === "inherit" ? options.borderMode : r0.placement.borderMode,
+      themeOverride:
+        r0.placement.themeOverride === "inherit"
+          ? options.themeOverride
+          : r0.placement.themeOverride,
+    };
+    const grid = resolvePdfGrid(r0.snapshot, settings, effOpts);
+    const plan = computePdfLayoutPlan(grid, effOpts);
+    // Apply optional fine offset if set on single range
+    const dx = toPoints(r0.placement.offsetX || 0, r0.placement.gapUnit);
+    const dy = toPoints(r0.placement.offsetY || 0, r0.placement.gapUnit);
+    if (dx !== 0 || dy !== 0) {
+      for (const pg of plan.pages) {
+        pg.blocks = pg.blocks.map((b) =>
+          buildBlockGeometry(
+            r0.id,
+            r0.label,
+            b.grid,
+            b.borderMode,
+            b.rowIndices,
+            b.colIndices,
+            b.scale,
+            b.blockX + dx,
+            b.blockY + dy
+          )
+        );
+        pg.blockX = pg.blocks[0]?.blockX ?? pg.blockX;
+        pg.blockY = pg.blocks[0]?.blockY ?? pg.blockY;
+        pg.colXs = pg.blocks[0]?.colXs ?? pg.colXs;
+        pg.rowYs = pg.blocks[0]?.rowYs ?? pg.rowYs;
+      }
+    } else {
+      for (const pg of plan.pages) {
+        for (const b of pg.blocks) {
+          b.rangeId = r0.id;
+          b.label = r0.label;
+        }
+      }
+    }
+    return plan;
+  }
+
+  const marginsPt = {
+    top: Math.max(0, toPoints(options.margins.top, options.margins.unit)),
+    right: Math.max(0, toPoints(options.margins.right, options.margins.unit)),
+    bottom: Math.max(0, toPoints(options.margins.bottom, options.margins.unit)),
+    left: Math.max(0, toPoints(options.margins.left, options.margins.unit)),
+  };
+
+  // Resolve grids for all ranges
+  interface PreparedRange {
+    item: PdfRangeItem;
+    grid: ResolvedPdfGrid;
+    rawW: number;
+    rawH: number;
+    effBorder: PdfBorderMode;
+    effScaleMode: PdfScaleMode;
+    effScalePct: number;
+  }
+
+  let totalDiagrams = 0;
+  let totalTextCells = 0;
+
+  const prepared: PreparedRange[] = ranges.map((item) => {
+    const effTheme: PdfThemeOption =
+      item.placement.themeOverride === "inherit"
+        ? options.themeOverride
+        : item.placement.themeOverride;
+    const grid = resolvePdfGrid(item.snapshot, settings, { themeOverride: effTheme });
+    totalDiagrams += grid.diagramCount;
+    totalTextCells += grid.textCellCount;
+    return {
+      item,
+      grid,
+      rawW: grid.columnWidths.reduce((s, w) => s + w, 0) || 1,
+      rawH: grid.rowHeights.reduce((s, h) => s + h, 0) || 1,
+      effBorder:
+        item.placement.borderMode === "inherit" ? options.borderMode : item.placement.borderMode,
+      effScaleMode:
+        item.placement.scaleMode === "inherit" ? options.scaleMode : item.placement.scaleMode,
+      effScalePct:
+        item.placement.scaleMode === "inherit"
+          ? options.customScalePercent
+          : item.placement.customScalePercent,
+    };
+  });
+
+  // Group ranges by sorted distinct target pages
+  const pageNumbers = Array.from(
+    new Set(prepared.map((p) => Math.max(0, Math.round(p.item.placement.targetPage))))
+  ).sort((a, b) => a - b);
+
+  const footerReserve = options.showPageNumbers && pageNumbers.length > 1 ? 14 : 0;
+  const pages: PlannedPdfPage[] = [];
+
+  pageNumbers.forEach((logicalPageNum, outPageIdx) => {
+    const pageRanges = prepared.filter(
+      (p) => Math.max(0, Math.round(p.item.placement.targetPage)) === logicalPageNum
+    );
+    const ov = options.pageFormatOverrides?.[outPageIdx];
+    const effectiveSpec = ov ?? options.paper;
+    const isContentSized = effectiveSpec.mode === "content";
+
+    // Preliminary page printable dimensions (for non-content pages, exact; for content pages, 1:1 natural scale)
+    const prelimDims = isContentSized
+      ? { widthPt: 595.28, heightPt: 841.89, orientation: "portrait" as PageOrientation, label: "" }
+      : resolvePaperDimensionsPt(effectiveSpec);
+    const printableW = Math.max(40, prelimDims.widthPt - marginsPt.left - marginsPt.right);
+    const printableH = Math.max(
+      40,
+      prelimDims.heightPt - marginsPt.top - marginsPt.bottom - footerReserve
+    );
+
+    const byId = new Map<string, PreparedRange>(pageRanges.map((pr) => [pr.item.id, pr]));
+    const resolvedBlocks = new Map<string, PlannedPageBlock>();
+    const visiting = new Set<string>();
+
+    const resolveBlock = (pr: PreparedRange): PlannedPageBlock => {
+      const cached = resolvedBlocks.get(pr.item.id);
+      if (cached) return cached;
+
+      visiting.add(pr.item.id);
+      const pl = pr.item.placement;
+
+      // Compute natural scale for this range
+      let scale = 1;
+      if (isContentSized) {
+        scale =
+          pr.effScaleMode === "custom"
+            ? Math.max(0.25, Math.min(3, (pr.effScalePct || 100) / 100))
+            : 1;
+      } else if (pr.effScaleMode === "fit_width") {
+        scale = pr.rawW > printableW ? printableW / pr.rawW : 1;
+      } else if (pr.effScaleMode === "fill_width") {
+        scale = printableW / pr.rawW;
+      } else if (pr.effScaleMode === "fit_page") {
+        scale = Math.min(printableW / pr.rawW, printableH / pr.rawH);
+      } else {
+        scale = Math.max(0.25, Math.min(3, (pr.effScalePct || 100) / 100));
+      }
+
+      const dx = toPoints(pl.offsetX || 0, pl.gapUnit);
+      const dy = toPoints(pl.offsetY || 0, pl.gapUnit);
+      const gapPt = toPoints(pl.gap || 0, pl.gapUnit);
+
+      // Check if valid non-cyclic anchor exists on THIS same page
+      const anchorPr =
+        pl.alignTarget === "range" &&
+        pl.anchorRangeId &&
+        pl.anchorRangeId !== pr.item.id &&
+        byId.has(pl.anchorRangeId) &&
+        !visiting.has(pl.anchorRangeId)
+          ? byId.get(pl.anchorRangeId)!
+          : null;
+
+      let blockX = marginsPt.left;
+      let blockY = marginsPt.top;
+
+      if (anchorPr) {
+        const anchor = resolveBlock(anchorPr);
+        const rel = pl.relation;
+
+        // Support match_size (match anchor width when stacked, or match anchor height when side-by-side)
+        if (pl.crossAlign === "match_size") {
+          if (rel === "below" || rel === "above") {
+            scale = anchor.blockW / pr.rawW;
+          } else if (rel === "right_of" || rel === "left_of") {
+            scale = anchor.blockH / pr.rawH;
+          }
+        }
+
+        const w = pr.rawW * scale;
+        const h = pr.rawH * scale;
+
+        if (rel === "below" || rel === "above") {
+          blockY = rel === "below" ? anchor.blockY + anchor.blockH + gapPt : anchor.blockY - gapPt - h;
+          if (pl.crossAlign === "center") {
+            blockX = anchor.blockX + (anchor.blockW - w) / 2;
+          } else if (pl.crossAlign === "end") {
+            blockX = anchor.blockX + anchor.blockW - w;
+          } else {
+            blockX = anchor.blockX;
+          }
+        } else if (rel === "right_of" || rel === "left_of") {
+          blockX =
+            rel === "right_of" ? anchor.blockX + anchor.blockW + gapPt : anchor.blockX - gapPt - w;
+          if (pl.crossAlign === "center") {
+            blockY = anchor.blockY + (anchor.blockH - h) / 2;
+          } else if (pl.crossAlign === "end") {
+            blockY = anchor.blockY + anchor.blockH - h;
+          } else {
+            blockY = anchor.blockY;
+          }
+        } else {
+          // align_only: align directly to anchor's X & Y edges/centers using horizontalAlign & verticalAlign
+          if (pl.horizontalAlign === "center") {
+            blockX = anchor.blockX + (anchor.blockW - w) / 2;
+          } else if (pl.horizontalAlign === "right") {
+            blockX = anchor.blockX + anchor.blockW - w;
+          } else {
+            blockX = anchor.blockX;
+          }
+
+          if (pl.verticalAlign === "center") {
+            blockY = anchor.blockY + (anchor.blockH - h) / 2;
+          } else if (pl.verticalAlign === "bottom") {
+            blockY = anchor.blockY + anchor.blockH - h;
+          } else {
+            blockY = anchor.blockY;
+          }
+        }
+
+        blockX += dx;
+        blockY += dy;
+      } else {
+        // Align relative to page margin box (3x3 matrix)
+        const w = pr.rawW * scale;
+        const h = pr.rawH * scale;
+        const origin = computeAlignedBlockOrigin(
+          marginsPt,
+          printableW,
+          printableH,
+          w,
+          h,
+          pl.horizontalAlign,
+          pl.verticalAlign
+        );
+        blockX = origin.blockX + dx;
+        blockY = origin.blockY + dy;
+      }
+
+      visiting.delete(pr.item.id);
+
+      const allRows = Array.from({ length: pr.grid.rowCount }, (_, i) => i);
+      const allCols = Array.from({ length: pr.grid.columnCount }, (_, i) => i);
+      const block = buildBlockGeometry(
+        pr.item.id,
+        pr.item.label,
+        pr.grid,
+        pr.effBorder,
+        allRows,
+        allCols,
+        scale,
+        blockX,
+        blockY
+      );
+      resolvedBlocks.set(pr.item.id, block);
+      return block;
+    };
+
+    let blocks = pageRanges.map((pr) => resolveBlock(pr));
+    let finalDims = prelimDims;
+
+    // If page is content-sized, compute tight bounding box around ALL ranges on this page + margins!
+    if (isContentSized && blocks.length > 0) {
+      let minX = Infinity;
+      let minY = Infinity;
+      let maxX = -Infinity;
+      let maxY = -Infinity;
+      for (const b of blocks) {
+        if (b.blockX < minX) minX = b.blockX;
+        if (b.blockY < minY) minY = b.blockY;
+        if (b.blockX + b.blockW > maxX) maxX = b.blockX + b.blockW;
+        if (b.blockY + b.blockH > maxY) maxY = b.blockY + b.blockH;
+      }
+      const shiftX = marginsPt.left - minX;
+      const shiftY = marginsPt.top - minY;
+      if (Math.abs(shiftX) > 0.01 || Math.abs(shiftY) > 0.01) {
+        blocks = blocks.map((b) =>
+          buildBlockGeometry(
+            b.rangeId,
+            b.label,
+            b.grid,
+            b.borderMode,
+            b.rowIndices,
+            b.colIndices,
+            b.scale,
+            b.blockX + shiftX,
+            b.blockY + shiftY
+          )
+        );
+      }
+      finalDims = resolvePaperDimensionsPt(
+        effectiveSpec,
+        { widthPt: Math.max(40, maxX - minX), heightPt: Math.max(40, maxY - minY) },
+        marginsPt
+      );
+    }
+
+    pages.push(
+      makePlannedPage(
+        outPageIdx,
+        finalDims.widthPt,
+        finalDims.heightPt,
+        finalDims.orientation,
+        finalDims.label,
+        Boolean(ov),
+        marginsPt,
+        blocks
+      )
+    );
+  });
+
+  return {
+    grid: prepared[0].grid,
+    pages,
+    baseMarginsPt: marginsPt,
+    rawTableWidthPt: prepared[0].rawW,
+    rawTableHeightPt: prepared[0].rawH,
+    totalDiagramCount: totalDiagrams,
+    totalTextCellCount: totalTextCells,
   };
 }
 
@@ -924,62 +1414,103 @@ function drawPdfBorderEdge(
   }
 }
 
-/**
- * Generates a 100% PURE VECTOR PDF (`Uint8Array` + `Blob`) from a sheet snapshot using `jsPDF`,
- * native vector paths, embedded Liberation Sans Cyrillic TTF fonts, and full layout control.
- *
- * Zero raster images, zero JPEG (`DCTDecode`), zero artifacts at any zoom level.
- */
-export async function generateVectorPdf(
-  snapshot: PdfSheetSnapshot,
-  settings: PluginSettings,
-  options: PdfExportOptions = DEFAULT_PDF_EXPORT_OPTIONS,
-  fontBundle?: PdfFontBundle
-): Promise<VectorPdfExportResult> {
-  const t0 = performance.now();
-  const fonts = fontBundle ?? (await loadBrowserPdfFonts());
-  const grid = resolvePdfGrid(snapshot, settings, options);
-  const plan = computePdfLayoutPlan(grid, options);
+function renderBlockToJsPdf(doc: jsPDF, block: PlannedPageBlock): void {
+  const { grid } = block;
+  const pageScale = block.scale;
+  const drawGridlines = block.borderMode === "gridlines" || block.borderMode === "both";
+  const drawExcelBorders = block.borderMode === "excel" || block.borderMode === "both";
 
-  const firstPage = plan.pages[0];
-  const doc = new jsPDF({
-    orientation: firstPage.orientation,
-    unit: "pt",
-    format: [firstPage.widthPt, firstPage.heightPt],
-    compress: true,
-  });
+  for (let rIdx = 0; rIdx < block.rowIndices.length; rIdx++) {
+    const r = block.rowIndices[rIdx];
+    const y = block.rowYs[rIdx];
+    const rh = block.rowHeights[rIdx];
 
-  registerPdfFonts(doc, fonts);
-  doc.setDocumentProperties({
-    title: `${grid.sheetName} — Chord Diagrams`,
-    creator: "Excel Chord Diagrams Add-in (100% Vector PDF Studio)",
-  });
+    // Skip interior vertical gridlines cut by left-aligned overflowing text
+    const skipLeftBorder = new Set<number>();
+    for (let cIdx = 0; cIdx < block.colIndices.length; cIdx++) {
+      const c = block.colIndices[cIdx];
+      const cell = grid.cells[r][c];
+      if (cell.kind !== "text") continue;
+      const hAlign = cell.format?.horizontalAlignment ?? "left";
+      if (hAlign !== "left") continue;
 
-  const drawGridlines = options.borderMode === "gridlines" || options.borderMode === "both";
-  const drawExcelBorders = options.borderMode === "excel" || options.borderMode === "both";
-  const totalPages = plan.pages.length;
-
-  plan.pages.forEach((page, pageIdx) => {
-    if (pageIdx > 0) {
-      doc.addPage([page.widthPt, page.heightPt], page.orientation);
+      const fmt = cell.format;
+      const style: PdfFontStyle =
+        fmt?.bold && fmt?.italic
+          ? "bolditalic"
+          : fmt?.bold
+            ? "bold"
+            : fmt?.italic
+              ? "italic"
+              : "normal";
+      const fontSize = Math.max(6, (fmt?.fontSize ?? 11) * pageScale);
+      doc.setFont(PDF_FONT_FAMILY, style);
+      doc.setFontSize(fontSize);
+      const textW = doc.getTextWidth(cell.text) + 6 * pageScale;
+      let spannedW = block.colWidths[cIdx];
+      for (let ncIdx = cIdx + 1; ncIdx < block.colIndices.length && textW > spannedW; ncIdx++) {
+        const nc = block.colIndices[ncIdx];
+        if (grid.cells[r][nc].kind !== "empty") break;
+        skipLeftBorder.add(ncIdx);
+        spannedW += block.colWidths[ncIdx];
+      }
     }
 
-    const pageScale = page.scale;
+    // 1. Cell fills & faint gridlines
+    for (let cIdx = 0; cIdx < block.colIndices.length; cIdx++) {
+      const c = block.colIndices[cIdx];
+      const cell = grid.cells[r][c];
+      const x = block.colXs[cIdx];
+      const w = block.colWidths[cIdx];
 
-    for (let rIdx = 0; rIdx < page.rowIndices.length; rIdx++) {
-      const r = page.rowIndices[rIdx];
-      const y = page.rowYs[rIdx];
-      const rh = page.rowHeights[rIdx];
+      const fillRgb = parseRgb(cell.format?.fillColor);
+      if (fillRgb && !isNearWhite(fillRgb)) {
+        doc.setFillColor(fillRgb.r, fillRgb.g, fillRgb.b);
+        doc.rect(x, y, w, rh, "F");
+      }
 
-      // Determine left-aligned overflowing text cells so subtle gridlines don't cut through text
-      const skipLeftBorder = new Set<number>();
-      for (let cIdx = 0; cIdx < page.colIndices.length; cIdx++) {
-        const c = page.colIndices[cIdx];
-        const cell = grid.cells[r][c];
-        if (cell.kind !== "text") continue;
+      if (drawGridlines) {
+        doc.setDrawColor(229, 231, 235);
+        doc.setLineWidth(0.45);
+        doc.setLineDashPattern([], 0);
+        doc.line(x, y, x + w, y);
+        doc.line(x, y + rh, x + w, y + rh);
+        if (!skipLeftBorder.has(cIdx)) {
+          doc.line(x, y, x, y + rh);
+        }
+        if (!skipLeftBorder.has(cIdx + 1)) {
+          doc.line(x + w, y, x + w, y + rh);
+        }
+      }
+    }
+
+    // 2. Vector chord diagrams & Unicode text
+    for (let cIdx = 0; cIdx < block.colIndices.length; cIdx++) {
+      const c = block.colIndices[cIdx];
+      const cell = grid.cells[r][c];
+      const x = block.colXs[cIdx];
+      const w = block.colWidths[cIdx];
+
+      if (cell.kind === "diagram") {
+        const padX = 2 * pageScale;
+        const padY = 1 * pageScale;
+        const availW = Math.max(4, w - padX * 2);
+        const availH = Math.max(4, rh - padY * 2);
+        const fitScale = Math.min(availW / cell.width, availH / cell.height);
+        const drawW = cell.width * fitScale;
+        const drawH = cell.height * fitScale;
+
         const hAlign = cell.format?.horizontalAlignment ?? "left";
-        if (hAlign !== "left") continue;
+        let drawX = x + padX;
+        if (hAlign === "center") {
+          drawX = x + (w - drawW) / 2;
+        } else if (hAlign === "right") {
+          drawX = x + w - padX - drawW;
+        }
+        const drawY = y + (rh - drawH) / 2;
 
+        renderSvgToJsPdfVector(doc, cell.svg, drawX, drawY, drawW, drawH);
+      } else if (cell.kind === "text") {
         const fmt = cell.format;
         const style: PdfFontStyle =
           fmt?.bold && fmt?.italic
@@ -990,167 +1521,129 @@ export async function generateVectorPdf(
                 ? "italic"
                 : "normal";
         const fontSize = Math.max(6, (fmt?.fontSize ?? 11) * pageScale);
+        const textRgb = parseRgb(fmt?.fontColor) ?? { r: 17, g: 24, b: 39 };
+
         doc.setFont(PDF_FONT_FAMILY, style);
         doc.setFontSize(fontSize);
-        const textW = doc.getTextWidth(cell.text) + 6 * pageScale;
-        let spannedW = page.colWidths[cIdx];
-        for (let ncIdx = cIdx + 1; ncIdx < page.colIndices.length && textW > spannedW; ncIdx++) {
-          const nc = page.colIndices[ncIdx];
-          if (grid.cells[r][nc].kind !== "empty") break;
-          skipLeftBorder.add(ncIdx);
-          spannedW += page.colWidths[ncIdx];
-        }
-      }
+        doc.setTextColor(textRgb.r, textRgb.g, textRgb.b);
 
-      // 1. Cell background fills & faint gridlines
-      for (let cIdx = 0; cIdx < page.colIndices.length; cIdx++) {
-        const c = page.colIndices[cIdx];
-        const cell = grid.cells[r][c];
-        const x = page.colXs[cIdx];
-        const w = page.colWidths[cIdx];
+        const hAlign = fmt?.horizontalAlignment ?? "left";
+        const vAlign = fmt?.verticalAlignment ?? "bottom";
+        const padX = 3 * pageScale;
 
-        const fillRgb = parseRgb(cell.format?.fillColor);
-        if (fillRgb && !isNearWhite(fillRgb)) {
-          doc.setFillColor(fillRgb.r, fillRgb.g, fillRgb.b);
-          doc.rect(x, y, w, rh, "F");
-        }
-
-        if (drawGridlines) {
-          doc.setDrawColor(229, 231, 235);
-          doc.setLineWidth(0.45);
-          doc.setLineDashPattern([], 0);
-          doc.line(x, y, x + w, y);
-          doc.line(x, y + rh, x + w, y + rh);
-          if (!skipLeftBorder.has(cIdx)) {
-            doc.line(x, y, x, y + rh);
-          }
-          if (!skipLeftBorder.has(cIdx + 1)) {
-            doc.line(x + w, y, x + w, y + rh);
+        let availW = w - padX * 2;
+        if (hAlign === "left") {
+          for (let ncIdx = cIdx + 1; ncIdx < block.colIndices.length; ncIdx++) {
+            const nc = block.colIndices[ncIdx];
+            if (grid.cells[r][nc].kind !== "empty") break;
+            availW += block.colWidths[ncIdx];
           }
         }
-      }
 
-      // 2. Render pure-vector chord diagrams and text cells
-      for (let cIdx = 0; cIdx < page.colIndices.length; cIdx++) {
-        const c = page.colIndices[cIdx];
-        const cell = grid.cells[r][c];
-        const x = page.colXs[cIdx];
-        const w = page.colWidths[cIdx];
-
-        if (cell.kind === "diagram") {
-          const padX = 2 * pageScale;
-          const padY = 1 * pageScale;
-          const availW = Math.max(4, w - padX * 2);
-          const availH = Math.max(4, rh - padY * 2);
-          const fitScale = Math.min(availW / cell.width, availH / cell.height);
-          const drawW = cell.width * fitScale;
-          const drawH = cell.height * fitScale;
-
-          const hAlign = cell.format?.horizontalAlignment ?? "left";
-          let drawX = x + padX;
-          if (hAlign === "center") {
-            drawX = x + (w - drawW) / 2;
-          } else if (hAlign === "right") {
-            drawX = x + w - padX - drawW;
-          }
-          const drawY = y + (rh - drawH) / 2;
-
-          renderSvgToJsPdfVector(doc, cell.svg, drawX, drawY, drawW, drawH);
-        } else if (cell.kind === "text") {
-          const fmt = cell.format;
-          const style: PdfFontStyle =
-            fmt?.bold && fmt?.italic
-              ? "bolditalic"
-              : fmt?.bold
-                ? "bold"
-                : fmt?.italic
-                  ? "italic"
-                  : "normal";
-          const fontSize = Math.max(6, (fmt?.fontSize ?? 11) * pageScale);
-          const textRgb = parseRgb(fmt?.fontColor) ?? { r: 17, g: 24, b: 39 };
-
-          doc.setFont(PDF_FONT_FAMILY, style);
-          doc.setFontSize(fontSize);
-          doc.setTextColor(textRgb.r, textRgb.g, textRgb.b);
-
-          const hAlign = fmt?.horizontalAlignment ?? "left";
-          const vAlign = fmt?.verticalAlignment ?? "bottom";
-          const padX = 3 * pageScale;
-
-          let availW = w - padX * 2;
-          if (hAlign === "left") {
-            for (let ncIdx = cIdx + 1; ncIdx < page.colIndices.length; ncIdx++) {
-              const nc = page.colIndices[ncIdx];
-              if (grid.cells[r][nc].kind !== "empty") break;
-              availW += page.colWidths[ncIdx];
-            }
-          }
-
-          let tx = x + padX;
-          let align: "left" | "center" | "right" = "left";
-          if (hAlign === "center") {
-            tx = x + w / 2;
-            align = "center";
-          } else if (hAlign === "right") {
-            tx = x + w - padX;
-            align = "right";
-          }
-
-          let ty: number;
-          if (vAlign === "top") {
-            ty = y + fontSize + 2 * pageScale;
-          } else if (vAlign === "center") {
-            ty = y + rh / 2 + fontSize * 0.34;
-          } else {
-            ty = y + rh - Math.max(2.5 * pageScale, (rh - fontSize) * 0.25);
-          }
-
-          const lines = doc.splitTextToSize(cell.text, Math.max(20, availW)) as string[];
-          if (lines.length === 1) {
-            doc.text(lines[0], tx, ty, { align, baseline: "alphabetic" });
-          } else {
-            const lineH = fontSize * 1.18;
-            const blockH = lines.length * lineH;
-            let startY =
-              vAlign === "top"
-                ? y + fontSize + 2 * pageScale
-                : y + (rh - blockH) / 2 + fontSize * 0.85;
-            for (const line of lines) {
-              if (startY > y + rh + 1) break;
-              doc.text(line, tx, startY, { align, baseline: "alphabetic" });
-              startY += lineH;
-            }
-          }
+        let tx = x + padX;
+        let align: "left" | "center" | "right" = "left";
+        if (hAlign === "center") {
+          tx = x + w / 2;
+          align = "center";
+        } else if (hAlign === "right") {
+          tx = x + w - padX;
+          align = "right";
         }
-      }
 
-      // 3. Draw real Excel cell borders on top (when enabled)
-      if (drawExcelBorders) {
-        for (let cIdx = 0; cIdx < page.colIndices.length; cIdx++) {
-          const c = page.colIndices[cIdx];
-          const borders = grid.cells[r][c].format?.borders;
-          if (!borders) continue;
-          const x = page.colXs[cIdx];
-          const w = page.colWidths[cIdx];
+        let ty: number;
+        if (vAlign === "top") {
+          ty = y + fontSize + 2 * pageScale;
+        } else if (vAlign === "center") {
+          ty = y + rh / 2 + fontSize * 0.34;
+        } else {
+          ty = y + rh - Math.max(2.5 * pageScale, (rh - fontSize) * 0.25);
+        }
 
-          if (borders.top) drawPdfBorderEdge(doc, borders.top, x, y, x + w, y, pageScale);
-          if (borders.bottom)
-            drawPdfBorderEdge(doc, borders.bottom, x, y + rh, x + w, y + rh, pageScale);
-          if (borders.left) drawPdfBorderEdge(doc, borders.left, x, y, x, y + rh, pageScale);
-          if (borders.right)
-            drawPdfBorderEdge(doc, borders.right, x + w, y, x + w, y + rh, pageScale);
+        const lines = doc.splitTextToSize(cell.text, Math.max(20, availW)) as string[];
+        if (lines.length === 1) {
+          doc.text(lines[0], tx, ty, { align, baseline: "alphabetic" });
+        } else {
+          const lineH = fontSize * 1.18;
+          const blockH = lines.length * lineH;
+          let startY =
+            vAlign === "top"
+              ? y + fontSize + 2 * pageScale
+              : y + (rh - blockH) / 2 + fontSize * 0.85;
+          for (const line of lines) {
+            if (startY > y + rh + 1) break;
+            doc.text(line, tx, startY, { align, baseline: "alphabetic" });
+            startY += lineH;
+          }
         }
       }
     }
 
-    // Optional page footer on multi-page exports
+    // 3. Real Excel borders
+    if (drawExcelBorders) {
+      for (let cIdx = 0; cIdx < block.colIndices.length; cIdx++) {
+        const c = block.colIndices[cIdx];
+        const borders = grid.cells[r][c].format?.borders;
+        if (!borders) continue;
+        const x = block.colXs[cIdx];
+        const w = block.colWidths[cIdx];
+
+        if (borders.top) drawPdfBorderEdge(doc, borders.top, x, y, x + w, y, pageScale);
+        if (borders.bottom)
+          drawPdfBorderEdge(doc, borders.bottom, x, y + rh, x + w, y + rh, pageScale);
+        if (borders.left) drawPdfBorderEdge(doc, borders.left, x, y, x, y + rh, pageScale);
+        if (borders.right) drawPdfBorderEdge(doc, borders.right, x + w, y, x + w, y + rh, pageScale);
+      }
+    }
+  }
+}
+
+/**
+ * Compiles any pre-computed `PdfLayoutPlan` (single-range or multi-range) into a 100% pure vector PDF.
+ */
+export async function renderLayoutPlanToVectorPdf(
+  plan: PdfLayoutPlan,
+  options: PdfExportOptions,
+  docTitle: string,
+  fontBundle?: PdfFontBundle
+): Promise<VectorPdfExportResult> {
+  const t0 = performance.now();
+  const fonts = fontBundle ?? (await loadBrowserPdfFonts());
+  const firstPage = plan.pages[0];
+
+  const doc = new jsPDF({
+    orientation: firstPage.orientation,
+    unit: "pt",
+    format: [firstPage.widthPt, firstPage.heightPt],
+    compress: true,
+  });
+
+  registerPdfFonts(doc, fonts);
+  doc.setDocumentProperties({
+    title: `${docTitle} — Chord Diagrams`,
+    creator: "Excel Chord Diagrams Add-in (100% Vector PDF Studio)",
+  });
+
+  const totalPages = plan.pages.length;
+
+  plan.pages.forEach((page, pageIdx) => {
+    if (pageIdx > 0) {
+      doc.addPage([page.widthPt, page.heightPt], page.orientation);
+    }
+
+    for (const block of page.blocks) {
+      renderBlockToJsPdf(doc, block);
+    }
+
     if (options.showPageNumbers && totalPages > 1) {
       doc.setFont(PDF_FONT_FAMILY, "normal");
       doc.setFontSize(8.5);
       doc.setTextColor(107, 114, 128);
-      const footerY = Math.min(page.heightPt - 6, page.heightPt - Math.max(8, page.marginsPt.bottom * 0.45));
+      const footerY = Math.min(
+        page.heightPt - 6,
+        page.heightPt - Math.max(8, page.marginsPt.bottom * 0.45)
+      );
       doc.text(
-        `${grid.sheetName}  •  ${pageIdx + 1} / ${totalPages}`,
+        `${docTitle}  •  ${pageIdx + 1} / ${totalPages}`,
         page.widthPt - Math.max(12, page.marginsPt.right),
         footerY,
         { align: "right" }
@@ -1161,18 +1654,46 @@ export async function generateVectorPdf(
   const arrayBuf = doc.output("arraybuffer");
   const bytes = new Uint8Array(arrayBuf);
   const blob = new Blob([bytes], { type: "application/pdf" });
-  const fileName = `${sanitizeFileName(grid.sheetName)}_chords.pdf`;
+  const fileName = `${sanitizeFileName(docTitle)}_chords.pdf`;
 
   return {
     bytes,
     blob,
     fileName,
     pageCount: totalPages,
-    diagramCount: grid.diagramCount,
-    textCellCount: grid.textCellCount,
+    diagramCount: plan.totalDiagramCount,
+    textCellCount: plan.totalTextCellCount,
     elapsedMs: Math.round(performance.now() - t0),
     plan,
   };
+}
+
+/**
+ * Generates a 100% PURE VECTOR PDF from a single sheet snapshot (used by Quick Export & tests).
+ */
+export async function generateVectorPdf(
+  snapshot: PdfSheetSnapshot,
+  settings: PluginSettings,
+  options: PdfExportOptions = DEFAULT_PDF_EXPORT_OPTIONS,
+  fontBundle?: PdfFontBundle
+): Promise<VectorPdfExportResult> {
+  const grid = resolvePdfGrid(snapshot, settings, options);
+  const plan = computePdfLayoutPlan(grid, options);
+  return renderLayoutPlanToVectorPdf(plan, options, grid.sheetName, fontBundle);
+}
+
+/**
+ * Generates a 100% PURE VECTOR PDF from multiple composed ranges across one or multiple pages.
+ */
+export async function generateMultiRangeVectorPdf(
+  ranges: PdfRangeItem[],
+  settings: PluginSettings,
+  options: PdfExportOptions = DEFAULT_PDF_EXPORT_OPTIONS,
+  fontBundle?: PdfFontBundle
+): Promise<VectorPdfExportResult> {
+  const plan = computeMultiRangePdfLayoutPlan(ranges, settings, options);
+  const title = ranges[0]?.snapshot.sheetName || "chord-diagrams";
+  return renderLayoutPlanToVectorPdf(plan, options, title, fontBundle);
 }
 
 function borderEdgeToCss(edge: PdfBorderEdge | undefined, scale: number): string {
@@ -1186,28 +1707,24 @@ function borderEdgeToCss(edge: PdfBorderEdge | undefined, scale: number): string
     dashdot: "dashed",
     double: "double",
   };
-  const cssW = edge.style === "double" ? Math.max(2.2, edge.weightPt * scale * 2.5).toFixed(2) : w;
+  const cssW =
+    edge.style === "double" ? Math.max(2.2, edge.weightPt * scale * 2.5).toFixed(2) : w;
   return `${cssW}pt ${styleMap[edge.style]} ${edge.color || "#111827"}`;
 }
 
 /**
- * Renders a single `PlannedPdfPage` into exact-proportion HTML+inline-SVG markup for live
- * WYSIWYG preview inside Vector PDF Studio (and clean browser printing).
+ * Renders a `PlannedPdfPage` (1 or multiple ranges) into exact-proportion HTML+inline-SVG markup
+ * for live WYSIWYG preview inside Vector PDF Studio.
  */
 export function renderPlannedPageHtml(
   plan: PdfLayoutPlan,
   page: PlannedPdfPage,
   options: PdfExportOptions,
-  showMarginGuides = true
+  showMarginGuides = true,
+  activeRangeId?: string
 ): string {
-  const { grid } = plan;
-  const drawGridlines = options.borderMode === "gridlines" || options.borderMode === "both";
-  const drawExcelBorders = options.borderMode === "excel" || options.borderMode === "both";
-  const s = page.scale;
-
   const parts: string[] = [];
 
-  // Optional dashed cyan margin guides (preview only, hidden on print)
   if (showMarginGuides) {
     const m = page.marginsPt;
     const mw = Math.max(0, page.widthPt - m.left - m.right);
@@ -1217,89 +1734,106 @@ export function renderPlannedPageHtml(
     );
   }
 
-  for (let rIdx = 0; rIdx < page.rowIndices.length; rIdx++) {
-    const r = page.rowIndices[rIdx];
-    const y = page.rowYs[rIdx];
-    const rh = page.rowHeights[rIdx];
+  for (const block of page.blocks) {
+    const { grid } = block;
+    const drawGridlines = block.borderMode === "gridlines" || block.borderMode === "both";
+    const drawExcelBorders = block.borderMode === "excel" || block.borderMode === "both";
+    const s = block.scale;
 
-    for (let cIdx = 0; cIdx < page.colIndices.length; cIdx++) {
-      const c = page.colIndices[cIdx];
-      const cell = grid.cells[r][c];
-      const x = page.colXs[cIdx];
-      const w = page.colWidths[cIdx];
+    // Subtle selection outline in multi-range preview (hidden on print)
+    if (page.blocks.length > 1 || activeRangeId) {
+      const isActive = activeRangeId === block.rangeId;
+      parts.push(
+        `<div class="range-outline${isActive ? " active" : ""}" data-range-id="${escapeXml(block.rangeId)}" style="left:${block.blockX.toFixed(2)}pt;top:${block.blockY.toFixed(2)}pt;width:${block.blockW.toFixed(2)}pt;height:${block.blockH.toFixed(2)}pt;"><span class="range-tag">${escapeXml(block.label)}</span></div>`
+      );
+    }
 
-      const bgRgb = parseRgb(cell.format?.fillColor);
-      const bgCss = bgRgb && !isNearWhite(bgRgb) ? `background:${cell.format!.fillColor};` : "";
+    for (let rIdx = 0; rIdx < block.rowIndices.length; rIdx++) {
+      const r = block.rowIndices[rIdx];
+      const y = block.rowYs[rIdx];
+      const rh = block.rowHeights[rIdx];
 
-      const b = drawExcelBorders ? cell.format?.borders : undefined;
-      const baseBorder = drawGridlines ? "0.45pt solid #E5E7EB" : "none";
-      const bTop = borderEdgeToCss(b?.top, s) || baseBorder;
-      const bRight = borderEdgeToCss(b?.right, s) || baseBorder;
-      const bBot = borderEdgeToCss(b?.bottom, s) || baseBorder;
-      const bLeft = borderEdgeToCss(b?.left, s) || baseBorder;
+      for (let cIdx = 0; cIdx < block.colIndices.length; cIdx++) {
+        const c = block.colIndices[cIdx];
+        const cell = grid.cells[r][c];
+        const x = block.colXs[cIdx];
+        const w = block.colWidths[cIdx];
 
-      const boxStyle =
-        `left:${x.toFixed(2)}pt;top:${y.toFixed(2)}pt;width:${w.toFixed(2)}pt;height:${rh.toFixed(2)}pt;` +
-        `${bgCss}border-top:${bTop};border-right:${bRight};border-bottom:${bBot};border-left:${bLeft};`;
+        const bgRgb = parseRgb(cell.format?.fillColor);
+        const bgCss = bgRgb && !isNearWhite(bgRgb) ? `background:${cell.format!.fillColor};` : "";
 
-      if (cell.kind === "diagram") {
-        const padX = 2 * s;
-        const padY = 1 * s;
-        const availW = Math.max(4, w - padX * 2);
-        const availH = Math.max(4, rh - padY * 2);
-        const fitScale = Math.min(availW / cell.width, availH / cell.height);
-        const drawW = cell.width * fitScale;
-        const drawH = cell.height * fitScale;
-        const hAlign = cell.format?.horizontalAlignment ?? "left";
-        const leftOff =
-          hAlign === "center"
-            ? (w - drawW) / 2
-            : hAlign === "right"
-              ? w - padX - drawW
-              : padX;
-        const topOff = (rh - drawH) / 2;
+        const b = drawExcelBorders ? cell.format?.borders : undefined;
+        const baseBorder = drawGridlines ? "0.45pt solid #E5E7EB" : "none";
+        const bTop = borderEdgeToCss(b?.top, s) || baseBorder;
+        const bRight = borderEdgeToCss(b?.right, s) || baseBorder;
+        const bBot = borderEdgeToCss(b?.bottom, s) || baseBorder;
+        const bLeft = borderEdgeToCss(b?.left, s) || baseBorder;
 
-        parts.push(
-          `<div class="pdf-cell" style="${boxStyle}">` +
-            `<div class="pdf-svg-slot" style="left:${leftOff.toFixed(2)}pt;top:${topOff.toFixed(2)}pt;width:${drawW.toFixed(2)}pt;height:${drawH.toFixed(2)}pt;">${cell.svg}</div>` +
-            `</div>`
-        );
-      } else if (cell.kind === "text") {
-        const fmt = cell.format;
-        const fs = Math.max(6, (fmt?.fontSize ?? 11) * s);
-        const fw = fmt?.bold ? "700" : "400";
-        const fi = fmt?.italic ? "italic" : "normal";
-        const fc = fmt?.fontColor ?? "#111827";
-        const ha = fmt?.horizontalAlignment ?? "left";
-        const va = fmt?.verticalAlignment ?? "bottom";
-        const alignItems = va === "top" ? "flex-start" : va === "center" ? "center" : "flex-end";
-        const justify = ha === "center" ? "center" : ha === "right" ? "flex-end" : "flex-start";
+        const boxStyle =
+          `left:${x.toFixed(2)}pt;top:${y.toFixed(2)}pt;width:${w.toFixed(2)}pt;height:${rh.toFixed(2)}pt;` +
+          `${bgCss}border-top:${bTop};border-right:${bRight};border-bottom:${bBot};border-left:${bLeft};`;
 
-        // Allow left-aligned heading text to extend visibly over empty right neighbor cells
-        let spanW = w;
-        if (ha === "left") {
-          for (let ncIdx = cIdx + 1; ncIdx < page.colIndices.length; ncIdx++) {
-            if (grid.cells[r][page.colIndices[ncIdx]].kind !== "empty") break;
-            spanW += page.colWidths[ncIdx];
+        if (cell.kind === "diagram") {
+          const padX = 2 * s;
+          const padY = 1 * s;
+          const availW = Math.max(4, w - padX * 2);
+          const availH = Math.max(4, rh - padY * 2);
+          const fitScale = Math.min(availW / cell.width, availH / cell.height);
+          const drawW = cell.width * fitScale;
+          const drawH = cell.height * fitScale;
+          const hAlign = cell.format?.horizontalAlignment ?? "left";
+          const leftOff =
+            hAlign === "center"
+              ? (w - drawW) / 2
+              : hAlign === "right"
+                ? w - padX - drawW
+                : padX;
+          const topOff = (rh - drawH) / 2;
+
+          parts.push(
+            `<div class="pdf-cell" style="${boxStyle}">` +
+              `<div class="pdf-svg-slot" style="left:${leftOff.toFixed(2)}pt;top:${topOff.toFixed(2)}pt;width:${drawW.toFixed(2)}pt;height:${drawH.toFixed(2)}pt;">${cell.svg}</div>` +
+              `</div>`
+          );
+        } else if (cell.kind === "text") {
+          const fmt = cell.format;
+          const fs = Math.max(6, (fmt?.fontSize ?? 11) * s);
+          const fw = fmt?.bold ? "700" : "400";
+          const fi = fmt?.italic ? "italic" : "normal";
+          const fc = fmt?.fontColor ?? "#111827";
+          const ha = fmt?.horizontalAlignment ?? "left";
+          const va = fmt?.verticalAlignment ?? "bottom";
+          const alignItems = va === "top" ? "flex-start" : va === "center" ? "center" : "flex-end";
+          const justify = ha === "center" ? "center" : ha === "right" ? "flex-end" : "flex-start";
+
+          let spanW = w;
+          if (ha === "left") {
+            for (let ncIdx = cIdx + 1; ncIdx < block.colIndices.length; ncIdx++) {
+              if (grid.cells[r][block.colIndices[ncIdx]].kind !== "empty") break;
+              spanW += block.colWidths[ncIdx];
+            }
           }
-        }
 
-        parts.push(
-          `<div class="pdf-cell" style="${boxStyle}">` +
-            `<div class="pdf-text-slot" style="width:${spanW.toFixed(2)}pt;height:${rh.toFixed(2)}pt;font-size:${fs.toFixed(2)}pt;font-weight:${fw};font-style:${fi};color:${fc};justify-content:${justify};align-items:${alignItems};padding:1.5pt ${(3 * s).toFixed(2)}pt;">${escapeXml(cell.text)}</div>` +
-            `</div>`
-        );
-      } else {
-        parts.push(`<div class="pdf-cell" style="${boxStyle}"></div>`);
+          parts.push(
+            `<div class="pdf-cell" style="${boxStyle}">` +
+              `<div class="pdf-text-slot" style="width:${spanW.toFixed(2)}pt;height:${rh.toFixed(2)}pt;font-size:${fs.toFixed(2)}pt;font-weight:${fw};font-style:${fi};color:${fc};justify-content:${justify};align-items:${alignItems};padding:1.5pt ${(3 * s).toFixed(2)}pt;">${escapeXml(cell.text)}</div>` +
+              `</div>`
+          );
+        } else {
+          parts.push(`<div class="pdf-cell" style="${boxStyle}"></div>`);
+        }
       }
     }
   }
 
   if (options.showPageNumbers && plan.pages.length > 1) {
-    const fy = Math.min(page.heightPt - 14, page.heightPt - Math.max(12, page.marginsPt.bottom * 0.6));
+    const fy = Math.min(
+      page.heightPt - 14,
+      page.heightPt - Math.max(12, page.marginsPt.bottom * 0.6)
+    );
     const fr = Math.max(12, page.marginsPt.right);
     parts.push(
-      `<div class="pdf-page-footer" style="top:${fy.toFixed(2)}pt;right:${fr.toFixed(2)}pt;">${escapeXml(grid.sheetName)} • ${page.pageIndex + 1} / ${plan.pages.length}</div>`
+      `<div class="pdf-page-footer" style="top:${fy.toFixed(2)}pt;right:${fr.toFixed(2)}pt;">${escapeXml(plan.grid.sheetName)} • ${page.pageIndex + 1} / ${plan.pages.length}</div>`
     );
   }
 

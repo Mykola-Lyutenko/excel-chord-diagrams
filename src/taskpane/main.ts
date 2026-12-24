@@ -1,4 +1,10 @@
 import {
+  checkForPluginUpdate,
+  consumeJustUpdatedNotice,
+  getAppVersion,
+  triggerSafeAutoReload,
+} from "../app/autoUpdater";
+import {
   ConversionOrchestrator,
   type ActiveCellInspection,
   type DiagnosticEntry,
@@ -29,6 +35,16 @@ import {
   type PluginSettings,
 } from "../excel/settingsStore";
 import {
+  applyDomTranslations,
+  getActiveLanguageCode,
+  getLanguageSpec,
+  populateLanguageSelect,
+  resolveLanguagePreference,
+  setActiveLanguage,
+  t,
+  type LanguageSourceMode,
+} from "../i18n";
+import {
   generateVectorPdf,
   readPdfSheetSnapshot,
   readPdfStudioSnapshots,
@@ -40,6 +56,7 @@ import {
 } from "../pdf";
 
 const PDF_STUDIO_PAYLOAD_KEY = "excel-chord-diagrams:pdf-studio-payload:v1";
+const PDF_STUDIO_CAPTURE_KEY = "excel-chord-diagrams:pdf-studio-capture:v1";
 
 const orchestrator = new ConversionOrchestrator();
 let settings: PluginSettings = {
@@ -57,6 +74,7 @@ let settings: PluginSettings = {
     },
     margins: { ...DEFAULT_PLUGIN_SETTINGS.pdfOptions.margins },
   },
+  language: { ...DEFAULT_PLUGIN_SETTINGS.language },
 };
 
 let isExcelHost = false;
@@ -66,9 +84,20 @@ let inspectorDraftIndices: number[] = [];
 let inspectorDraftPins: Record<number, number> = {};
 let selectionDebounceTimer: number | undefined;
 let activeSheetHandlerRegistered: string | null = null;
+let pendingUpdateVersion: string | null = null;
 
 // DOM references
 const hostBadgeEl = document.getElementById("host-badge")!;
+const versionPillEl = document.getElementById("version-pill")!;
+const settingsVersionEl = document.getElementById("settings-version")!;
+const updateBannerEl = document.getElementById("update-banner")!;
+const updateBannerTextEl = document.getElementById("update-banner-text")!;
+const btnApplyUpdate = document.getElementById("btn-apply-update") as HTMLButtonElement;
+const linkDownloadInstaller = document.getElementById("link-download-installer") as HTMLAnchorElement;
+
+const langPromptCardEl = document.getElementById("lang-prompt-card")!;
+const langPromptButtonsEl = document.getElementById("lang-prompt-buttons")!;
+
 const btnConvert = document.getElementById("btn-convert") as HTMLButtonElement;
 const btnRevert = document.getElementById("btn-revert") as HTMLButtonElement;
 const btnUndo = document.getElementById("btn-undo") as HTMLButtonElement;
@@ -101,6 +130,13 @@ const btnVoicingPrev = document.getElementById("btn-voicing-prev") as HTMLButton
 const btnVoicingNext = document.getElementById("btn-voicing-next") as HTMLButtonElement;
 const btnApplyVoicing = document.getElementById("btn-apply-voicing") as HTMLButtonElement;
 
+// Language & Auto-Update controls
+const optLangSource = document.getElementById("opt-lang-source") as HTMLSelectElement;
+const langManualRowEl = document.getElementById("lang-manual-row")!;
+const optLangManual = document.getElementById("opt-lang-manual") as HTMLSelectElement;
+const optAutoUpdate = document.getElementById("opt-auto-update") as HTMLInputElement;
+const btnCheckUpdates = document.getElementById("btn-check-updates") as HTMLButtonElement;
+
 // Setting controls
 const optOptimize = document.getElementById("opt-optimize") as HTMLInputElement;
 const optAcrossCells = document.getElementById("opt-across-cells") as HTMLInputElement;
@@ -121,21 +157,94 @@ const optPdfPage = document.getElementById("opt-pdf-page") as HTMLSelectElement;
 const optPdfBorders = document.getElementById("opt-pdf-borders") as HTMLSelectElement;
 const optPdfTheme = document.getElementById("opt-pdf-theme") as HTMLSelectElement;
 
-const DIFFICULTY_UA: Record<string, string> = {
-  open: "відкритий",
-  easy: "простий",
-  barre: "баре",
-  jazz: "джаз/альт.",
-};
+function getLocaleEnv() {
+  const osLocale =
+    (typeof navigator !== "undefined" && (navigator.languages?.[0] || navigator.language)) ||
+    undefined;
+  const excelLocale =
+    typeof Office !== "undefined" ? Office.context?.displayLanguage : undefined;
+  let timeZone: string | undefined;
+  try {
+    timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  } catch {
+    timeZone = undefined;
+  }
+  return { osLocale, excelLocale, timeZone };
+}
 
-const CATEGORY_LABELS: Record<string, string> = {
-  guitar: "Гітари",
-  folk_small: "Укулеле, мандоліна, банджо, народні",
-  bass: "Бас-гітари",
-  keys: "Клавішні",
-};
+function renderRussianChoicePrompt(offeredCodes: string[]): void {
+  langPromptButtonsEl.innerHTML = "";
+  for (const code of offeredCodes) {
+    const spec = getLanguageSpec(code);
+    if (!spec) continue;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = code === "uk" ? "btn btn-primary-inline" : "btn";
+    btn.textContent = spec.nativeName;
+    btn.addEventListener("click", async () => {
+      settings = {
+        ...settings,
+        language: {
+          ...settings.language,
+          russianChoice: spec.code,
+        },
+      };
+      langPromptCardEl.classList.add("hidden");
+      await persistSettings(settings);
+      await applyResolvedLanguage();
+    });
+    langPromptButtonsEl.appendChild(btn);
+  }
+  langPromptCardEl.classList.remove("hidden");
+}
+
+async function applyResolvedLanguage(): Promise<void> {
+  const res = resolveLanguagePreference(settings.language, getLocaleEnv());
+  await setActiveLanguage(res.language);
+  applyDomTranslations(document);
+  populateInstrumentSelect();
+  renderTuningControls();
+  updateUndoUi();
+  renderInspectorView();
+
+  if (res.promptRussianChoice) {
+    renderRussianChoicePrompt(res.offeredLanguages);
+  } else {
+    langPromptCardEl.classList.add("hidden");
+  }
+}
+
+async function runUpdateCheck(isManual: boolean): Promise<void> {
+  const info = await checkForPluginUpdate();
+  if (!info.checked) {
+    if (isManual) showStatus(t("update.checkFailed"), "warn");
+    return;
+  }
+
+  if (!info.hasUpdate) {
+    updateBannerEl.classList.add("hidden");
+    if (isManual) {
+      showStatus(t("update.upToDate", { version: info.currentVersion }), "ok");
+    }
+    return;
+  }
+
+  // If autoUpdate is enabled and no manifest reinstall is required, reload seamlessly once!
+  if (!isManual && settings.autoUpdate && !info.manifestUpdateRequired) {
+    if (triggerSafeAutoReload(info.latestVersion)) {
+      return;
+    }
+  }
+
+  pendingUpdateVersion = info.latestVersion;
+  updateBannerTextEl.textContent = t("update.available", { version: info.latestVersion });
+  linkDownloadInstaller.href = info.installerUrl;
+  linkDownloadInstaller.classList.toggle("hidden", !info.manifestUpdateRequired);
+  updateBannerEl.classList.remove("hidden");
+}
 
 function populateInstrumentSelect(): void {
+  const prevVal = optInstrument.value || settings.instrument.instrumentId;
   optInstrument.innerHTML = "";
   const groups = new Map<string, HTMLOptGroupElement>();
 
@@ -143,7 +252,7 @@ function populateInstrumentSelect(): void {
     let grp = groups.get(inst.category);
     if (!grp) {
       grp = document.createElement("optgroup");
-      grp.label = CATEGORY_LABELS[inst.category] ?? inst.category;
+      grp.label = t(`cat.${inst.category}`);
       groups.set(inst.category, grp);
       optInstrument.appendChild(grp);
     }
@@ -152,6 +261,7 @@ function populateInstrumentSelect(): void {
     opt.textContent = inst.name;
     grp.appendChild(opt);
   }
+  optInstrument.value = prevVal;
 }
 
 function renderTuningControls(): void {
@@ -167,7 +277,6 @@ function renderTuningControls(): void {
   tuningPresetRowEl.classList.remove("hidden");
   customTuningWrapEl.classList.remove("hidden");
 
-  // Populate tuning presets for this instrument
   optTuningPreset.innerHTML = "";
   for (const preset of profile.tunings) {
     const opt = document.createElement("option");
@@ -177,14 +286,13 @@ function renderTuningControls(): void {
   }
   const customOpt = document.createElement("option");
   customOpt.value = "custom";
-  customOpt.textContent = "Власний стрій...";
+  customOpt.textContent = t("label.customTuning");
   optTuningPreset.appendChild(customOpt);
 
   const matchedId = detectTuningId(profile.id, settings.instrument.tuningMidi);
   settings.instrument.tuningId = matchedId;
   optTuningPreset.value = matchedId;
 
-  // Render compact per-string MIDI selectors (range: defaultMidi - 7 .. defaultMidi + 7)
   const defaultMidi = profile.tunings[0].midi;
   stringTunersEl.innerHTML = "";
 
@@ -196,7 +304,7 @@ function renderTuningControls(): void {
     lbl.textContent = `${profile.stringCount - strIdx}`;
 
     const sel = document.createElement("select");
-    sel.title = `Струна ${profile.stringCount - strIdx}`;
+    sel.title = t("label.stringN", { n: profile.stringCount - strIdx });
 
     const base = defaultMidi[strIdx] ?? currentMidi;
     const minM = Math.max(16, Math.min(base - 7, currentMidi - 2));
@@ -236,7 +344,6 @@ function applyInstrumentChange(nextInst: ActiveInstrumentConfig): void {
   void persistSettings(settings);
   renderTuningControls();
 
-  // Re-resolve current inspector preview immediately with new instrument/tuning
   if (currentInspection && currentInspection.rawText) {
     recomputeInspectionWithInstrument(settings.instrument);
   } else {
@@ -331,7 +438,7 @@ function updateUndoUi(): void {
   undoCountEl.textContent = String(depth);
   btnUndo.disabled = !isExcelHost || depth === 0;
   const last = orchestrator.rollback.peek();
-  btnUndo.title = last ? `Скасувати: ${last.label}` : "Немає дій для скасування";
+  btnUndo.title = last ? t("btn.undoTitle", { label: last.label }) : t("btn.undoEmpty");
 }
 
 function setBusy(busy: boolean): void {
@@ -368,6 +475,11 @@ function getQuickPdfPageValue(): string {
 
 function syncSettingsToForm(): void {
   renderTuningControls();
+  optLangSource.value = settings.language.mode;
+  optLangManual.value = settings.language.manualCode;
+  langManualRowEl.classList.toggle("hidden", settings.language.mode !== "manual");
+  optAutoUpdate.checked = settings.autoUpdate;
+
   optOptimize.checked = settings.optimizeProgression;
   optAcrossCells.checked = settings.optimizeAcrossCells;
   optNotation.value = settings.notation;
@@ -388,7 +500,7 @@ function syncSettingsToForm(): void {
   optPdfTheme.value = settings.pdfOptions.themeOverride;
 }
 
-function readSettingsFromForm(): void {
+async function readSettingsFromForm(): Promise<void> {
   const nextPaper = {
     ...settings.pdfOptions.paper,
     combined: { ...settings.pdfOptions.paper.combined },
@@ -403,8 +515,22 @@ function readSettingsFromForm(): void {
     nextPaper.orientation = orient === "landscape" ? "landscape" : "portrait";
   }
 
+  const nextLangMode = (optLangSource.value as LanguageSourceMode) || "excel";
+  const nextManualCode = optLangManual.value || "uk";
+  const langChanged =
+    nextLangMode !== settings.language.mode || nextManualCode !== settings.language.manualCode;
+
   settings = {
     ...settings,
+    language: {
+      ...settings.language,
+      mode: nextLangMode,
+      manualCode: nextManualCode,
+      // Reset Russian choice if user explicitly switches source back to OS/Excel to re-evaluate
+      russianChoice:
+        nextLangMode !== settings.language.mode ? undefined : settings.language.russianChoice,
+    },
+    autoUpdate: optAutoUpdate.checked,
     notation: (optNotation.value as NotationSystem) || "intl",
     optimizeProgression: optOptimize.checked,
     optimizeAcrossCells: optAcrossCells.checked,
@@ -431,8 +557,13 @@ function readSettingsFromForm(): void {
       themeOverride: (optPdfTheme.value as PdfThemeOption) || "current",
     },
   };
+  langManualRowEl.classList.toggle("hidden", settings.language.mode !== "manual");
   void persistSettings(settings);
-  renderInspectorView();
+  if (langChanged) {
+    await applyResolvedLanguage();
+  } else {
+    renderInspectorView();
+  }
 }
 
 function renderInspectorView(): void {
@@ -447,7 +578,7 @@ function renderInspectorView(): void {
   }
 
   const instProfile = getInstrumentProfile(currentInspection.instrument.instrumentId);
-  const tag = currentInspection.isDiagram ? " • сітка" : "";
+  const tag = currentInspection.isDiagram ? ` • ${t("inspector.diagramTag")}` : "";
   inspectorAddrEl.textContent = `${currentInspection.cellAddress}${tag}`;
   inspectorEmptyEl.classList.add("hidden");
   inspectorBodyEl.classList.remove("hidden");
@@ -460,7 +591,7 @@ function renderInspectorView(): void {
       currentInspection.marks
     );
     chordChipsEl.innerHTML = "";
-    voicingLabelEl.textContent = `Нотний знак: ${currentInspection.rawText}`;
+    voicingLabelEl.textContent = t("inspector.notationMark", { raw: currentInspection.rawText });
     btnVoicingPrev.disabled = true;
     btnVoicingNext.disabled = true;
     btnApplyVoicing.classList.add("hidden");
@@ -518,10 +649,10 @@ function renderInspectorView(): void {
   const curVoicing = activeItem.candidates[curIdx];
 
   if (instProfile.kind === "piano") {
-    voicingLabelEl.textContent = `${activeItem.chord.displayName}: ${curIdx + 1} / ${activeItem.candidates.length} (${curVoicing.label ?? "фортепіано"})`;
+    voicingLabelEl.textContent = `${activeItem.chord.displayName}: ${curIdx + 1} / ${activeItem.candidates.length} (${curVoicing.label ?? t("inspector.piano")})`;
   } else {
-    const diffLabel = DIFFICULTY_UA[curVoicing.difficulty] ?? curVoicing.difficulty;
-    voicingLabelEl.textContent = `${activeItem.chord.displayName}: ${curIdx + 1} / ${activeItem.candidates.length} (${diffLabel}, лад ${curVoicing.baseFret})`;
+    const diffLabel = t(`diff.${curVoicing.difficulty}`);
+    voicingLabelEl.textContent = `${activeItem.chord.displayName}: ${curIdx + 1} / ${activeItem.candidates.length} (${diffLabel}, ${t("inspector.fret", { fret: curVoicing.baseFret })})`;
   }
 
   const hasMultiple = activeItem.candidates.length > 1;
@@ -663,7 +794,19 @@ btnTuneReset.addEventListener("click", () => {
   applyInstrumentChange(getDefaultInstrumentConfig(settings.instrument.instrumentId));
 });
 
-// Wire action buttons
+// Update buttons
+btnApplyUpdate.addEventListener("click", () => {
+  const ver = pendingUpdateVersion ?? getAppVersion();
+  if (!triggerSafeAutoReload(ver)) {
+    window.location.reload();
+  }
+});
+
+btnCheckUpdates.addEventListener("click", () => {
+  void runUpdateCheck(true);
+});
+
+// Primary action buttons
 btnConvert.addEventListener("click", async () => {
   setBusy(true);
   try {
@@ -671,21 +814,23 @@ btnConvert.addEventListener("click", async () => {
     renderDiagnostics(rep.diagnostics);
     if (rep.convertedCount === 0) {
       showStatus(
-        rep.diagnostics.length > 0
-          ? "Акорди не перетворено — перевірте попередження нижче."
-          : "У виділених клітинках не знайдено акордової цифровки.",
+        rep.diagnostics.length > 0 ? t("status.checkWarnings") : t("status.noChords"),
         "warn"
       );
     } else {
       showStatus(
-        `Готово: ${rep.convertedCount} кл. за ${rep.elapsedMs} мс • ${rep.adapterLabel}`,
+        t("status.converted", {
+          count: rep.convertedCount,
+          ms: rep.elapsedMs,
+          adapter: rep.adapterLabel,
+        }),
         "ok"
       );
     }
     updateUndoUi();
     await refreshInspector();
   } catch (err) {
-    showStatus(`Помилка конвертації: ${formatError(err)}`, "err");
+    showStatus(t("status.convertErr", { err: formatError(err) }), "err");
   } finally {
     setBusy(false);
   }
@@ -697,14 +842,14 @@ btnRevert.addEventListener("click", async () => {
     const rep = await orchestrator.revertSelectionToText();
     renderDiagnostics([]);
     if (rep.revertedCount === 0) {
-      showStatus("У виділенні немає сіток плагіна для повернення тексту.", "warn");
+      showStatus(t("status.noDiagramsRevert"), "warn");
     } else {
-      showStatus(`Повернуто текст у ${rep.revertedCount} кл. (${rep.elapsedMs} мс).`, "ok");
+      showStatus(t("status.reverted", { count: rep.revertedCount, ms: rep.elapsedMs }), "ok");
     }
     updateUndoUi();
     await refreshInspector();
   } catch (err) {
-    showStatus(`Помилка повернення тексту: ${formatError(err)}`, "err");
+    showStatus(t("status.revertErr", { err: formatError(err) }), "err");
   } finally {
     setBusy(false);
   }
@@ -715,12 +860,12 @@ btnUndo.addEventListener("click", async () => {
   try {
     const undone = await orchestrator.undoLast();
     if (undone) {
-      showStatus(`Скасовано: ${undone.label}.`, "ok");
+      showStatus(t("status.undone", { label: undone.label }), "ok");
     }
     updateUndoUi();
     await refreshInspector();
   } catch (err) {
-    showStatus(`Помилка скасування: ${formatError(err)}`, "err");
+    showStatus(t("status.undoErr", { err: formatError(err) }), "err");
   } finally {
     setBusy(false);
   }
@@ -728,12 +873,16 @@ btnUndo.addEventListener("click", async () => {
 
 btnPdfStudio.addEventListener("click", async () => {
   setBusy(true);
-  showStatus("Підготовка даних для Майстра векторного PDF...", "warn");
+  showStatus(t("status.pdfPreparing"), "warn");
   try {
     const snapshots = await Excel.run((context) => readPdfStudioSnapshots(context));
     window.localStorage.setItem(
       PDF_STUDIO_PAYLOAD_KEY,
-      JSON.stringify({ snapshots, settings })
+      JSON.stringify({
+        snapshots,
+        settings,
+        activeLanguage: getActiveLanguageCode(),
+      })
     );
 
     const studioUrl = new URL("./pdf-studio.html", window.location.href).href;
@@ -751,19 +900,55 @@ btnPdfStudio.addEventListener("click", async () => {
             Office.EventType.DialogMessageReceived,
             (arg: { message?: string } | { error: number }) => {
               if (!("message" in arg) || typeof arg.message !== "string") return;
-              try {
-                const msg = JSON.parse(arg.message) as {
-                  type?: string;
-                  pdfOptions?: PdfExportOptions;
-                };
-                if (msg.type === "pdf_options_updated" && msg.pdfOptions) {
-                  settings = { ...settings, pdfOptions: msg.pdfOptions };
-                  syncSettingsToForm();
-                  void persistSettings(settings);
+              void (async () => {
+                try {
+                  const msg = JSON.parse(arg.message!) as {
+                    type?: string;
+                    pdfOptions?: PdfExportOptions;
+                    captureKind?: "selection" | "sheet";
+                    requestId?: string;
+                  };
+                  if (msg.type === "pdf_options_updated" && msg.pdfOptions) {
+                    settings = { ...settings, pdfOptions: msg.pdfOptions };
+                    syncSettingsToForm();
+                    void persistSettings(settings);
+                  } else if (msg.type === "capture_range" && msg.requestId) {
+                    const kind = msg.captureKind === "sheet" ? "sheet" : "selection";
+                    try {
+                      const captured = await Excel.run((ctx) => readPdfSheetSnapshot(ctx, kind));
+                      const responsePayload = JSON.stringify({
+                        type: "captured_range",
+                        requestId: msg.requestId,
+                        snapshot: captured,
+                      });
+                      try {
+                        window.localStorage.setItem(PDF_STUDIO_CAPTURE_KEY, responsePayload);
+                      } catch {
+                        // Ignore quota error
+                      }
+                      if (typeof dialog.messageChild === "function") {
+                        dialog.messageChild(responsePayload);
+                      }
+                    } catch (capErr) {
+                      const errPayload = JSON.stringify({
+                        type: "captured_range_error",
+                        requestId: msg.requestId,
+                        error: formatError(capErr),
+                      });
+                      try {
+                        window.localStorage.setItem(PDF_STUDIO_CAPTURE_KEY, errPayload);
+                      } catch {
+                        // Ignore
+                      }
+                      if (typeof dialog.messageChild === "function") {
+                        dialog.messageChild(errPayload);
+                      }
+                    }
+                  }
+                } catch {
+                  // Ignore malformed dialog messages
                 }
-              } catch {
-                // Ignore malformed dialog messages
-              }
+              })();
             }
           );
         }
@@ -772,9 +957,9 @@ btnPdfStudio.addEventListener("click", async () => {
       window.open(studioUrl, "_blank", "noopener");
     }
 
-    showStatus("Відкрито Майстер векторного PDF (живе векторне прев'ю).", "ok");
+    showStatus(t("status.pdfStudioOpened"), "ok");
   } catch (err) {
-    showStatus(`Помилка відкриття Майстра PDF: ${formatError(err)}`, "err");
+    showStatus(t("status.pdfStudioErr", { err: formatError(err) }), "err");
   } finally {
     setBusy(false);
   }
@@ -782,7 +967,7 @@ btnPdfStudio.addEventListener("click", async () => {
 
 btnExportPdf.addEventListener("click", async () => {
   setBusy(true);
-  showStatus("Генерація 100% векторного PDF...", "warn");
+  showStatus(t("status.pdfGenerating"), "warn");
   try {
     const snapshot = await Excel.run((context) =>
       readPdfSheetSnapshot(context, settings.pdfOptions.scope)
@@ -791,16 +976,21 @@ btnExportPdf.addEventListener("click", async () => {
 
     const outcome = await savePdfBlobToDisk(pdfRes.blob, pdfRes.fileName);
     if (outcome === "cancelled") {
-      showStatus("Збереження PDF скасовано.", "warn");
+      showStatus(t("status.pdfCancelled"), "warn");
     } else {
-      const verb = outcome === "saved_picker" ? "Збережено" : "Завантажено";
+      const key = outcome === "saved_picker" ? "status.pdfSaved" : "status.pdfDownloaded";
       showStatus(
-        `${verb} векторний PDF: ${pdfRes.fileName} (${pdfRes.pageCount} стор., ${pdfRes.diagramCount} сіток за ${pdfRes.elapsedMs} мс • без растру)`,
+        t(key, {
+          file: pdfRes.fileName,
+          pages: pdfRes.pageCount,
+          diagrams: pdfRes.diagramCount,
+          ms: pdfRes.elapsedMs,
+        }),
         "ok"
       );
     }
   } catch (err) {
-    showStatus(`Помилка експорту PDF: ${formatError(err)}`, "err");
+    showStatus(t("status.pdfErr", { err: formatError(err) }), "err");
   } finally {
     setBusy(false);
   }
@@ -816,18 +1006,23 @@ for (const trBtn of document.querySelectorAll<HTMLButtonElement>(".btn-tr")) {
       renderDiagnostics(rep.diagnostics);
       const total = rep.transposedTextCount + rep.transposedDiagramCount;
       if (total === 0) {
-        showStatus("У виділенні не знайдено акордів для транспонування.", "warn");
+        showStatus(t("status.noTranspose"), "warn");
       } else {
         const sign = semi > 0 ? `+${semi}` : `${semi}`;
         showStatus(
-          `Транспоновано (${sign}): текст ${rep.transposedTextCount}, сітки ${rep.transposedDiagramCount} (${rep.elapsedMs} мс).`,
+          t("status.transposed", {
+            sign,
+            text: rep.transposedTextCount,
+            diagrams: rep.transposedDiagramCount,
+            ms: rep.elapsedMs,
+          }),
           "ok"
         );
       }
       updateUndoUi();
       await refreshInspector();
     } catch (err) {
-      showStatus(`Помилка транспонування: ${formatError(err)}`, "err");
+      showStatus(t("status.transposeErr", { err: formatError(err) }), "err");
     } finally {
       setBusy(false);
     }
@@ -847,11 +1042,14 @@ btnApplyVoicing.addEventListener("click", async () => {
       settings,
       currentInspection.instrument
     );
-    showStatus(`Аплікатуру оновлено (${rep.elapsedMs} мс • ${rep.adapterLabel}).`, "ok");
+    showStatus(
+      t("status.voicingUpdated", { ms: rep.elapsedMs, adapter: rep.adapterLabel }),
+      "ok"
+    );
     updateUndoUi();
     await refreshInspector();
   } catch (err) {
-    showStatus(`Помилка застосування аплікатури: ${formatError(err)}`, "err");
+    showStatus(t("status.voicingErr", { err: formatError(err) }), "err");
   } finally {
     setBusy(false);
   }
@@ -859,6 +1057,9 @@ btnApplyVoicing.addEventListener("click", async () => {
 
 // Bind settings form changes
 const settingInputs = [
+  optLangSource,
+  optLangManual,
+  optAutoUpdate,
   optOptimize,
   optAcrossCells,
   optNotation,
@@ -879,11 +1080,11 @@ const settingInputs = [
   optPdfTheme,
 ];
 for (const el of settingInputs) {
-  el.addEventListener("change", readSettingsFromForm);
+  el.addEventListener("change", () => void readSettingsFromForm());
 }
 
 function initStandaloneBrowserPreview(): void {
-  hostBadgeEl.textContent = "Режим браузера (прев'ю)";
+  hostBadgeEl.textContent = t("app.browserPreview");
   const sample = parseCellText("| Am | F | C | G |", settings.notation);
   if (sample.kind === "progression") {
     const cands = sample.chords.map((c) => resolveChordVoicings(c, settings.instrument));
@@ -914,32 +1115,50 @@ function initStandaloneBrowserPreview(): void {
   }
 }
 
-// Populate instrument selector immediately
+// Initialize static widgets immediately
+const verStr = `v${getAppVersion()}`;
+versionPillEl.textContent = verStr;
+settingsVersionEl.textContent = verStr;
+populateLanguageSelect(optLangManual);
 populateInstrumentSelect();
 
-if (typeof Office !== "undefined" && Office.onReady) {
-  Office.onReady(async (info) => {
-    settings = await loadEffectiveSettings();
-    syncSettingsToForm();
+async function bootstrapTaskpane(excelInfo?: { host: unknown; platform: unknown }): Promise<void> {
+  settings = await loadEffectiveSettings();
+  syncSettingsToForm();
+  await applyResolvedLanguage();
 
-    if (info.host === Office.HostType.Excel) {
-      isExcelHost = true;
-      const versions = ["1.10", "1.12", "1.14", "1.16", "1.18", "1.19", "1.20"];
-      let maxApi = "<1.10";
-      for (const v of versions) {
-        if (Office.context.requirements.isSetSupported("ExcelApi", v)) maxApi = v;
-      }
-      hostBadgeEl.textContent = `Excel (${info.platform}) • API ${maxApi}`;
-      setBusy(false);
-      updateUndoUi();
-      await bindActiveWorksheetSelectionListener();
-      await setupWorksheetActivationListener();
-      await refreshInspector();
-    } else {
-      initStandaloneBrowserPreview();
+  const justUpdated = consumeJustUpdatedNotice();
+  if (justUpdated) {
+    showStatus(t("update.applied", { version: justUpdated }), "ok");
+  }
+
+  if (excelInfo && typeof Office !== "undefined" && excelInfo.host === Office.HostType.Excel) {
+    isExcelHost = true;
+    const versions = ["1.10", "1.12", "1.14", "1.16", "1.18", "1.19", "1.20"];
+    let maxApi = "<1.10";
+    for (const v of versions) {
+      if (Office.context.requirements.isSetSupported("ExcelApi", v)) maxApi = v;
     }
+    hostBadgeEl.textContent = `Excel (${excelInfo.platform}) • API ${maxApi}`;
+    setBusy(false);
+    updateUndoUi();
+    await bindActiveWorksheetSelectionListener();
+    await setupWorksheetActivationListener();
+    await refreshInspector();
+  } else {
+    initStandaloneBrowserPreview();
+  }
+
+  // Non-blocking background update check
+  if (settings.autoUpdate) {
+    void runUpdateCheck(false);
+  }
+}
+
+if (typeof Office !== "undefined" && Office.onReady) {
+  Office.onReady((info) => {
+    void bootstrapTaskpane(info);
   });
 } else {
-  syncSettingsToForm();
-  initStandaloneBrowserPreview();
+  void bootstrapTaskpane();
 }

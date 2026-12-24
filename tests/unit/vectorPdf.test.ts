@@ -4,10 +4,13 @@ import { describe, expect, it } from "vitest";
 import { getDefaultInstrumentConfig } from "../../src/chords";
 import { DEFAULT_PLUGIN_SETTINGS } from "../../src/excel/settingsStore";
 import {
+  computeMultiRangePdfLayoutPlan,
   computePdfLayoutPlan,
+  createDefaultRangePlacement,
   DEFAULT_PAPER_SIZE_SPEC,
   DEFAULT_PDF_EXPORT_OPTIONS,
   fromPoints,
+  generateMultiRangeVectorPdf,
   generateVectorPdf,
   getStandardPaperFormat,
   renderPlannedPageHtml,
@@ -18,6 +21,7 @@ import {
   type PaperSizeSpec,
   type PdfExportOptions,
   type PdfFontBundle,
+  type PdfRangeItem,
   type PdfSheetSnapshot,
 } from "../../src/pdf";
 
@@ -486,5 +490,178 @@ describe("100% Vector PDF Studio Exporter", () => {
     const pdfLatin1 = Buffer.from(res.bytes).toString("latin1");
     expect(pdfLatin1).not.toContain("/DCTDecode");
     expect(pdfLatin1).not.toContain("/Subtype /Image");
+  });
+});
+
+describe("Multi-Range Vector PDF Composition & Inter-Range Relative Alignment", () => {
+  const fonts = loadNodeFonts();
+
+  function makeMiniRange(sheetName: string, title: string, chords: string[]): PdfSheetSnapshot {
+    return {
+      sheetName,
+      rangeAddress: `${sheetName}!A1:B2`,
+      rowCount: 2,
+      columnCount: chords.length,
+      rowHeights: [18, 78],
+      columnWidths: chords.map(() => 95),
+      cells: [
+        chords.map((_, c) => ({
+          rowOffset: 0,
+          colOffset: c,
+          displayText: c === 0 ? title : "",
+          existingDiagram: null,
+          format: c === 0 ? { bold: true, fontSize: 11 } : undefined,
+        })),
+        chords.map((ch, c) => ({
+          rowOffset: 1,
+          colOffset: c,
+          displayText: ch,
+          existingDiagram: null,
+        })),
+      ],
+    };
+  }
+
+  it("places two ranges on the same page with relative alignment (below + center, right_of + start, match_size) and generates 100% vector PDF", async () => {
+    const r1: PdfRangeItem = {
+      id: "r1",
+      label: "Вступ",
+      snapshot: makeMiniRange("Пісня", "ВСТУП", ["G", "D/F#", "Em7"]),
+      placement: {
+        ...createDefaultRangePlacement(0),
+        alignTarget: "page",
+        horizontalAlign: "center",
+        verticalAlign: "top",
+        scaleMode: "custom",
+        customScalePercent: 80,
+      },
+    };
+    const r2: PdfRangeItem = {
+      id: "r2",
+      label: "Приспів",
+      snapshot: makeMiniRange("Пісня", "ПРИСПІВ", ["C", "G"]),
+      placement: {
+        ...createDefaultRangePlacement(0, "r1"),
+        alignTarget: "range",
+        anchorRangeId: "r1",
+        relation: "below",
+        crossAlign: "center",
+        gap: 10,
+        gapUnit: "mm",
+        scaleMode: "custom",
+        customScalePercent: 80,
+      },
+    };
+
+    const opts: PdfExportOptions = {
+      ...DEFAULT_PDF_EXPORT_OPTIONS,
+      paper: { ...DEFAULT_PAPER_SIZE_SPEC, mode: "standard", standardId: "a4", orientation: "portrait" },
+      margins: { top: 10, right: 10, bottom: 10, left: 10, unit: "mm" },
+    };
+
+    const res = await generateMultiRangeVectorPdf([r1, r2], DEFAULT_PLUGIN_SETTINGS, opts, fonts);
+    expect(res.pageCount).toBe(1);
+    expect(res.diagramCount).toBe(5);
+    expect(res.plan.pages[0].blocks.length).toBe(2);
+
+    const [b1, b2] = res.plan.pages[0].blocks;
+    const gapPt = toPoints(10, "mm");
+    expect(Math.abs(b2.blockY - (b1.blockY + b1.blockH + gapPt))).toBeLessThan(0.5);
+    expect(Math.abs((b2.blockX + b2.blockW / 2) - (b1.blockX + b1.blockW / 2))).toBeLessThan(0.5);
+
+    const pdfLatin1 = Buffer.from(res.bytes).toString("latin1");
+    expect(pdfLatin1.startsWith("%PDF-1.")).toBe(true);
+    expect(pdfLatin1).not.toContain("/DCTDecode");
+    expect(pdfLatin1).not.toContain("/Subtype /Image");
+
+    // Verify match_size scales range 2 width to match anchor range 1
+    r2.placement.crossAlign = "match_size";
+    const matchPlan = computeMultiRangePdfLayoutPlan([r1, r2], DEFAULT_PLUGIN_SETTINGS, opts);
+    const [mb1, mb2] = matchPlan.pages[0].blocks;
+    expect(Math.abs(mb2.blockW - mb1.blockW)).toBeLessThan(0.5);
+
+    // Verify right_of places range 2 to the right of range 1 with exact gap
+    r2.placement.relation = "right_of";
+    r2.placement.crossAlign = "start";
+    const sidePlan = computeMultiRangePdfLayoutPlan([r1, r2], DEFAULT_PLUGIN_SETTINGS, opts);
+    const [sb1, sb2] = sidePlan.pages[0].blocks;
+    expect(Math.abs(sb2.blockX - (sb1.blockX + sb1.blockW + gapPt))).toBeLessThan(0.5);
+    expect(Math.abs(sb2.blockY - sb1.blockY)).toBeLessThan(0.5);
+  });
+
+  it("places ranges across separate pages with independent per-page formats and wraps tightly in content mode", async () => {
+    const r1: PdfRangeItem = {
+      id: "p1",
+      label: "Стор 1",
+      snapshot: makeMiniRange("S1", "КУПЛЕТ", ["Am", "F"]),
+      placement: { ...createDefaultRangePlacement(0), borderMode: "gridlines" },
+    };
+    const r2: PdfRangeItem = {
+      id: "p2",
+      label: "Стор 2",
+      snapshot: makeMiniRange("S2", "ПРИСПІВ", ["C", "G"]),
+      placement: { ...createDefaultRangePlacement(1), borderMode: "none" },
+    };
+
+    const a3Land: PaperSizeSpec = {
+      ...DEFAULT_PAPER_SIZE_SPEC,
+      mode: "standard",
+      standardId: "a3",
+      orientation: "landscape",
+    };
+
+    const multiPagePlan = computeMultiRangePdfLayoutPlan([r1, r2], DEFAULT_PLUGIN_SETTINGS, {
+      ...DEFAULT_PDF_EXPORT_OPTIONS,
+      pageFormatOverrides: { 1: a3Land },
+    });
+    expect(multiPagePlan.pages.length).toBe(2);
+    expect(multiPagePlan.pages[0].blocks[0].borderMode).toBe("gridlines");
+    expect(multiPagePlan.pages[1].blocks[0].borderMode).toBe("none");
+    expect(Math.round(fromPoints(multiPagePlan.pages[1].widthPt, "mm"))).toBe(420);
+
+    // Content-sized mode wrapping 2 side-by-side ranges on page 0
+    const side2: PdfRangeItem = {
+      ...r2,
+      placement: {
+        ...createDefaultRangePlacement(0, "p1"),
+        relation: "right_of",
+        crossAlign: "start",
+        gap: 10,
+        gapUnit: "mm",
+      },
+    };
+    const contentPlan = computeMultiRangePdfLayoutPlan([r1, side2], DEFAULT_PLUGIN_SETTINGS, {
+      ...DEFAULT_PDF_EXPORT_OPTIONS,
+      paper: { ...DEFAULT_PAPER_SIZE_SPEC, mode: "content" },
+      margins: { top: 10, right: 10, bottom: 10, left: 10, unit: "mm" },
+    });
+    expect(contentPlan.pages.length).toBe(1);
+    const pg = contentPlan.pages[0];
+    const [cb1, cb2] = pg.blocks;
+    const expectedW = (cb2.blockX + cb2.blockW - cb1.blockX) + toPoints(20, "mm");
+    expect(Math.abs(pg.widthPt - expectedW)).toBeLessThan(1.0);
+  });
+
+  it("handles cyclic relative anchor references safely without hanging", () => {
+    const r1: PdfRangeItem = {
+      id: "a",
+      label: "A",
+      snapshot: makeMiniRange("Cycle", "A", ["Am"]),
+      placement: { ...createDefaultRangePlacement(0, "b"), relation: "below" },
+    };
+    const r2: PdfRangeItem = {
+      id: "b",
+      label: "B",
+      snapshot: makeMiniRange("Cycle", "B", ["Dm"]),
+      placement: { ...createDefaultRangePlacement(0, "a"), relation: "right_of" },
+    };
+
+    const plan = computeMultiRangePdfLayoutPlan(
+      [r1, r2],
+      DEFAULT_PLUGIN_SETTINGS,
+      DEFAULT_PDF_EXPORT_OPTIONS
+    );
+    expect(plan.pages.length).toBe(1);
+    expect(plan.pages[0].blocks.length).toBe(2);
   });
 });

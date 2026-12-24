@@ -16,6 +16,10 @@ import {
   type PdfExportOptions,
 } from "../pdf/vectorPdfExporter";
 import { DEFAULT_PAPER_SIZE_SPEC } from "../pdf/paperFormats";
+import {
+  DEFAULT_LANGUAGE_CONFIG,
+  type LanguageConfig,
+} from "../i18n/languages";
 
 export type OutputModePreference =
   | "auto"
@@ -37,6 +41,8 @@ export interface PluginSettings {
   preferFlatsOnTranspose: boolean;
   outputMode: OutputModePreference;
   pdfOptions: PdfExportOptions;
+  language: LanguageConfig;
+  autoUpdate: boolean;
 }
 
 export const DEFAULT_PLUGIN_SETTINGS: PluginSettings = {
@@ -54,6 +60,8 @@ export const DEFAULT_PLUGIN_SETTINGS: PluginSettings = {
   preferFlatsOnTranspose: false,
   outputMode: "auto",
   pdfOptions: { ...DEFAULT_PDF_EXPORT_OPTIONS },
+  language: { ...DEFAULT_LANGUAGE_CONFIG },
+  autoUpdate: true,
 };
 
 const STORAGE_KEY = "excel-chord-diagrams:settings:v1";
@@ -113,6 +121,18 @@ function sanitizePdfOptions(raw: Partial<PdfExportOptions> | undefined): PdfExpo
   };
 }
 
+function sanitizeLanguage(raw: Partial<LanguageConfig> | undefined): LanguageConfig {
+  if (!raw || typeof raw !== "object") {
+    return { ...DEFAULT_LANGUAGE_CONFIG };
+  }
+  const mode = raw.mode === "os" || raw.mode === "manual" ? raw.mode : "excel";
+  return {
+    mode,
+    manualCode: typeof raw.manualCode === "string" && raw.manualCode ? raw.manualCode : "uk",
+    russianChoice: typeof raw.russianChoice === "string" ? raw.russianChoice : undefined,
+  };
+}
+
 function mergeSettings(partial: Partial<PluginSettings> | null | undefined): PluginSettings {
   if (!partial || typeof partial !== "object") {
     return {
@@ -120,6 +140,7 @@ function mergeSettings(partial: Partial<PluginSettings> | null | undefined): Plu
       instrument: sanitizeInstrument(undefined),
       renderConfig: { ...DEFAULT_RENDER_CONFIG },
       pdfOptions: sanitizePdfOptions(undefined),
+      language: sanitizeLanguage(undefined),
     };
   }
   return {
@@ -131,6 +152,8 @@ function mergeSettings(partial: Partial<PluginSettings> | null | undefined): Plu
       ...(partial.renderConfig ?? {}),
     },
     pdfOptions: sanitizePdfOptions(partial.pdfOptions),
+    language: sanitizeLanguage(partial.language),
+    autoUpdate: partial.autoUpdate !== false,
   };
 }
 

@@ -577,7 +577,155 @@ html, body {
   font-family: "Segoe UI", Arial, sans-serif;
 }
 
+/* Multi-Range Composer Styles */
+.range-add-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.ranges-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  max-height: 155px;
+  overflow-y: auto;
+}
+
+.range-card {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 7px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: #f8fafc;
+  cursor: pointer;
+}
+
+.range-card.active {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+}
+
+.range-card-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.range-card-name {
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.range-card-meta {
+  font-size: 10.5px;
+  color: var(--muted);
+}
+
+.range-del-btn {
+  border: none;
+  background: transparent;
+  color: #9ca3af;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 2px 5px;
+  border-radius: 4px;
+}
+
+.range-del-btn:hover {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.quick-arrange {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px 7px;
+  background: #f0f9ff;
+  border: 1px solid #bae6fd;
+  border-radius: 6px;
+}
+
+.arrange-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+}
+
+.range-inspector {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 8px;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  background: #fafbfc;
+}
+
+.sub-title {
+  font-size: 11px;
+  font-weight: 700;
+  color: #1e40af;
+}
+
+.two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.rel-box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px 7px;
+  border-radius: 5px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+}
+
+.range-outline {
+  position: absolute;
+  border: 1pt dashed rgba(59, 130, 246, 0.45);
+  pointer-events: auto;
+  cursor: pointer;
+  z-index: 15;
+}
+
+.range-outline.active {
+  border: 1.5pt solid #1a66f5;
+  background: rgba(26, 102, 245, 0.03);
+}
+
+.range-tag {
+  position: absolute;
+  top: -11pt;
+  left: 0;
+  font-size: 7.5pt;
+  font-weight: 700;
+  padding: 1pt 4pt;
+  border-radius: 3pt;
+  background: #1a66f5;
+  color: #fff;
+  white-space: nowrap;
+  opacity: 0.85;
+}
+
+.range-outline:not(.active) .range-tag {
+  background: #64748b;
+  opacity: 0.7;
+}
+
 @media print {
+  .range-outline {
+    display: none !important;
+  }
   html, body {
     height: auto;
     overflow: visible;
