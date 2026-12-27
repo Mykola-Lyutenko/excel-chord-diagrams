@@ -57,7 +57,7 @@ const landingHtml = `<!DOCTYPE html>
 </head>
 <body>
   <h1>🎸 Excel Chord Diagrams</h1>
-  <p>Надбудова для Microsoft Excel: акордові сітки прямо в клітинках (15 інструментів, довільний стрій, Вітербі, репризи/вольти/коди), Майстер 100% векторного PDF із мультидіапазонами, 85 мов інтерфейсу та автооновлення.</p>
+  <p>Надбудова для Microsoft Excel: акордові сітки прямо в клітинках (15 інструментів, довільний стрій, Вітербі, репризи/вольти/коди), аудіоплеєр і експорт у WAV / MP3 / MIDI (студійні 48 кГц семпли, бій/перебір/фортепіано), Майстер 100% векторного PDF із мультидіапазонами, 85 мов інтерфейсу та автооновлення.</p>
   <p class="meta">Версія v${appVersion} • <a href="https://github.com/Mykola-Lyutenko/excel-chord-diagrams">GitHub (документація 85 мовами)</a></p>
   <p>
     <a class="btn" href="https://github.com/Mykola-Lyutenko/excel-chord-diagrams/releases/latest">Завантажити інсталятори (Windows / macOS / Web)</a>

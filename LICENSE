@@ -25,3 +25,8 @@ SOFTWARE.
 Third-party Font Attribution:
 Liberation Sans fonts in `assets/fonts/` are distributed under the SIL Open Font License 1.1
 (see `assets/fonts/OFL.txt`).
+
+Third-party Audio Sample Attribution:
+Studio sample banks in `assets/samples/` are derived from CC0 1.0 Public Domain libraries
+(Meta Open Sound, FreePats Ukulele 1, Karoryfer Emilyguitar, sfzinstruments/ganjo, VCSL Strumstick)
+and `jlearman.jRhodes3c` by Jeff Learman under CC BY 4.0 (see `assets/samples/LICENSES.md`).

@@ -1,0 +1,93 @@
+{
+  "id": "folk-plucked",
+  "name": "Folk Plucked Strings (VCSL Strumstick)",
+  "source": "Versilian Community Sample Library (VCSL — Strumstick)",
+  "license": "CC0-1.0",
+  "sampleRate": 48000,
+  "samples": [
+    {
+      "midi": 38,
+      "layer": "main",
+      "minVel": 0,
+      "maxVel": 1,
+      "file": "main_38.mp3"
+    },
+    {
+      "midi": 42,
+      "layer": "main",
+      "minVel": 0,
+      "maxVel": 1,
+      "file": "main_42.mp3"
+    },
+    {
+      "midi": 45,
+      "layer": "main",
+      "minVel": 0,
+      "maxVel": 1,
+      "file": "main_45.mp3"
+    },
+    {
+      "midi": 49,
+      "layer": "main",
+      "minVel": 0,
+      "maxVel": 1,
+      "file": "main_49.mp3"
+    },
+    {
+      "midi": 52,
+      "layer": "main",
+      "minVel": 0,
+      "maxVel": 1,
+      "file": "main_52.mp3"
+    },
+    {
+      "midi": 55,
+      "layer": "main",
+      "minVel": 0,
+      "maxVel": 1,
+      "file": "main_55.mp3"
+    },
+    {
+      "midi": 57,
+      "layer": "main",
+      "minVel": 0,
+      "maxVel": 1,
+      "file": "main_57.mp3"
+    },
+    {
+      "midi": 59,
+      "layer": "main",
+      "minVel": 0,
+      "maxVel": 1,
+      "file": "main_59.mp3"
+    },
+    {
+      "midi": 61,
+      "layer": "main",
+      "minVel": 0,
+      "maxVel": 1,
+      "file": "main_61.mp3"
+    },
+    {
+      "midi": 64,
+      "layer": "main",
+      "minVel": 0,
+      "maxVel": 1,
+      "file": "main_64.mp3"
+    },
+    {
+      "midi": 66,
+      "layer": "main",
+      "minVel": 0,
+      "maxVel": 1,
+      "file": "main_66.mp3"
+    },
+    {
+      "midi": 69,
+      "layer": "main",
+      "minVel": 0,
+      "maxVel": 1,
+      "file": "main_69.mp3"
+    }
+  ]
+}

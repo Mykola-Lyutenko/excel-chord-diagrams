@@ -3,6 +3,12 @@ import type {
   NotationSystem,
   RenderConfig,
 } from "../chords/types";
+import {
+  DEFAULT_AUDIO_PLAYBACK_SETTINGS,
+  sanitizeAudioPlaybackSettings,
+  type AudioPlaybackSettings,
+  type MeasurePlaybackOverride,
+} from "../audio/types";
 import { DEFAULT_RENDER_CONFIG } from "../chords/types";
 import {
   DEFAULT_INSTRUMENT_CONFIG,
@@ -45,6 +51,7 @@ export interface PluginSettings {
   preferFlatsOnTranspose: boolean;
   outputMode: OutputModePreference;
   pdfOptions: PdfExportOptions;
+  audio: AudioPlaybackSettings;
   language: LanguageConfig;
   autoUpdate: boolean;
 }
@@ -65,12 +72,15 @@ export const DEFAULT_PLUGIN_SETTINGS: PluginSettings = {
   preferFlatsOnTranspose: false,
   outputMode: "auto",
   pdfOptions: { ...DEFAULT_PDF_EXPORT_OPTIONS },
+  audio: sanitizeAudioPlaybackSettings(DEFAULT_AUDIO_PLAYBACK_SETTINGS),
   language: { ...DEFAULT_LANGUAGE_CONFIG },
   autoUpdate: true,
 };
 
 const STORAGE_KEY = "excel-chord-diagrams:settings:v1";
 const WORKBOOK_SETTING_KEY = "xcd_settings_v1";
+const AUDIO_OVERRIDES_STORAGE_KEY = "excel-chord-diagrams:audio-overrides:v1";
+const AUDIO_OVERRIDES_WORKBOOK_KEY = "xcd_audio_overrides_v1";
 
 function sanitizeInstrument(
   raw: Partial<ActiveInstrumentConfig> | undefined
@@ -145,6 +155,7 @@ function mergeSettings(partial: Partial<PluginSettings> | null | undefined): Plu
       instrument: sanitizeInstrument(undefined),
       renderConfig: { ...DEFAULT_RENDER_CONFIG },
       pdfOptions: sanitizePdfOptions(undefined),
+      audio: sanitizeAudioPlaybackSettings(undefined),
       language: sanitizeLanguage(undefined),
     };
   }
@@ -157,6 +168,7 @@ function mergeSettings(partial: Partial<PluginSettings> | null | undefined): Plu
       ...(partial.renderConfig ?? {}),
     },
     pdfOptions: sanitizePdfOptions(partial.pdfOptions),
+    audio: sanitizeAudioPlaybackSettings(partial.audio),
     language: sanitizeLanguage(partial.language),
     useThumbOnSixthString: partial.useThumbOnSixthString !== false,
     autoUpdate: partial.autoUpdate !== false,
@@ -217,6 +229,65 @@ export async function persistSettings(settings: PluginSettings): Promise<void> {
   try {
     await Excel.run(async (context) => {
       context.workbook.settings.add(WORKBOOK_SETTING_KEY, JSON.stringify(settings));
+      await context.sync();
+    });
+  } catch {
+    // Non-fatal if workbook is read-only
+  }
+}
+
+export function loadLocalAudioOverrides(): Record<string, MeasurePlaybackOverride> {
+  try {
+    const raw = globalThis.localStorage?.getItem(AUDIO_OVERRIDES_STORAGE_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw) as unknown;
+    return parsed && typeof parsed === "object"
+      ? (parsed as Record<string, MeasurePlaybackOverride>)
+      : {};
+  } catch {
+    return {};
+  }
+}
+
+export async function loadEffectiveAudioOverrides(): Promise<
+  Record<string, MeasurePlaybackOverride>
+> {
+  const local = loadLocalAudioOverrides();
+  if (typeof Excel === "undefined" || !Excel.run) {
+    return local;
+  }
+  try {
+    return await Excel.run(async (context) => {
+      const item = context.workbook.settings.getItemOrNullObject(AUDIO_OVERRIDES_WORKBOOK_KEY);
+      item.load(["isNullObject", "value"]);
+      await context.sync();
+      if (item.isNullObject || typeof item.value !== "string") {
+        return local;
+      }
+      const parsed = JSON.parse(item.value) as unknown;
+      return parsed && typeof parsed === "object"
+        ? (parsed as Record<string, MeasurePlaybackOverride>)
+        : local;
+    });
+  } catch {
+    return local;
+  }
+}
+
+export async function persistAudioOverrides(
+  overrides: Record<string, MeasurePlaybackOverride>
+): Promise<void> {
+  try {
+    globalThis.localStorage?.setItem(AUDIO_OVERRIDES_STORAGE_KEY, JSON.stringify(overrides));
+  } catch {
+    // Ignore storage quota error
+  }
+  if (typeof Excel === "undefined" || !Excel.run) {
+    return;
+  }
+  try {
+    await Excel.run(async (context) => {
+      context.workbook.settings.add(AUDIO_OVERRIDES_WORKBOOK_KEY, JSON.stringify(overrides));
       await context.sync();
     });
   } catch {

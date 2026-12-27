@@ -1,3 +1,4 @@
+import { AudioPageController } from "./audioPage";
 import {
   checkForPluginUpdate,
   consumeJustUpdatedNotice,
@@ -85,6 +86,39 @@ let inspectorDraftPins: Record<number, number> = {};
 let selectionDebounceTimer: number | undefined;
 let activeSheetHandlerRegistered: string | null = null;
 let pendingUpdateVersion: string | null = null;
+
+const tabDiagramsBtn = document.getElementById("tab-diagrams") as HTMLButtonElement;
+const tabAudioBtn = document.getElementById("tab-audio") as HTMLButtonElement;
+const pageDiagramsEl = document.getElementById("page-diagrams")!;
+const pageAudioEl = document.getElementById("page-audio")!;
+
+const audioPage = new AudioPageController({
+  getSettings: () => settings,
+  updateAudioSettings: (nextAudio) => {
+    settings = { ...settings, audio: nextAudio };
+    void persistSettings(settings);
+  },
+  isExcelHost: () => isExcelHost,
+});
+
+function switchActivePage(target: "diagrams" | "audio"): void {
+  const isAudio = target === "audio";
+  tabDiagramsBtn.classList.toggle("active", !isAudio);
+  tabDiagramsBtn.setAttribute("aria-selected", String(!isAudio));
+  tabAudioBtn.classList.toggle("active", isAudio);
+  tabAudioBtn.setAttribute("aria-selected", String(isAudio));
+  pageDiagramsEl.classList.toggle("hidden", isAudio);
+  pageAudioEl.classList.toggle("hidden", !isAudio);
+
+  if (isAudio) {
+    void audioPage.onTabActivated();
+  } else {
+    audioPage.onTabDeactivated();
+  }
+}
+
+tabDiagramsBtn.addEventListener("click", () => switchActivePage("diagrams"));
+tabAudioBtn.addEventListener("click", () => switchActivePage("audio"));
 
 // DOM references
 const hostBadgeEl = document.getElementById("host-badge")!;
@@ -207,6 +241,7 @@ async function applyResolvedLanguage(): Promise<void> {
   renderTuningControls();
   updateUndoUi();
   renderInspectorView();
+  audioPage.onLanguageChanged();
 
   if (res.promptRussianChoice) {
     renderRussianChoicePrompt(res.offeredLanguages);
@@ -350,6 +385,7 @@ function applyInstrumentChange(nextInst: ActiveInstrumentConfig): void {
   } else {
     renderInspectorView();
   }
+  audioPage.onGlobalSettingsChanged();
 }
 
 function recomputeInspectionWithInstrument(inst: ActiveInstrumentConfig): void {
@@ -720,6 +756,7 @@ function scheduleInspectorRefresh(): void {
   window.clearTimeout(selectionDebounceTimer);
   selectionDebounceTimer = window.setTimeout(() => {
     void refreshInspector();
+    audioPage.onExcelSelectionChanged();
   }, 180);
 }
 
@@ -1138,6 +1175,7 @@ populateInstrumentSelect();
 async function bootstrapTaskpane(excelInfo?: { host: unknown; platform: unknown }): Promise<void> {
   settings = await loadEffectiveSettings();
   syncSettingsToForm();
+  await audioPage.initialize();
   await applyResolvedLanguage();
 
   const justUpdated = consumeJustUpdatedNotice();

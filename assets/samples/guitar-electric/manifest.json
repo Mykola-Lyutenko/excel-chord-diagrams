@@ -1,0 +1,233 @@
+{
+  "id": "guitar-electric",
+  "name": "Clean Electric Guitar (Emilyguitar)",
+  "source": "Karoryfer Samples — Emilyguitar (sfzinstruments)",
+  "license": "CC0-1.0",
+  "sampleRate": 48000,
+  "samples": [
+    {
+      "midi": 37,
+      "layer": "soft",
+      "minVel": 0,
+      "maxVel": 0.65,
+      "file": "soft_37.mp3"
+    },
+    {
+      "midi": 40,
+      "layer": "soft",
+      "minVel": 0,
+      "maxVel": 0.65,
+      "file": "soft_40.mp3"
+    },
+    {
+      "midi": 42,
+      "layer": "soft",
+      "minVel": 0,
+      "maxVel": 0.65,
+      "file": "soft_42.mp3"
+    },
+    {
+      "midi": 45,
+      "layer": "soft",
+      "minVel": 0,
+      "maxVel": 0.65,
+      "file": "soft_45.mp3"
+    },
+    {
+      "midi": 48,
+      "layer": "soft",
+      "minVel": 0,
+      "maxVel": 0.65,
+      "file": "soft_48.mp3"
+    },
+    {
+      "midi": 51,
+      "layer": "soft",
+      "minVel": 0,
+      "maxVel": 0.65,
+      "file": "soft_51.mp3"
+    },
+    {
+      "midi": 54,
+      "layer": "soft",
+      "minVel": 0,
+      "maxVel": 0.65,
+      "file": "soft_54.mp3"
+    },
+    {
+      "midi": 57,
+      "layer": "soft",
+      "minVel": 0,
+      "maxVel": 0.65,
+      "file": "soft_57.mp3"
+    },
+    {
+      "midi": 60,
+      "layer": "soft",
+      "minVel": 0,
+      "maxVel": 0.65,
+      "file": "soft_60.mp3"
+    },
+    {
+      "midi": 63,
+      "layer": "soft",
+      "minVel": 0,
+      "maxVel": 0.65,
+      "file": "soft_63.mp3"
+    },
+    {
+      "midi": 66,
+      "layer": "soft",
+      "minVel": 0,
+      "maxVel": 0.65,
+      "file": "soft_66.mp3"
+    },
+    {
+      "midi": 69,
+      "layer": "soft",
+      "minVel": 0,
+      "maxVel": 0.65,
+      "file": "soft_69.mp3"
+    },
+    {
+      "midi": 72,
+      "layer": "soft",
+      "minVel": 0,
+      "maxVel": 0.65,
+      "file": "soft_72.mp3"
+    },
+    {
+      "midi": 75,
+      "layer": "soft",
+      "minVel": 0,
+      "maxVel": 0.65,
+      "file": "soft_75.mp3"
+    },
+    {
+      "midi": 78,
+      "layer": "soft",
+      "minVel": 0,
+      "maxVel": 0.65,
+      "file": "soft_78.mp3"
+    },
+    {
+      "midi": 81,
+      "layer": "soft",
+      "minVel": 0,
+      "maxVel": 0.65,
+      "file": "soft_81.mp3"
+    },
+    {
+      "midi": 37,
+      "layer": "loud",
+      "minVel": 0.65,
+      "maxVel": 1,
+      "file": "loud_37.mp3"
+    },
+    {
+      "midi": 40,
+      "layer": "loud",
+      "minVel": 0.65,
+      "maxVel": 1,
+      "file": "loud_40.mp3"
+    },
+    {
+      "midi": 42,
+      "layer": "loud",
+      "minVel": 0.65,
+      "maxVel": 1,
+      "file": "loud_42.mp3"
+    },
+    {
+      "midi": 45,
+      "layer": "loud",
+      "minVel": 0.65,
+      "maxVel": 1,
+      "file": "loud_45.mp3"
+    },
+    {
+      "midi": 48,
+      "layer": "loud",
+      "minVel": 0.65,
+      "maxVel": 1,
+      "file": "loud_48.mp3"
+    },
+    {
+      "midi": 51,
+      "layer": "loud",
+      "minVel": 0.65,
+      "maxVel": 1,
+      "file": "loud_51.mp3"
+    },
+    {
+      "midi": 54,
+      "layer": "loud",
+      "minVel": 0.65,
+      "maxVel": 1,
+      "file": "loud_54.mp3"
+    },
+    {
+      "midi": 57,
+      "layer": "loud",
+      "minVel": 0.65,
+      "maxVel": 1,
+      "file": "loud_57.mp3"
+    },
+    {
+      "midi": 60,
+      "layer": "loud",
+      "minVel": 0.65,
+      "maxVel": 1,
+      "file": "loud_60.mp3"
+    },
+    {
+      "midi": 63,
+      "layer": "loud",
+      "minVel": 0.65,
+      "maxVel": 1,
+      "file": "loud_63.mp3"
+    },
+    {
+      "midi": 66,
+      "layer": "loud",
+      "minVel": 0.65,
+      "maxVel": 1,
+      "file": "loud_66.mp3"
+    },
+    {
+      "midi": 69,
+      "layer": "loud",
+      "minVel": 0.65,
+      "maxVel": 1,
+      "file": "loud_69.mp3"
+    },
+    {
+      "midi": 72,
+      "layer": "loud",
+      "minVel": 0.65,
+      "maxVel": 1,
+      "file": "loud_72.mp3"
+    },
+    {
+      "midi": 75,
+      "layer": "loud",
+      "minVel": 0.65,
+      "maxVel": 1,
+      "file": "loud_75.mp3"
+    },
+    {
+      "midi": 78,
+      "layer": "loud",
+      "minVel": 0.65,
+      "maxVel": 1,
+      "file": "loud_78.mp3"
+    },
+    {
+      "midi": 81,
+      "layer": "loud",
+      "minVel": 0.65,
+      "maxVel": 1,
+      "file": "loud_81.mp3"
+    }
+  ]
+}

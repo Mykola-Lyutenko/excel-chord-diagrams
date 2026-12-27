@@ -181,3 +181,4 @@ git push origin v1.2.0
 
 Код: [MIT License](LICENSE).
 Вбудовані PDF-шрифти (`Liberation Sans`): [SIL Open Font License 1.1](assets/fonts/OFL.txt).
+Студійні аудіосемпли: CC0 1.0 Public Domain та `jlearman.jRhodes3c` (CC BY 4.0) — див. [assets/samples/LICENSES.md](assets/samples/LICENSES.md).

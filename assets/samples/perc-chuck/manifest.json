@@ -1,0 +1,37 @@
+{
+  "id": "perc-chuck",
+  "name": "Guitar/Ukulele Chuck & Metronome",
+  "source": "Karoryfer Emilyguitar + FreePats Ukulele 1",
+  "license": "CC0-1.0",
+  "sampleRate": 48000,
+  "samples": [
+    {
+      "midi": 60,
+      "layer": "chuck",
+      "minVel": 0,
+      "maxVel": 1,
+      "file": "chuck_guitar.mp3"
+    },
+    {
+      "midi": 64,
+      "layer": "chuck_uke",
+      "minVel": 0,
+      "maxVel": 1,
+      "file": "chuck_uke.mp3"
+    },
+    {
+      "midi": 76,
+      "layer": "click_hi",
+      "minVel": 0,
+      "maxVel": 1,
+      "file": "click_hi.mp3"
+    },
+    {
+      "midi": 72,
+      "layer": "click_lo",
+      "minVel": 0,
+      "maxVel": 1,
+      "file": "click_lo.mp3"
+    }
+  ]
+}

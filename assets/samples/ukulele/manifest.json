@@ -1,0 +1,100 @@
+{
+  "id": "ukulele",
+  "name": "Tenor Ukulele (FreePats Ukulele 1)",
+  "source": "FreePats Ukulele 1 (Mateusz Dąbrowski — Flight Fireball Tenor)",
+  "license": "CC0-1.0",
+  "sampleRate": 48000,
+  "samples": [
+    {
+      "midi": 60,
+      "layer": "main",
+      "minVel": 0,
+      "maxVel": 1,
+      "file": "main_60.mp3"
+    },
+    {
+      "midi": 62,
+      "layer": "main",
+      "minVel": 0,
+      "maxVel": 1,
+      "file": "main_62.mp3"
+    },
+    {
+      "midi": 64,
+      "layer": "main",
+      "minVel": 0,
+      "maxVel": 1,
+      "file": "main_64.mp3"
+    },
+    {
+      "midi": 66,
+      "layer": "main",
+      "minVel": 0,
+      "maxVel": 1,
+      "file": "main_66.mp3"
+    },
+    {
+      "midi": 67,
+      "layer": "main",
+      "minVel": 0,
+      "maxVel": 1,
+      "file": "main_67.mp3"
+    },
+    {
+      "midi": 69,
+      "layer": "main",
+      "minVel": 0,
+      "maxVel": 1,
+      "file": "main_69.mp3"
+    },
+    {
+      "midi": 71,
+      "layer": "main",
+      "minVel": 0,
+      "maxVel": 1,
+      "file": "main_71.mp3"
+    },
+    {
+      "midi": 73,
+      "layer": "main",
+      "minVel": 0,
+      "maxVel": 1,
+      "file": "main_73.mp3"
+    },
+    {
+      "midi": 75,
+      "layer": "main",
+      "minVel": 0,
+      "maxVel": 1,
+      "file": "main_75.mp3"
+    },
+    {
+      "midi": 77,
+      "layer": "main",
+      "minVel": 0,
+      "maxVel": 1,
+      "file": "main_77.mp3"
+    },
+    {
+      "midi": 79,
+      "layer": "main",
+      "minVel": 0,
+      "maxVel": 1,
+      "file": "main_79.mp3"
+    },
+    {
+      "midi": 81,
+      "layer": "main",
+      "minVel": 0,
+      "maxVel": 1,
+      "file": "main_81.mp3"
+    },
+    {
+      "midi": 84,
+      "layer": "main",
+      "minVel": 0,
+      "maxVel": 1,
+      "file": "main_84.mp3"
+    }
+  ]
+}

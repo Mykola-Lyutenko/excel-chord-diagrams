@@ -1,0 +1,205 @@
+{
+  "id": "guitar-nylon",
+  "name": "Classical Nylon Guitar (Meta Open Sound)",
+  "source": "Meta Open Sound (meta-nylon-guitar)",
+  "license": "CC0-1.0",
+  "sampleRate": 48000,
+  "samples": [
+    {
+      "midi": 40,
+      "layer": "loud",
+      "minVel": 0.65,
+      "maxVel": 1,
+      "file": "loud_40.mp3"
+    },
+    {
+      "midi": 43,
+      "layer": "loud",
+      "minVel": 0.65,
+      "maxVel": 1,
+      "file": "loud_43.mp3"
+    },
+    {
+      "midi": 46,
+      "layer": "loud",
+      "minVel": 0.65,
+      "maxVel": 1,
+      "file": "loud_46.mp3"
+    },
+    {
+      "midi": 49,
+      "layer": "loud",
+      "minVel": 0.65,
+      "maxVel": 1,
+      "file": "loud_49.mp3"
+    },
+    {
+      "midi": 52,
+      "layer": "loud",
+      "minVel": 0.65,
+      "maxVel": 1,
+      "file": "loud_52.mp3"
+    },
+    {
+      "midi": 55,
+      "layer": "loud",
+      "minVel": 0.65,
+      "maxVel": 1,
+      "file": "loud_55.mp3"
+    },
+    {
+      "midi": 58,
+      "layer": "loud",
+      "minVel": 0.65,
+      "maxVel": 1,
+      "file": "loud_58.mp3"
+    },
+    {
+      "midi": 61,
+      "layer": "loud",
+      "minVel": 0.65,
+      "maxVel": 1,
+      "file": "loud_61.mp3"
+    },
+    {
+      "midi": 64,
+      "layer": "loud",
+      "minVel": 0.65,
+      "maxVel": 1,
+      "file": "loud_64.mp3"
+    },
+    {
+      "midi": 67,
+      "layer": "loud",
+      "minVel": 0.65,
+      "maxVel": 1,
+      "file": "loud_67.mp3"
+    },
+    {
+      "midi": 70,
+      "layer": "loud",
+      "minVel": 0.65,
+      "maxVel": 1,
+      "file": "loud_70.mp3"
+    },
+    {
+      "midi": 73,
+      "layer": "loud",
+      "minVel": 0.65,
+      "maxVel": 1,
+      "file": "loud_73.mp3"
+    },
+    {
+      "midi": 76,
+      "layer": "loud",
+      "minVel": 0.65,
+      "maxVel": 1,
+      "file": "loud_76.mp3"
+    },
+    {
+      "midi": 79,
+      "layer": "loud",
+      "minVel": 0.65,
+      "maxVel": 1,
+      "file": "loud_79.mp3"
+    },
+    {
+      "midi": 40,
+      "layer": "soft",
+      "minVel": 0,
+      "maxVel": 0.65,
+      "file": "soft_40.mp3"
+    },
+    {
+      "midi": 43,
+      "layer": "soft",
+      "minVel": 0,
+      "maxVel": 0.65,
+      "file": "soft_43.mp3"
+    },
+    {
+      "midi": 46,
+      "layer": "soft",
+      "minVel": 0,
+      "maxVel": 0.65,
+      "file": "soft_46.mp3"
+    },
+    {
+      "midi": 49,
+      "layer": "soft",
+      "minVel": 0,
+      "maxVel": 0.65,
+      "file": "soft_49.mp3"
+    },
+    {
+      "midi": 52,
+      "layer": "soft",
+      "minVel": 0,
+      "maxVel": 0.65,
+      "file": "soft_52.mp3"
+    },
+    {
+      "midi": 55,
+      "layer": "soft",
+      "minVel": 0,
+      "maxVel": 0.65,
+      "file": "soft_55.mp3"
+    },
+    {
+      "midi": 58,
+      "layer": "soft",
+      "minVel": 0,
+      "maxVel": 0.65,
+      "file": "soft_58.mp3"
+    },
+    {
+      "midi": 61,
+      "layer": "soft",
+      "minVel": 0,
+      "maxVel": 0.65,
+      "file": "soft_61.mp3"
+    },
+    {
+      "midi": 64,
+      "layer": "soft",
+      "minVel": 0,
+      "maxVel": 0.65,
+      "file": "soft_64.mp3"
+    },
+    {
+      "midi": 67,
+      "layer": "soft",
+      "minVel": 0,
+      "maxVel": 0.65,
+      "file": "soft_67.mp3"
+    },
+    {
+      "midi": 70,
+      "layer": "soft",
+      "minVel": 0,
+      "maxVel": 0.65,
+      "file": "soft_70.mp3"
+    },
+    {
+      "midi": 73,
+      "layer": "soft",
+      "minVel": 0,
+      "maxVel": 0.65,
+      "file": "soft_73.mp3"
+    },
+    {
+      "midi": 76,
+      "layer": "soft",
+      "minVel": 0,
+      "maxVel": 0.65,
+      "file": "soft_76.mp3"
+    },
+    {
+      "midi": 79,
+      "layer": "soft",
+      "minVel": 0,
+      "maxVel": 0.65,
+      "file": "soft_79.mp3"
+    }
+  ]
+}

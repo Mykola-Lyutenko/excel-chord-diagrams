@@ -1,0 +1,79 @@
+{
+  "id": "bass-electric",
+  "name": "Electric Bass — Fender Jazz (Meta Open Sound)",
+  "source": "Meta Open Sound (meta-electric-bass)",
+  "license": "CC0-1.0",
+  "sampleRate": 48000,
+  "samples": [
+    {
+      "midi": 28,
+      "layer": "main",
+      "minVel": 0,
+      "maxVel": 1,
+      "file": "main_28.mp3"
+    },
+    {
+      "midi": 31,
+      "layer": "main",
+      "minVel": 0,
+      "maxVel": 1,
+      "file": "main_31.mp3"
+    },
+    {
+      "midi": 34,
+      "layer": "main",
+      "minVel": 0,
+      "maxVel": 1,
+      "file": "main_34.mp3"
+    },
+    {
+      "midi": 37,
+      "layer": "main",
+      "minVel": 0,
+      "maxVel": 1,
+      "file": "main_37.mp3"
+    },
+    {
+      "midi": 40,
+      "layer": "main",
+      "minVel": 0,
+      "maxVel": 1,
+      "file": "main_40.mp3"
+    },
+    {
+      "midi": 43,
+      "layer": "main",
+      "minVel": 0,
+      "maxVel": 1,
+      "file": "main_43.mp3"
+    },
+    {
+      "midi": 46,
+      "layer": "main",
+      "minVel": 0,
+      "maxVel": 1,
+      "file": "main_46.mp3"
+    },
+    {
+      "midi": 49,
+      "layer": "main",
+      "minVel": 0,
+      "maxVel": 1,
+      "file": "main_49.mp3"
+    },
+    {
+      "midi": 52,
+      "layer": "main",
+      "minVel": 0,
+      "maxVel": 1,
+      "file": "main_52.mp3"
+    },
+    {
+      "midi": 55,
+      "layer": "main",
+      "minVel": 0,
+      "maxVel": 1,
+      "file": "main_55.mp3"
+    }
+  ]
+}

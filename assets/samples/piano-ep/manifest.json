@@ -1,0 +1,93 @@
+{
+  "id": "piano-ep",
+  "name": "Electric Piano (1977 Fender Rhodes — jRhodes3c)",
+  "source": "jlearman.jRhodes3c (Jeff Learman)",
+  "license": "CC-BY-4.0",
+  "sampleRate": 48000,
+  "samples": [
+    {
+      "midi": 35,
+      "layer": "main",
+      "minVel": 0,
+      "maxVel": 1,
+      "file": "main_35.mp3"
+    },
+    {
+      "midi": 40,
+      "layer": "main",
+      "minVel": 0,
+      "maxVel": 1,
+      "file": "main_40.mp3"
+    },
+    {
+      "midi": 45,
+      "layer": "main",
+      "minVel": 0,
+      "maxVel": 1,
+      "file": "main_45.mp3"
+    },
+    {
+      "midi": 50,
+      "layer": "main",
+      "minVel": 0,
+      "maxVel": 1,
+      "file": "main_50.mp3"
+    },
+    {
+      "midi": 55,
+      "layer": "main",
+      "minVel": 0,
+      "maxVel": 1,
+      "file": "main_55.mp3"
+    },
+    {
+      "midi": 59,
+      "layer": "main",
+      "minVel": 0,
+      "maxVel": 1,
+      "file": "main_59.mp3"
+    },
+    {
+      "midi": 62,
+      "layer": "main",
+      "minVel": 0,
+      "maxVel": 1,
+      "file": "main_62.mp3"
+    },
+    {
+      "midi": 65,
+      "layer": "main",
+      "minVel": 0,
+      "maxVel": 1,
+      "file": "main_65.mp3"
+    },
+    {
+      "midi": 71,
+      "layer": "main",
+      "minVel": 0,
+      "maxVel": 1,
+      "file": "main_71.mp3"
+    },
+    {
+      "midi": 76,
+      "layer": "main",
+      "minVel": 0,
+      "maxVel": 1,
+      "file": "main_76.mp3"
+    },
+    {
+      "midi": 81,
+      "layer": "main",
+      "minVel": 0,
+      "maxVel": 1,
+      "file": "main_81.mp3"
+    },
+    {
+      "midi": 86,
+      "layer": "main",
+      "minVel": 0,
+      "maxVel": 1,
+      "file": "main_86.mp3"
+    }
+  ]
+}
