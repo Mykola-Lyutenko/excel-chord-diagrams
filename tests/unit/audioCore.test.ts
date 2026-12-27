@@ -245,6 +245,70 @@ describe("Score extraction (diagrams, N.C., %, section headings) & Form Unrollin
     const linear = unrollScoreForm(measures, false);
     expect(linear.length).toBe(10);
   });
+
+  it("unrolls 3-ending multi-volta repeats and compact 68-cell Above All with D.S. con rep. & [1-2.] into exact 141 bars", () => {
+    // 1. Standard 3-volta repeat without explicit x3
+    const threeVolta = extractScoreFromTextGrid(
+      [["|: Am", "[1.] F :|", "[2.] G :|", "[3.] C"]],
+      makePluginSettings("guitar-6")
+    );
+    const threeLabels = unrollScoreForm(threeVolta, true).map((u) => u.measure.slots[0].label);
+    expect(threeLabels).toEqual(["Am", "F", "Am", "G", "Am", "C"]);
+
+    // 2. Compact 68-cell "Above All" sheet -> exact 141 played bars matching PDF!
+    const aboveAllGrid = [
+      ["ВСТУП", "", "", ""],
+      ["G", "D/F#", "Cadd9/E", "Dsus4 – D"],
+      ["G", "D/F#", "Cadd9/E", "G/B"],
+      ["КУПЛЕТИ", "", "", ""],
+      ["Segno |: Cmaj9 – C", "Dsus4 – D", "G", "G/B"],
+      ["Cmaj9 – C", "Dsus4 – D", "G", "G/F#"],
+      ["Em7", "Gmaj7/D", "Cadd9", "G/B"],
+      ["[1.] Am7", "C/G", "D/F#", "G/B :|"],
+      ["[2.] Am7", "C/G", "B7sus4/F#", "B7"],
+      ["ПРИСПІВИ", "", "", ""],
+      ["|: G", "Am7", "D/F#", "G – C/G"],
+      ["G", "Am7", "D/F#", "G – D/F#"],
+      ["Em7", "Gmaj7/D", "Cadd9", "G/B"],
+      ["[1-2.] Am7", "G/B", "Cadd9 – C", "Dsus4 – D7"],
+      ["G", "[1.] D/F#", "Cadd9/E", "G/B D.S. con rep."],
+      ["[2.] Em7 – D/F# :|", "[3.] Am7", "", ""],
+      ["ФІНАЛ", "", "", ""],
+      ["G/B", "Cadd9 – C", "Dsus4 – D7", "G"],
+      ["D/F#", "Em7", "Gmaj7/D", "Cadd9"],
+      ["G/B", "Am7", "G/B", "Cadd9 – C"],
+      ["Dsus4 – D7", "G", "G/F#", "Cadd9/E"],
+      ["Dsus4 – D", "G Fine", "", ""],
+    ];
+
+    const measures = extractScoreFromTextGrid(aboveAllGrid, makePluginSettings("guitar-6"));
+    expect(measures.length).toBe(68);
+    // Verify D.S. con rep. was parsed properly on D15
+    const d15 = measures.find((m) => m.cellAddress === "D15");
+    expect(d15?.marks?.trailingMarks).toContain("ds_con_rep");
+
+    const unrolled = unrollScoreForm(measures, true);
+    expect(unrolled.length).toBe(141);
+
+    // Verify key musical transition boundaries:
+    // Bar 60 (idx 59) = Bridge end D15 -> Bar 61 (idx 60) = Verse 2 start A5
+    expect(unrolled[59].measure.cellAddress).toBe("D15");
+    expect(unrolled[60].measure.cellAddress).toBe("A5");
+    // Verse 2 repeats cleanly -> Bar 76 (idx 75) = D8 :| -> Bar 77 (idx 76) = A5 -> Bar 92 (idx 91) = D9 (B7)
+    expect(unrolled[75].measure.cellAddress).toBe("D8");
+    expect(unrolled[76].measure.cellAddress).toBe("A5");
+    expect(unrolled[91].measure.cellAddress).toBe("D9");
+    // Chorus 2 pass 1 (bars 93..110) ends on A16 (`[2.] Em7 – D/F# :|`) and loops back to A11
+    expect(unrolled[92].measure.cellAddress).toBe("A11");
+    expect(unrolled[109].measure.cellAddress).toBe("A16");
+    expect(unrolled[110].measure.cellAddress).toBe("A11");
+    // Chorus 2 pass 2 (bars 111..123) skips [1-2.] A14..A15, goes D13 (bar 122) -> B16 `[3.] Am7` (bar 123) -> A18 `G/B` (bar 124)
+    expect(unrolled[121].measure.cellAddress).toBe("D13");
+    expect(unrolled[122].measure.cellAddress).toBe("B16");
+    expect(unrolled[123].measure.cellAddress).toBe("A18");
+    // Final bar 141 = B22 (`G Fine`)
+    expect(unrolled[140].measure.cellAddress).toBe("B22");
+  });
 });
 
 describe("Pattern Compiler — Fretted & Piano Modes", () => {

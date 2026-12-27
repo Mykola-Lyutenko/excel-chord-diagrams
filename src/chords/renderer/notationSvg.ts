@@ -171,6 +171,11 @@ export function renderNavBadgeSvg(
           renderSegnoGlyphSvg(x + 38, cy, 20, glyphCol),
         width: 52,
       };
+    case "ds_con_rep":
+      return {
+        svg: `<text x="${x}" y="${cy + 5}" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" font-style="italic" fill="${col}">D.S. con rep.</text>`,
+        width: 86,
+      };
     case "ds_al_coda":
       return {
         svg:
@@ -178,15 +183,32 @@ export function renderNavBadgeSvg(
           renderCodaGlyphSvg(x + 56, cy, 20, glyphCol),
         width: 70,
       };
+    case "ds_con_rep_al_coda":
+      return {
+        svg:
+          `<text x="${x}" y="${cy + 5}" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700" font-style="italic" fill="${col}">D.S. con rep. al</text>` +
+          renderCodaGlyphSvg(x + 110, cy, 19, glyphCol),
+        width: 124,
+      };
     case "ds_al_fine":
       return {
         svg: `<text x="${x}" y="${cy + 5}" font-family="Segoe UI, Arial, sans-serif" font-size="13.5" font-weight="700" font-style="italic" fill="${col}">D.S. al Fine</text>`,
         width: 78,
       };
+    case "ds_con_rep_al_fine":
+      return {
+        svg: `<text x="${x}" y="${cy + 5}" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700" font-style="italic" fill="${col}">D.S. con rep. al Fine</text>`,
+        width: 132,
+      };
     case "dc":
       return {
         svg: `<text x="${x}" y="${cy + 5}" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" font-style="italic" fill="${col}">D.C.</text>`,
         width: 34,
+      };
+    case "dc_con_rep":
+      return {
+        svg: `<text x="${x}" y="${cy + 5}" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" font-style="italic" fill="${col}">D.C. con rep.</text>`,
+        width: 88,
       };
     case "dc_al_coda":
       return {
@@ -195,10 +217,22 @@ export function renderNavBadgeSvg(
           renderCodaGlyphSvg(x + 57, cy, 20, glyphCol),
         width: 72,
       };
+    case "dc_con_rep_al_coda":
+      return {
+        svg:
+          `<text x="${x}" y="${cy + 5}" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700" font-style="italic" fill="${col}">D.C. con rep. al</text>` +
+          renderCodaGlyphSvg(x + 112, cy, 19, glyphCol),
+        width: 126,
+      };
     case "dc_al_fine":
       return {
         svg: `<text x="${x}" y="${cy + 5}" font-family="Segoe UI, Arial, sans-serif" font-size="13.5" font-weight="700" font-style="italic" fill="${col}">D.C. al Fine</text>`,
         width: 80,
+      };
+    case "dc_con_rep_al_fine":
+      return {
+        svg: `<text x="${x}" y="${cy + 5}" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="700" font-style="italic" fill="${col}">D.C. con rep. al Fine</text>`,
+        width: 134,
       };
     case "fine":
       return {

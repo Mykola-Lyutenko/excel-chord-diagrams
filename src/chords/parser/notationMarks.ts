@@ -36,7 +36,31 @@ function normalizeVoltaLabel(raw: string): string {
  *  - Segno / Coda / Navigation: `𝄋`, `Segno`, `𝄌`, `⊕`, `Coda`, `D.S. al Coda`, `D.C. al Fine`, `Fine`, `To Coda`
  */
 const LEADING_RULES: PrefixRule[] = [
-  // Multi-word navigation marks first
+  // Multi-word navigation marks first (longest match first: `con rep.` variants before base forms)
+  {
+    re: /^(?:\(\s*)?(?:D\.?\s*S\.?)\s+(?:\(?\s*(?:con\s+rep\.?|con\s+ripetizione|rep\.?)\s*\)?\s+al\s+Coda|al\s+Coda\s+\(?\s*(?:con\s+rep\.?|con\s+ripetizione|rep\.?)\s*\)?)(?:\s*\))?:?\s*/i,
+    apply: (_m, marks) => pushLeading(marks, "ds_con_rep_al_coda"),
+  },
+  {
+    re: /^(?:\(\s*)?(?:D\.?\s*S\.?)\s+(?:\(?\s*(?:con\s+rep\.?|con\s+ripetizione|rep\.?)\s*\)?\s+al\s+Fine|al\s+Fine\s+\(?\s*(?:con\s+rep\.?|con\s+ripetizione|rep\.?)\s*\)?)(?:\s*\))?:?\s*/i,
+    apply: (_m, marks) => pushLeading(marks, "ds_con_rep_al_fine"),
+  },
+  {
+    re: /^(?:\(\s*)?(?:D\.?\s*C\.?)\s+(?:\(?\s*(?:con\s+rep\.?|con\s+ripetizione|rep\.?)\s*\)?\s+al\s+Coda|al\s+Coda\s+\(?\s*(?:con\s+rep\.?|con\s+ripetizione|rep\.?)\s*\)?)(?:\s*\))?:?\s*/i,
+    apply: (_m, marks) => pushLeading(marks, "dc_con_rep_al_coda"),
+  },
+  {
+    re: /^(?:\(\s*)?(?:D\.?\s*C\.?)\s+(?:\(?\s*(?:con\s+rep\.?|con\s+ripetizione|rep\.?)\s*\)?\s+al\s+Fine|al\s+Fine\s+\(?\s*(?:con\s+rep\.?|con\s+ripetizione|rep\.?)\s*\)?)(?:\s*\))?:?\s*/i,
+    apply: (_m, marks) => pushLeading(marks, "dc_con_rep_al_fine"),
+  },
+  {
+    re: /^(?:\(\s*)?(?:D\.?\s*S\.?)\s+\(?\s*(?:con\s+rep\.?|con\s+ripetizione|rep\.?)\s*\)?(?:\s*\))?:?\s*/i,
+    apply: (_m, marks) => pushLeading(marks, "ds_con_rep"),
+  },
+  {
+    re: /^(?:\(\s*)?(?:D\.?\s*C\.?)\s+\(?\s*(?:con\s+rep\.?|con\s+ripetizione|rep\.?)\s*\)?(?:\s*\))?:?\s*/i,
+    apply: (_m, marks) => pushLeading(marks, "dc_con_rep"),
+  },
   {
     re: /^(?:\(\s*)?(?:D\.?\s*S\.?)\s+al\s+Coda(?:\s*\))?:?\s*/i,
     apply: (_m, marks) => pushLeading(marks, "ds_al_coda"),
@@ -123,6 +147,30 @@ const LEADING_RULES: PrefixRule[] = [
  *  - Navigation marks: `To Coda`, `D.S. al Coda`, `D.C. al Fine`, `Fine`, `Coda`, `𝄌`
  */
 const TRAILING_RULES: SuffixRule[] = [
+  {
+    re: /\s*(?:\(\s*)?(?:D\.?\s*S\.?)\s+(?:\(?\s*(?:con\s+rep\.?|con\s+ripetizione|rep\.?)\s*\)?\s+al\s+Coda|al\s+Coda\s+\(?\s*(?:con\s+rep\.?|con\s+ripetizione|rep\.?)\s*\)?)(?:\s*\))?$/i,
+    apply: (_m, marks) => pushTrailing(marks, "ds_con_rep_al_coda"),
+  },
+  {
+    re: /\s*(?:\(\s*)?(?:D\.?\s*S\.?)\s+(?:\(?\s*(?:con\s+rep\.?|con\s+ripetizione|rep\.?)\s*\)?\s+al\s+Fine|al\s+Fine\s+\(?\s*(?:con\s+rep\.?|con\s+ripetizione|rep\.?)\s*\)?)(?:\s*\))?$/i,
+    apply: (_m, marks) => pushTrailing(marks, "ds_con_rep_al_fine"),
+  },
+  {
+    re: /\s*(?:\(\s*)?(?:D\.?\s*C\.?)\s+(?:\(?\s*(?:con\s+rep\.?|con\s+ripetizione|rep\.?)\s*\)?\s+al\s+Coda|al\s+Coda\s+\(?\s*(?:con\s+rep\.?|con\s+ripetizione|rep\.?)\s*\)?)(?:\s*\))?$/i,
+    apply: (_m, marks) => pushTrailing(marks, "dc_con_rep_al_coda"),
+  },
+  {
+    re: /\s*(?:\(\s*)?(?:D\.?\s*C\.?)\s+(?:\(?\s*(?:con\s+rep\.?|con\s+ripetizione|rep\.?)\s*\)?\s+al\s+Fine|al\s+Fine\s+\(?\s*(?:con\s+rep\.?|con\s+ripetizione|rep\.?)\s*\)?)(?:\s*\))?$/i,
+    apply: (_m, marks) => pushTrailing(marks, "dc_con_rep_al_fine"),
+  },
+  {
+    re: /\s*(?:\(\s*)?(?:D\.?\s*S\.?)\s+\(?\s*(?:con\s+rep\.?|con\s+ripetizione|rep\.?)\s*\)?(?:\s*\))?$/i,
+    apply: (_m, marks) => pushTrailing(marks, "ds_con_rep"),
+  },
+  {
+    re: /\s*(?:\(\s*)?(?:D\.?\s*C\.?)\s+\(?\s*(?:con\s+rep\.?|con\s+ripetizione|rep\.?)\s*\)?(?:\s*\))?$/i,
+    apply: (_m, marks) => pushTrailing(marks, "dc_con_rep"),
+  },
   {
     re: /\s*(?:\(\s*)?(?:D\.?\s*S\.?)\s+al\s+Coda(?:\s*\))?$/i,
     apply: (_m, marks) => pushTrailing(marks, "ds_al_coda"),

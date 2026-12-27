@@ -45,18 +45,43 @@ function hasNav(measure: ScoreMeasure, target: NavMarkKind, position?: "leading"
   return Boolean(m.leadingMarks?.includes(target) || m.trailingMarks?.includes(target));
 }
 
-function hasAnyTrailingJump(measure: ScoreMeasure): NavMarkKind | null {
+interface ParsedJumpMark {
+  kind: NavMarkKind;
+  isDs: boolean;
+  conRep: boolean;
+  mode: "al_coda" | "al_fine" | "plain";
+}
+
+function getTrailingJump(measure: ScoreMeasure): ParsedJumpMark | null {
   const list = measure.marks?.trailingMarks ?? [];
   for (const k of list) {
-    if (
-      k === "ds" ||
-      k === "ds_al_coda" ||
-      k === "ds_al_fine" ||
-      k === "dc" ||
-      k === "dc_al_coda" ||
-      k === "dc_al_fine"
-    ) {
-      return k;
+    switch (k) {
+      case "ds":
+        return { kind: k, isDs: true, conRep: false, mode: "plain" };
+      case "ds_con_rep":
+        return { kind: k, isDs: true, conRep: true, mode: "plain" };
+      case "ds_al_coda":
+        return { kind: k, isDs: true, conRep: false, mode: "al_coda" };
+      case "ds_con_rep_al_coda":
+        return { kind: k, isDs: true, conRep: true, mode: "al_coda" };
+      case "ds_al_fine":
+        return { kind: k, isDs: true, conRep: false, mode: "al_fine" };
+      case "ds_con_rep_al_fine":
+        return { kind: k, isDs: true, conRep: true, mode: "al_fine" };
+      case "dc":
+        return { kind: k, isDs: false, conRep: false, mode: "plain" };
+      case "dc_con_rep":
+        return { kind: k, isDs: false, conRep: true, mode: "plain" };
+      case "dc_al_coda":
+        return { kind: k, isDs: false, conRep: false, mode: "al_coda" };
+      case "dc_con_rep_al_coda":
+        return { kind: k, isDs: false, conRep: true, mode: "al_coda" };
+      case "dc_al_fine":
+        return { kind: k, isDs: false, conRep: false, mode: "al_fine" };
+      case "dc_con_rep_al_fine":
+        return { kind: k, isDs: false, conRep: true, mode: "al_fine" };
+      default:
+        break;
     }
   }
   return null;
@@ -69,9 +94,13 @@ function hasAnyTrailingJump(measure: ScoreMeasure): NavMarkKind | null {
 function findRepeatStartIndex(measures: ScoreMeasure[], endIdx: number): number {
   for (let i = endIdx; i >= 0; i--) {
     if (measures[i].marks?.repeatStart) return i;
-    // Stop searching backwards past a previous repeatEnd (unless that bar is also repeatStart `:|:`)
+    // Stop searching backwards past a previous repeatEnd ONLY if it is not itself a middle volta
+    // inside the same multi-volta repeat section (`[1.] :| [2.] :| [3.]`).
     if (i < endIdx && measures[i].marks?.repeatEnd) {
-      return i + 1;
+      const nextExplicit = parseVoltaPasses(measures[i + 1]?.marks?.volta);
+      if (!nextExplicit) {
+        return i + 1;
+      }
     }
   }
   return 0;
@@ -79,10 +108,11 @@ function findRepeatStartIndex(measures: ScoreMeasure[], endIdx: number): number 
 
 /**
  * Computes which volta pass set applies to each bar index.
- * A volta label `[1.]` on bar `i` spans forward through subsequent bars until:
+ * A volta label `[1.]` or `[1-2.]` on bar `i` spans forward through subsequent bars until:
  *  - a `repeatEnd` bar (inclusive), or
- *  - another volta bracket `[2.]`, or
- *  - a `coda` / `segno` / `repeatStart` boundary.
+ *  - a trailing `D.S.` / `D.C.` jump bar (inclusive), or
+ *  - another volta bracket (e.g. `[1-2.]` narrowed by `[1.]`, then `[2.]`, then `[3.]`), or
+ *  - a `coda` / `segno` / `repeatStart` / new section heading boundary.
  */
 function buildVoltaSpanMap(measures: ScoreMeasure[]): Array<Set<number> | null> {
   const spans: Array<Set<number> | null> = new Array(measures.length).fill(null);
@@ -95,15 +125,18 @@ function buildVoltaSpanMap(measures: ScoreMeasure[]): Array<Set<number> | null> 
       active = explicit;
     } else if (
       active &&
-      (m.marks?.repeatStart || hasNav(m, "coda", "leading") || hasNav(m, "segno", "leading"))
+      (m.marks?.repeatStart ||
+        Boolean(m.sectionTitle) ||
+        hasNav(m, "coda", "leading") ||
+        hasNav(m, "segno", "leading"))
     ) {
       active = null;
     }
 
     spans[i] = active;
 
-    if (active && m.marks?.repeatEnd) {
-      // End of first/middle volta bracket right after the repeat barline
+    if (active && (m.marks?.repeatEnd || getTrailingJump(m) !== null)) {
+      // End of current volta branch right after its repeat barline or D.S./D.C. exit
       active = null;
     }
   }
@@ -112,8 +145,9 @@ function buildVoltaSpanMap(measures: ScoreMeasure[]): Array<Set<number> | null> 
 }
 
 /**
- * Expands musical form marks (`|:`, `:|`, `:| xN`, `[1.]`, `[2.]`, `Segno`, `Coda`,
- * `To Coda`, `D.S.`, `D.C.`, `Fine`) into a linear playback sequence of measures.
+ * Expands musical form marks (`|:`, `:|`, `:| xN`, `[1.]`, `[2.]`, `[1-2.]`, `[3.]`,
+ * `Segno`, `Coda`, `To Coda`, `D.S.`, `D.S. con rep.`, `D.C.`, `D.C. con rep.`, `Fine`)
+ * into a linear playback sequence of measures.
  *
  * When `respectFormMarks` is `false`, returns the original measures linearly.
  */
@@ -133,11 +167,13 @@ export function unrollScoreForm(
   const segnoIdx = measures.findIndex((m) => hasNav(m, "segno"));
   const codaIdx = measures.findIndex((m) => hasNav(m, "coda"));
 
-  // Track how many times each repeatEnd bar has been completed
+  // Track repeat completions & deferred next-pass when a volta exits via `D.S. con rep.`
   const repeatEndDoneCount = new Map<number, number>();
+  const pendingPassOnReentry = new Map<number, number>();
   const triggeredJumps = new Set<number>();
 
   let activeJumpMode: "none" | "al_coda" | "al_fine" | "plain" = "none";
+  let skipRepeatsOnJumpReturn = false;
   let currentPass = 1;
   let activeRepeatStart = -1;
 
@@ -150,10 +186,16 @@ export function unrollScoreForm(
     safetySteps++;
     const m = measures[idx];
 
-    // Entering a new repeatStart section starts at pass 1 (repeatEnd jumps set currentPass = 2..N directly)
+    // Entering a repeatStart section: consume deferred pass (if exiting earlier volta via D.S. con rep.), else pass 1
     if (m.marks?.repeatStart && activeRepeatStart !== idx) {
       activeRepeatStart = idx;
-      currentPass = 1;
+      const deferred = pendingPassOnReentry.get(idx);
+      if (deferred !== undefined) {
+        currentPass = deferred;
+        pendingPassOnReentry.delete(idx);
+      } else {
+        currentPass = 1;
+      }
     }
 
     // Volta filtering: if this bar belongs to a volta bracket that does NOT include `currentPass`, skip it
@@ -166,14 +208,15 @@ export function unrollScoreForm(
     // Emit current measure!
     out.push({ measure: m, sourceIndex: idx });
 
-    // 1. Check `Fine` (stops playback when returning from D.S./D.C. al Fine, or if no D.S./D.C. exists after it)
+    // 1. Check `Fine` (stops playback when returning from D.S./D.C. al Fine, or if no untriggered D.S./D.C. exists later)
     if (hasNav(m, "fine")) {
       if (activeJumpMode === "al_fine") {
         break;
       }
-      // If `Fine` appears at the very end (like a Coda ending `G Fine`), stop cleanly if no trailing jump
-      const hasLaterJump = measures.slice(idx + 1).some((later) => hasAnyTrailingJump(later) !== null);
-      if (!hasLaterJump) {
+      const hasLaterUntriggeredJump = measures
+        .slice(idx + 1)
+        .some((later, relIdx) => getTrailingJump(later) !== null && !triggeredJumps.has(idx + 1 + relIdx));
+      if (!hasLaterUntriggeredJump) {
         break;
       }
     }
@@ -181,21 +224,34 @@ export function unrollScoreForm(
     // 2. Check `To Coda` during a D.S. al Coda / D.C. al Coda return pass
     if (activeJumpMode === "al_coda" && hasNav(m, "to_coda") && codaIdx >= 0) {
       activeJumpMode = "none";
+      skipRepeatsOnJumpReturn = false;
       currentPass = 1;
       activeRepeatStart = -1;
       idx = codaIdx;
       continue;
     }
 
-    // 3. Check `repeatEnd` (`:|` or `:| xN`). Standard rule: repeats are skipped during D.S./D.C. return pass.
-    if (m.marks?.repeatEnd && activeJumpMode === "none") {
-      const targetPasses = Math.max(2, Math.min(16, m.marks.repeatCount ?? 2));
+    // 3. Check `repeatEnd` (`:|` or `:| xN`).
+    //    Standard rule: plain D.S./D.C. skips inner repeats (`senza ripetizione`),
+    //    while `D.S. con rep.` / `D.C. con rep.` plays repeats normally!
+    if (m.marks?.repeatEnd && !skipRepeatsOnJumpReturn) {
+      const explicitTarget = Math.max(2, Math.min(16, m.marks.repeatCount ?? 2));
+      const nextVolta = parseVoltaPasses(measures[idx + 1]?.marks?.volta);
+      const nextVoltaMin = nextVolta ? Math.min(...nextVolta) : 0;
+
+      // Multi-volta support: e.g. `[2.] Em7 - D/F# :|` followed by `[3.] Am7` needs pass 3 automatically!
+      const effectiveTarget = Math.max(explicitTarget, nextVoltaMin);
       const doneSoFar = (repeatEndDoneCount.get(idx) ?? 0) + 1;
       repeatEndDoneCount.set(idx, doneSoFar);
 
-      if (doneSoFar < targetPasses) {
+      const shouldRepeat =
+        nextVoltaMin > currentPass
+          ? true
+          : currentPass < effectiveTarget && doneSoFar < effectiveTarget;
+
+      if (shouldRepeat) {
         const startIdx = findRepeatStartIndex(measures, idx);
-        currentPass = doneSoFar + 1;
+        currentPass = Math.max(currentPass + 1, doneSoFar + 1);
         activeRepeatStart = startIdx;
         idx = startIdx;
         continue;
@@ -207,20 +263,29 @@ export function unrollScoreForm(
     }
 
     // 4. Check trailing D.S. / D.C. jumps (each jump triggers at most once to prevent infinite loops)
-    const jump = hasAnyTrailingJump(m);
+    const jump = getTrailingJump(m);
     if (jump && !triggeredJumps.has(idx)) {
       triggeredJumps.add(idx);
-      const isDs = jump === "ds" || jump === "ds_al_coda" || jump === "ds_al_fine";
-      const targetIdx = isDs ? (segnoIdx >= 0 ? segnoIdx : 0) : 0;
+      const targetIdx = jump.isDs ? (segnoIdx >= 0 ? segnoIdx : 0) : 0;
 
-      if (jump === "ds_al_coda" || jump === "dc_al_coda") {
-        activeJumpMode = "al_coda";
-      } else if (jump === "ds_al_fine" || jump === "dc_al_fine") {
-        activeJumpMode = "al_fine";
-      } else {
-        activeJumpMode = "plain";
+      // If exiting an enclosing repeat section via a volta jump (e.g. `[1.] ... D.S. con rep.`),
+      // remember that the next entry into that repeat section should advance to `currentPass + 1`!
+      if (jump.conRep && activeRepeatStart >= 0 && voltaSpans[idx] !== null) {
+        pendingPassOnReentry.set(activeRepeatStart, currentPass + 1);
       }
 
+      // On `con rep.` return, clear repeat completions for bars between targetIdx and current bar
+      // so inner repeats (like Verse 2) replay cleanly!
+      if (jump.conRep) {
+        for (const barIdx of Array.from(repeatEndDoneCount.keys())) {
+          if (barIdx >= targetIdx && barIdx <= idx) {
+            repeatEndDoneCount.delete(barIdx);
+          }
+        }
+      }
+
+      activeJumpMode = jump.mode;
+      skipRepeatsOnJumpReturn = !jump.conRep;
       currentPass = 1;
       activeRepeatStart = -1;
       idx = targetIdx;

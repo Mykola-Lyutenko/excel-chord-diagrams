@@ -132,11 +132,17 @@ export type NavMarkKind =
   | "coda"
   | "to_coda"
   | "ds"
+  | "ds_con_rep"
   | "ds_al_coda"
+  | "ds_con_rep_al_coda"
   | "ds_al_fine"
+  | "ds_con_rep_al_fine"
   | "dc"
+  | "dc_con_rep"
   | "dc_al_coda"
+  | "dc_con_rep_al_coda"
   | "dc_al_fine"
+  | "dc_con_rep_al_fine"
   | "fine";
 
 export interface CellNotationMarks {

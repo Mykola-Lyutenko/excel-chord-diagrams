@@ -157,8 +157,15 @@ describe("Reprises, Voltas, Codas, Segno, D.S., D.C., Fine", () => {
     expect(parseCellText("Segno").marks?.leadingMarks).toEqual(["segno"]);
     expect(parseCellText("To Coda").marks?.leadingMarks).toEqual(["to_coda"]);
     expect(parseCellText("D.S. al Coda").marks?.leadingMarks).toEqual(["ds_al_coda"]);
+    expect(parseCellText("D.S. con rep.").marks?.leadingMarks).toEqual(["ds_con_rep"]);
+    expect(parseCellText("D.C. con rep. al Fine").marks?.leadingMarks).toEqual(["dc_con_rep_al_fine"]);
     expect(parseCellText("D.C. al Fine").marks?.leadingMarks).toEqual(["dc_al_fine"]);
     expect(parseCellText("Fine").marks?.leadingMarks).toEqual(["fine"]);
+
+    const dsConRepCell = parseCellText("G/B D.S. con rep.");
+    expect(dsConRepCell.kind).toBe("single");
+    expect(dsConRepCell.chords[0].displayName).toBe("G/B");
+    expect(dsConRepCell.marks?.trailingMarks).toEqual(["ds_con_rep"]);
 
     // Ukrainian section labels & ordinary prose remain safely ignored
     expect(parseCellText("Кода").kind).toBe("ignored");
@@ -178,6 +185,7 @@ describe("Reprises, Voltas, Codas, Segno, D.S., D.C., Fine", () => {
       "Coda: Gm Eb (To Coda)"
     );
     expect(transposeCellText("D.S. al Coda", 3)).toBe("D.S. al Coda");
+    expect(transposeCellText("G/B D.S. con rep.", 2)).toBe("A/C# D.S. con rep.");
   });
 
   it("renders crisp pure-vector SVG for chord+marks and standalone notation cells with distinct cache keys", () => {
@@ -197,6 +205,16 @@ describe("Reprises, Voltas, Codas, Segno, D.S., D.C., Fine", () => {
     expect(rendered.svg).toContain(">1.</text>");
     expect(rendered.svg).toContain(">×2</text>");
     expect(rendered.svg).toContain("<path "); // volta bracket
+
+    // D.S. con rep. badge renders cleanly alongside chord diagram
+    const dsConRep = parseCellText("G/B D.S. con rep.");
+    const dsSvg = renderCellDiagramsSvgWithMetrics(
+      dsConRep.chords.map((chord) => ({ chord, voicing: resolveChordVoicings(chord)[0] })),
+      DEFAULT_RENDER_CONFIG,
+      DEFAULT_INSTRUMENT_CONFIG,
+      dsConRep.marks
+    );
+    expect(dsSvg.svg).toContain(">D.S. con rep.</text>");
 
     // Standalone Coda, Segno, and Repeat render valid pure-vector SVG
     for (const token of ["Coda", "Segno", "D.S. al Coda", "|: ", ":| x2", "[2.]"]) {
