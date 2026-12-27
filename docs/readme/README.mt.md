@@ -2,7 +2,7 @@
 
 **[Українська (головна)](../../README.md)** | **[English](README.en.md)** | **Malti** | [Il-85 lingwa kollha](../../README.md)
 
-Add-in għal Microsoft Excel li jikkonverti n-notazzjoni tal-akkordi, il-progressjonijiet u s-sinjali tal-forma mużikali f'**dijagrammi tal-akkordi mdaħħla direttament ġewwa ċ-ċelloli** — b'**Studjo PDF Vettorjali b'Firxiet Multipli 100%** indipendenti (ebda rasterizzazzjoni, ebda artefatti JPEG, ebda backend), **85 lingwa tal-interfaċċa**, u **aġġornament awtomatiku**.
+Add-in għal Microsoft Excel li jikkonverti n-notazzjoni tal-akkordi, il-progressjonijiet u s-sinjali tal-forma mużikali f'**dijagrammi tal-akkordi mdaħħla direttament ġewwa ċ-ċelloli** — b'**Studjo PDF Vettorjali b'Firxiet Multipli 100%** indipendenti (ebda rasterizzazzjoni, ebda artefatti JPEG, ebda backend), **tab Audio** integrat għal daqq realistiku u esportazzjoni **WAV / MP3 / MIDI**, **85 lingwa tal-interfaċċa**, u **aġġornament awtomatiku**.
 
 ---
 
@@ -11,9 +11,11 @@ Add-in għal Microsoft Excel li jikkonverti n-notazzjoni tal-akkordi, il-progres
 - **Imdaħħla direttament ġewwa ċ-ċelloli**: id-dijagrammi jissostitwixxu t-test ġewwa ċ-ċelloli (`LocalImage` / *Poġġi fiċ-Ċellola*) b'alternattiva OOXML awtomatika.
 - **Notazzjoni ⇄ Dijagramma f'żewġ direzzjonijiet**: it-test oriġinali, il-pożizzjonijiet magħżula, il-lokkijiet, l-istrument u l-intunazzjoni jinħażnu fl-attribut `altText` tal-immaġni — erġa' lura għat-test, ittrasponi d-dijagrammi direttament, jew biddel il-pożizzjonijiet fi kwalunkwe ħin.
 - **15-il strument + intunazzjonijiet personalizzati**: kitarri b'6/7/8 kordi, guitalele, ukulele, mandolina, banjo b'4/5 kordi, kitarra baxxa b'4/5 kordi, domra, balalaika, u pjanu b'2 ottavi. Editja kull korda individwalment jew mexxi l-intunazzjoni kollha b'±½ ton.
-- **Ottimizzazzjoni globali tat-tranżizzjonijiet (algoritmu Viterbi)**: jagħżel l-aktar sekwenza fluwida tas-swaba' tul progressjoni (ġewwa ċellola u bejn ċelloli ġirien f'ringiela), inkluż l-akkord tal-ftuħ.
+- **Ottimizzazzjoni globali tat-tranżizzjonijiet (algoritmu Viterbi)**: jagħżel l-aktar sekwenza fluwida tas-swaba' tul il-firxa magħżula kollha fl-ordni tal-qari tal-lingwa attiva tal-interfaċċa (LTR / RTL), inkluż l-akkord tal-ftuħ.
+- **Is-saba' l-kbir (`0`) fuq is-6 korda**: qabda fakultattiva (attivata b'mod awtomatiku) bis-saba' l-kbir fuq l-għonq għas-6 korda għal pożizzjonijiet ergonomiċi fuq kitarra b'6 kordi (eż. `D/F#`: `6→0`, `5–4` miftuħin, `3→1`, `2→3`, `1→2`).
 - **Nota baxxa stretta għal akkordi slash**: f'`C/G`, `D/F#`, `Am/F#`, in-nota tal-baxx hija garantita li tkun l-aktar ħoss baxx.
-- **Ripetizzjonijiet, volti, kodi u segno**: sinjali vettorjali ċari (`|:`, `:|`, `:|:`, `x2`, `[1.]`, `[2.]`, `Segno`, `Coda`, `To Coda`, `D.S.`, `D.C.`, `Fine`). Ringieli b'sinjali ta' fuq jikbru awtomatikament u l-akkordi ta' ħdejhom jirċievu spazju trasparenti fuq sabiex il-grilji kollha tal-akkordi jżommu l-istess daqs.
+- **Ripetizzjonijiet, volti, kodi u segno**: sinjali vettorjali ċari (`|:`, `:|`, `:|:`, `x2`, `[1.]`, `[2.]`, `[1-2.]`, `[3.]`, `Segno`, `Coda`, `To Coda`, `D.S.`, `D.S. con rep.`, `D.C.`, `D.C. con rep.`, `Fine`). Ringieli b'sinjali ta' fuq jikbru awtomatikament u l-akkordi ta' ħdejhom jirċievu spazju trasparenti fuq sabiex il-grilji kollha tal-akkordi jżommu l-istess daqs.
+- **Daqq u esportazzjoni tal-awdjo (tab Audio)**: idoqq iċ-ċelloli magħżula ta' Excel (`1 cell = 1 measure`) filwaqt li jirrispetta r-ripetizzjonijiet u l-qabżiet kollha, b'10 banek ta' kampjuni tal-istudjo ta' `48 kHz` integrati, stili ta' daqq għal strumenti bil-kordi (*strum*, *fingerpicking*, *single hit*, *arpeggio*), stili tal-pjanu (*chord*, *arpeggio*, *broken chord* darba jew ripetuti), marki tal-ħin u tulijiet tal-akkordi konfigurabbli, 3 modi ta' rata tal-kampjunar, u esportazzjoni offline għal **WAV (`16-bit` / `24-bit`)**, **MP3**, u **MIDI**.
 - **Studjo PDF Vettorjali b'Firxiet Multipli 100%**: previżjoni diretta paġna b'paġna, 0% storbju raster/JPEG, żid **firxiet multipli ta' Excel** fuq l-istess folja jew folji separati, **allinja firxiet relattivament għal xulxin** jew għall-marġnijiet tal-paġna, il-formati kollha ISO / US / ANSI / ARCH, daqs tal-folja adattat għall-għażla, formati personalizzati u kkombinati, marġnijiet fuq l-4 naħat, u borduri taċ-ċelloli.
 - **85 lingwa tal-interfaċċa**: segwi awtomatikament il-**lingwa ta' Excel**, il-**lingwa tas-sistema operattiva**, jew agħżel **manwalment** (ritorn awtomatiku għall-Ingliż għal lingwi mhux appoġġjati).
 - **Aġġornament awtomatiku**: jiċċekkja `version.json` fl-isfond u japplika l-aġġornamenti bi klikk waħda (jew jipprovdi ħolqa għall-aħħar installatur meta jinbidel il-manifest).
@@ -58,6 +60,7 @@ Ebda Node.js, server lokali jew drittijiet ta' amministratur mhumiex meħtieġa.
 2. Iftaħ il-pannell tal-kompiti **Chord Diagrams** u agħżel l-istrument u l-intunazzjoni tiegħek.
 3. Agħżel iċ-ċelloli jew il-folja kollha (titli sempliċi bħal `INTRO` jew `VERSE` jiġu injorati awtomatikament) u kklikkja **Ikkonverti l-għażla f'dijagrammi**.
 4. Ikklikkja kwalunkwe ċellola ta' akkord biex tbiddel il-pożizzjonijiet fl-**Spettur taċ-Ċellola**, tittrasponi l-għażla (`-2`, `-1`, `+1`, `+2`), jew tiftaħ l-**Studjo PDF Vettorjali**.
+5. Aqleb għat-tab **Audio** biex tisma' l-firxa magħżula, tagħżel akkumpanjament bi strumming, fingerpicking jew pjanu, taġġusta l-marka tal-ħin u t-tulijiet tal-akkordi għal kull ċellola, u tesporta għal **WAV**, **MP3**, jew **MIDI**.
 
 ---
 
@@ -70,6 +73,7 @@ Ebda Node.js, server lokali jew drittijiet ta' amministratur mhumiex meħtieġa.
 | `Am`, `C`, `G7`, `Cmaj9`, `Dsus4`, `F#m7b5`, `Bdim7` | Akkord wieħed (Internazzjonali `B`/`Bb` b'mod awtomatiku; Ewropea `H`/`B` fl-Issettjar) |
 | `D/F#`, `C/G`, `Cadd9/E`, `Am/G` | Akkord slash (in-nota tal-baxx strettament l-aktar baxxa) |
 | `Am F C G` jew `\| Am \| F \| C \| G \|` | Progressjoni f'ċellola waħda (`\|` tpinġi linja tal-battuta bit-tikek) |
+| `N.C.` / `%` (jew `𝄎`) | Pawża mingħajr akkord / irrepeti l-battuta preċedenti fit-tab Audio |
 
 ### Ripetizzjonijiet, Volti, Kodi u Navigazzjoni (Notazzjoni Internazzjonali)
 
@@ -77,12 +81,12 @@ Ebda Node.js, server lokali jew drittijiet ta' amministratur mhumiex meħtieġa.
 | --- | --- |
 | `\|:` / `:\|` / `:\|:` | Linja ta' ripetizzjoni fil-bidu / fit-tmiem / doppja |
 | `:\| x2` / `:\| ×3` / `:\| 4x` | Tmiem ta' ripetizzjoni bin-numru ta' ripetizzjonijiet |
-| `[1.]`, `[2.]`, `[1-2.]`, `1. Am7` | Parentesi tal-volta fuq l-akkord |
+| `[1.]`, `[2.]`, `[1-2.]`, `[3.]`, `1. Am7` | Parentesi tal-volta fuq l-akkord (inklużi volti b'ħafna tmiem u mdaħħla f'xulxin) |
 | `Segno` jew `𝄋` | Sinjal Segno |
 | `Coda` jew `𝄌` jew `⊕` | Sinjal Coda b'tikketta |
 | `To Coda` / `al Coda` / `→ Coda` | Indikazzjoni ta' qabża lejn il-Coda |
-| `D.S.`, `D.S. al Coda`, `D.S. al Fine` | Ritorn għas-Segno |
-| `D.C.`, `D.C. al Coda`, `D.C. al Fine`, `Fine` | Ritorn għall-bidu u t-tmiem |
+| `D.S.`, `D.S. con rep.`, `D.S. al Coda`, `D.S. al Fine` | Ritorn għas-Segno (`con rep.` jerġa' jdoqq ir-ripetizzjonijiet ta' ġewwa mar-ritorn) |
+| `D.C.`, `D.C. con rep.`, `D.C. al Coda`, `D.C. al Fine`, `Fine` | Ritorn għall-bidu (`con rep.` bir-ripetizzjonijiet) u t-tmiem |
 
 Is-sinjali jaħdmu kemm **flimkien mal-akkordi** (`Segno |: Cmaj9 C`, `[1.] Am7`, `G/B :| x2`, `G/B (To Coda)`) kif ukoll f'**ċelloli waħedhom** (`Coda`, `D.S. al Coda`, `|:`).
 
@@ -107,7 +111,7 @@ Is-sinjali jaħdmu kemm **flimkien mal-akkordi** (`Segno |: Cmaj9 C`, `[1.] Am7`
 | **Kitarri** | Kitarra b'6 Kordi (Standard, Eb, D, Drop D, Double Drop D, Drop C, DADGAD, Open G/D/E), Klassika b'7 Kordi (Open G), Elettrika b'7 Kordi, Kitarra bi 8 Kordi, Guitalele |
 | **Folk / Żgħar** | Ukulele (High-G, Low-G, D-tuning, Baritonu), Mandolina / Domra b'4 Kordi, Banjo Tenor b'4 Kordi / Bouzouki, Banjo b'5 Kordi, Domra bi 3 Kordi, Balalaika bi 3 Kordi |
 | **Baxx** | Baxx b'4 Kordi, Baxx b'5 Kordi |
-| **Tastieri** | Pjanu / Sintetizzatur (tastiera b'2 ottavi b'inverżjonijiet u voice leading) |
+| **Tastieri** | Pjanu / Sintetizzatur (tastiera b'2 ottavi f'wiċċ l-ilma ankrata fuq `C/F`, pożizzjonijiet b'id waħda sa 5 noti f'firxa ta' disa', inverżjonijiet slash veri u voice leading) |
 
 Intuna kordi individwali jew ittrasponi l-intunazzjoni kollha b'±½ ton direttament fil-pannell tal-kompiti.
 
@@ -131,6 +135,29 @@ L-**Studjo PDF Vettorjali** jiġġenera **PDFs 100% vettorjali** direttament min
   - **Standards US**: `US Letter`, `Legal`, `Tabloid/Ledger`, `Half Letter`, `Junior Legal`, `Executive`, `Government Letter`, `Folio`, `ANSI A–E`, `ARCH A–E / E1`
   - **Formati personalizzati u kkombinati**: `mm / cm / in / pt`, folji f'madum (`A4×3`), folji magħquda (`A4 + A5`), assi mħallta, u aġġustamenti għal kull paġna
 - **Marġnijiet, borduri u allinjament**: marġnijiet fuq 4 naħat, allinjament tal-folja `3×3` għal kull blokka, borduri (mingħajr / linji fini tal-grilja / borduri ta' Excel / it-tnejn).
+
+---
+
+## Daqq u Esportazzjoni tal-Awdjo (Tab Audio)
+
+It-tab dedikat **Audio** jdoqq iċ-ċelloli magħżula ta' Excel (kemm dijagrammi kkonvertiti li jużaw il-pożizzjonijiet u l-intunazzjoni eżatti maħżuna tagħhom, kif ukoll test sempliċi tal-akkordi) u jesporta fajls tal-awdjo kompletament offline mingħajr ebda backend:
+
+- **1 ċellola = 1 battuta u żvolġiment tal-forma mużikali**:
+  - Diversi akkordi ġewwa ċellola jaqsmu l-battuta b'mod ugwali b'mod awtomatiku, jew jistgħu jiġu personalizzati għal kull battuta (eż. `3 + 1` minflok `2 + 2`).
+  - Jiżvolġi awtomatikament ir-ripetizzjonijiet (`|: ... :|`, `xN`), volti b'ħafna tmiem u mdaħħla f'xulxin (`[1-2.]`, `[1.]`, `[2.] :|`, `[3.]`), `Segno`, `Coda`, `To Coda`, `D.S.` / `D.S. con rep.`, `D.C.` / `D.C. con rep.`, `Fine`, pawżi (`N.C.`), u ripetizzjonijiet tal-battuta simile (`%`).
+  - Jappoġġja marki tal-ħin konfigurabbli (`4/4`, `3/4`, `2/4`, `6/8`, `12/8`, `5/4`, `7/8`, personalizzat), tempo (`BPM`), metronomu, u enfasizzar dirett tal-battuta kurrenti.
+- **Stili ta' daqq għal strumenti bil-kordi**:
+  - **Strum** — presets integrati u editur tal-grilja tal-passi (`↓`, `↓s`, `↑`, `✕`, `B`, sieket).
+  - **Fingerpicking** — editur tal-matriċi tar-rwoli tal-kordi (`1`, `2`, `3`, `B2`, `B`).
+  - **Single hit** jew **Arpeggio** fil-bidu ta' kull akkord (il-fuq / l-isfel b'ħin tar-roll konfigurabbli).
+- **Stili ta' daqq tal-pjanu**:
+  - **Block chord**, **Arpeggio**, jew **Broken chord** (editur tal-matriċi tal-ilħna).
+  - Kull mod jindaqq jew **darba fil-bidu ta' kull akkord** jew **jirrepeti b'tul ritmiku magħżul** (tulijiet sħaħ, nofs, kwart, tmienja, bit-tikka, u triplet).
+- **Kampjuni tal-istudjo ta' `48 kHz` u rata tal-kampjunar konfigurabbli**:
+  - 10 banek ta' kampjuni tal-istudjo ta' `48 kHz` integrati (kitarri akustiċi tal-azzar u tan-najlon, kitarra elettrika, ukulele, baxx, grand piano, pjanu elettriku, arpa/strumenti maqtugħa) + sintetizzatur ta' riżerva b'latenza żero.
+  - **3 modi tar-rata tal-kampjunar diretta**: **Auto** (`48 kHz` b'ritorn awtomatiku għar-rata tas-sistema tad-driver tas-sistema operattiva), **System**, u **Manual** (b'ritorn sikur għar-rata tas-sistema jekk id-driver tal-awdjo tas-sistema operattiva jirrifjuta r-rata mitluba).
+- **Esportazzjoni offline tal-fajls tal-awdjo**:
+  - Esportazzjoni bi klikk waħda għal **WAV** (`16-bit` / `24-bit PCM` b'rata tal-kampjunar magħżula), **MP3** (`128 / 192 / 256 / 320 kbps`), u **MIDI** (`.mid`).
 
 ---
 
@@ -163,8 +190,8 @@ npm run build:pages   # Ibni pakkett statiku ta' GitHub Pages + manifest.xml + v
 2. Żid tag u agħmel push biex tibni u tehmeż `ExcelChordDiagrams-Setup-win.exe`, `ExcelChordDiagrams-Installer-macos.dmg`, `manifest.xml`, u `SHA256SUMS.txt` ma' **GitHub Releases**:
 
 ```bash
-git tag v1.1.0
-git push origin v1.1.0
+git tag v1.3.1
+git push origin v1.3.1
 ```
 
 ---
@@ -173,3 +200,4 @@ git push origin v1.1.0
 
 Kodiċi: [Liċenzja MIT](../../LICENSE).
 Fonts PDF integrati (`Liberation Sans`): [SIL Open Font License 1.1](../../assets/fonts/OFL.txt).
+Kampjuni tal-awdjo tal-istudjo: CC0 1.0 Public Domain & `jlearman.jRhodes3c` (CC BY 4.0) — ara [assets/samples/LICENSES.md](../../assets/samples/LICENSES.md).

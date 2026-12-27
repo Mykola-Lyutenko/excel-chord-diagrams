@@ -2,7 +2,7 @@
 
 **[Українська (головна)](../../README.md)** | **[English](README.en.md)** | **Bahasa Melayu** | [Semua 85 bahasa](../../README.md)
 
-Tambahan Microsoft Excel yang menukar notasi kord, progresi dan tanda bentuk muzik kepada **rajah kord yang terbenam terus di dalam sel** — lengkap dengan **Vector PDF Studio 100% Vektor Berbilang Julat** kendiri (sifar rasterisasi, sifar artifak JPEG, tanpa bahagian belakang), **85 bahasa antara muka** dan **kemas kini automatik**.
+Tambahan Microsoft Excel yang menukar notasi kord, progresi dan tanda bentuk muzik kepada **rajah kord yang terbenam terus di dalam sel** — lengkap dengan **Vector PDF Studio 100% Vektor Berbilang Julat** kendiri (sifar rasterisasi, sifar artifak JPEG, tanpa bahagian belakang), **tab Audio** terbina dalam untuk main balik realistik dan eksport **WAV / MP3 / MIDI**, **85 bahasa antara muka** dan **kemas kini automatik**.
 
 ---
 
@@ -11,9 +11,11 @@ Tambahan Microsoft Excel yang menukar notasi kord, progresi dan tanda bentuk muz
 - **Terbenam terus di dalam sel**: rajah menggantikan teks terus di dalam sel (`LocalImage` / *Place in Cell*) dengan sandaran OOXML automatik.
 - **Dua hala Notasi ⇄ Rajah**: teks asal, voicing dipilih, kunci, alat muzik dan penalaan disimpan dalam `altText` imej — kembalikan kepada teks, transpos rajah secara langsung atau tukar voicing pada bila-bila masa.
 - **15 alat muzik + penalaan tersuai**: gitar 6/7/8 tali, guitalele, ukulele, mandolin, banjo 4/5 tali, bes 4/5 tali, domra, balalaika dan piano 2 oktaf. Sunting mana-mana tali secara berasingan atau anjak keseluruhan penalaan sebanyak ±½ langkah.
-- **Pengoptimuman peralihan global (algoritma Viterbi)**: memilih urutan penjarian paling lancar sepanjang progresi (di dalam satu sel dan merentasi sel bersebelahan dalam baris), termasuk kord pembukaan.
+- **Pengoptimuman peralihan global (algoritma Viterbi)**: memilih urutan penjarian paling lancar merentasi keseluruhan julat yang dipilih mengikut arah bacaan bahasa antara muka yang aktif (LTR / RTL), termasuk kord pembukaan.
+- **Ibu jari (`0`) pada tali ke-6**: cengkaman ibu jari di atas leher pada tali ke-6 secara pilihan (didayakan secara lalai) untuk voicing gitar 6 tali yang ergonomik (cth. `D/F#`: `6→0`, `5–4` terbuka, `3→1`, `2→3`, `1→2`).
 - **Nota bes ketat untuk kord slash**: dalam `C/G`, `D/F#`, `Am/F#`, nota bes dijamin menjadi pic paling rendah yang berbunyi.
-- **Ulangan, volta, coda dan segno**: tanda vektor tajam (`|:`, `:|`, `:|:`, `x2`, `[1.]`, `[2.]`, `Segno`, `Coda`, `To Coda`, `D.S.`, `D.C.`, `Fine`). Baris dengan tanda atas meluas secara automatik dan kord bersebelahan menerima pelapik atas lut sinar agar semua grid kord kekal sama saiz.
+- **Ulangan, volta, coda dan segno**: tanda vektor tajam (`|:`, `:|`, `:|:`, `x2`, `[1.]`, `[2.]`, `[1-2.]`, `[3.]`, `Segno`, `Coda`, `To Coda`, `D.S.`, `D.S. con rep.`, `D.C.`, `D.C. con rep.`, `Fine`). Baris dengan tanda atas meluas secara automatik dan kord bersebelahan menerima pelapik atas lut sinar agar semua grid kord kekal sama saiz.
+- **Main balik & eksport audio (tab Audio)**: memainkan sel Excel yang dipilih (`1 cell = 1 measure`) dengan mematuhi semua ulangan dan lompatan, dengan 10 bank sampel studio `48 kHz` terbina dalam, gaya permainan alat muzik bertali (*strum*, *fingerpicking*, *single hit*, *arpeggio*), gaya piano (*chord*, *arpeggio*, *broken chord* sekali atau berulang), tanda masa & tempoh kord boleh laras, 3 mod kadar sampel serta eksport luar talian ke **WAV (`16-bit` / `24-bit`)**, **MP3** dan **MIDI**.
 - **Vector PDF Studio 100% Vektor Berbilang Julat**: pralihat langsung halaman demi halaman, 0% hingar raster/JPEG, tambah **berbilang julat Excel** pada helaian sama atau berasingan, **jajarkan julat relatif antara satu sama lain** atau jidar halaman, semua format ISO / US / ANSI / ARCH, saiz helaian padan pilihan, format tersuai & gabungan, jidar 4 sisi dan sempadan sel.
 - **85 bahasa antara muka**: ikut **bahasa Excel**, **bahasa OS** secara automatik atau pilih secara **manual** (sandaran bahasa Inggeris automatik untuk bahasa tidak disokong).
 - **Kemas kini automatik**: menyemak `version.json` di latar belakang dan memasang kemas kini dengan satu klik (atau memaut ke pemasang terkini apabila manifest berubah).
@@ -58,6 +60,7 @@ Tiada Node.js, pelayan setempat atau hak pentadbir diperlukan.
 2. Buka anak tetingkap tugas **Chord Diagrams** dan pilih alat muzik serta penalaan anda.
 3. Pilih sel atau keseluruhan carta lagu (tajuk biasa seperti `INTRO` atau `VERSE` diabaikan secara automatik) dan klik **Tukar pilihan kepada rajah**.
 4. Klik mana-mana sel kord untuk menukar voicing dalam **Pemeriksa Sel**, mentranspos pilihan (`-2`, `-1`, `+1`, `+2`) atau membuka **Vector PDF Studio**.
+5. Tukar ke tab **Audio** untuk mendengar julat yang dipilih, memilih iringan petikan (*strumming*), petikan jari (*fingerpicking*) atau piano, melaraskan tanda masa dan tempoh kord setiap sel, serta mengeksport ke **WAV**, **MP3** atau **MIDI**.
 
 ---
 
@@ -70,6 +73,7 @@ Tiada Node.js, pelayan setempat atau hak pentadbir diperlukan.
 | `Am`, `C`, `G7`, `Cmaj9`, `Dsus4`, `F#m7b5`, `Bdim7` | Kord tunggal (lalai Antarabangsa `B`/`Bb`; Eropah `H`/`B` dalam Tetapan) |
 | `D/F#`, `C/G`, `Cadd9/E`, `Am/G` | Kord slash (nota bes mutlak paling rendah) |
 | `Am F C G` atau `\| Am \| F \| C \| G \|` | Progresi dalam satu sel (`\|` melukis garis bar putus-putus) |
+| `N.C.` / `%` (atau `𝄎`) | Rehat tanpa kord / ulang bar sebelumnya dalam tab Audio |
 
 ### Ulangan, Volta, Coda & Navigasi (Notasi Antarabangsa)
 
@@ -77,12 +81,12 @@ Tiada Node.js, pelayan setempat atau hak pentadbir diperlukan.
 | --- | --- |
 | `\|:` / `:\|` / `:\|:` | Garis bar ulangan mula / tamat / berganda |
 | `:\| x2` / `:\| ×3` / `:\| 4x` | Tamat ulangan dengan bilangan ulangan |
-| `[1.]`, `[2.]`, `[1-2.]`, `1. Am7` | Kurungan volta di atas kord |
+| `[1.]`, `[2.]`, `[1-2.]`, `[3.]`, `1. Am7` | Kurungan volta di atas kord (termasuk berbilang penamat & volta bersarang) |
 | `Segno` atau `𝄋` | Tanda Segno |
 | `Coda` atau `𝄌` atau `⊕` | Tanda Coda dengan label |
 | `To Coda` / `al Coda` / `→ Coda` | Petunjuk lompat ke Coda |
-| `D.S.`, `D.S. al Coda`, `D.S. al Fine` | Kembali ke Segno |
-| `D.C.`, `D.C. al Coda`, `D.C. al Fine`, `Fine` | Kembali ke permulaan dan penamat |
+| `D.S.`, `D.S. con rep.`, `D.S. al Coda`, `D.S. al Fine` | Kembali ke Segno (`con rep.` memainkan semula ulangan dalaman semasa kembali) |
+| `D.C.`, `D.C. con rep.`, `D.C. al Coda`, `D.C. al Fine`, `Fine` | Kembali ke permulaan (`con rep.` dengan ulangan) dan penamat |
 
 Tanda berfungsi bersama **kord** (`Segno |: Cmaj9 C`, `[1.] Am7`, `G/B :| x2`, `G/B (To Coda)`) dan dalam **sel kendiri** (`Coda`, `D.S. al Coda`, `|:`).
 
@@ -107,7 +111,7 @@ Tanda berfungsi bersama **kord** (`Segno |: Cmaj9 C`, `[1.] Am7`, `G/B :| x2`, `
 | **Gitar** | Gitar 6 Tali (Standard, Eb, D, Drop D, Double Drop D, Drop C, DADGAD, Open G/D/E), Gitar Klasik 7 Tali (Open G), Gitar Elektrik 7 Tali, Gitar 8 Tali, Guitalele |
 | **Rakyat / Kecil** | Ukulele (High-G, Low-G, D-tuning, Baritone), Mandolin / Domra 4 Tali, Tenor Banjo 4 Tali / Bouzouki, Banjo 5 Tali, Domra 3 Tali, Balalaika 3 Tali |
 | **Bes** | Bes 4 Tali, Bes 5 Tali |
-| **Papan Kekunci** | Piano / Synth (papan kekunci 2 oktaf dengan songsangan dan panduan suara) |
+| **Papan Kekunci** | Piano / Synth (papan kekunci 2 oktaf terapung berpaut pada `C/F`, voicing 1 tangan sehingga 5 nota dalam julat ke-9, songsangan slash tulen dan panduan suara) |
 
 Tala setiap tali secara individu atau transpos keseluruhan penalaan sebanyak ±½ langkah terus dalam anak tetingkap tugas.
 
@@ -131,6 +135,29 @@ Eksport PDF terbina dalam Excel dan *Microsoft Print to PDF* memampatkan semula 
   - **Piawaian US**: `US Letter`, `Legal`, `Tabloid/Ledger`, `Half Letter`, `Junior Legal`, `Executive`, `Government Letter`, `Folio`, `ANSI A–E`, `ARCH A–E / E1`
   - **Format tersuai & gabungan**: `mm / cm / in / pt`, helaian berjubin (`A4×3`), helaian bercantum (`A4 + A5`), paksi campuran dan penggantian mengikut halaman
 - **Jidar, sempadan & penjajaran**: jidar 4 sisi, penjajaran helaian `3×3` setiap blok, sempadan (tiada / garisan grid halus / sempadan Excel / kedua-duanya).
+
+---
+
+## Main Balik & Eksport Audio (Tab Audio)
+
+Tab **Audio** khusus memainkan sel Excel yang dipilih (kedua-dua rajah yang telah ditukar menggunakan voicing dan penalaan tepat yang disimpan, serta teks kord biasa) dan mengeksport fail audio sepenuhnya di luar talian tanpa bahagian belakang:
+
+- **1 sel = 1 bar & perincian bentuk muzik**:
+  - Berbilang kord dalam satu sel membahagikan bar secara sama rata mengikut lalai, atau boleh disesuaikan bagi setiap bar (cth. `3 + 1` bukannya `2 + 2`).
+  - Membentangkan ulangan (`|: ... :|`, `xN`), volta berbilang penamat dan bersarang (`[1-2.]`, `[1.]`, `[2.] :|`, `[3.]`), `Segno`, `Coda`, `To Coda`, `D.S.` / `D.S. con rep.`, `D.C.` / `D.C. con rep.`, `Fine`, rehat (`N.C.`) dan ulangan bar simile (`%`) secara automatik.
+  - Menyokong tanda masa boleh laras (`4/4`, `3/4`, `2/4`, `6/8`, `12/8`, `5/4`, `7/8`, tersuai), tempo (`BPM`), metronom dan penyerlahan bar semasa secara langsung.
+- **Gaya permainan alat muzik bertali**:
+  - **Strum** — praset terbina dalam dan editor grid langkah (`↓`, `↓s`, `↑`, `✕`, `B`, senyap).
+  - **Fingerpicking** — editor matriks peranan tali (`1`, `2`, `3`, `B2`, `B`).
+  - **Single hit** atau **Arpeggio** pada permulaan setiap kord (ke atas / ke bawah dengan masa gulungan boleh laras).
+- **Gaya permainan piano**:
+  - **Block chord**, **Arpeggio**, atau **Broken chord** (editor matriks suara).
+  - Setiap mod dimainkan sama ada **sekali pada permulaan setiap kord** atau **berulang mengikut tempoh irama yang dipilih** (tempoh penuh, setengah, suku, perlapan, bertitik dan triplet).
+- **Sampel studio `48 kHz` & kadar sampel boleh laras**:
+  - 10 bank sampel studio `48 kHz` terbina dalam (gitar akustik bertali keluli & nilon, gitar elektrik, ukulele, bes, piano besar, piano elektrik, hap/petikan) + pensintesis sandaran tanpa kependaman.
+  - **3 mod kadar sampel langsung**: **Auto** (`48 kHz` dengan sandaran automatik kepada kadar sistem pemacu OS), **System**, dan **Manual** (dengan sandaran selamat kepada kadar sistem jika pemacu audio OS menolak kadar yang diminta).
+- **Eksport fail audio luar talian**:
+  - Eksport satu klik ke **WAV** (`16-bit` / `24-bit PCM` dengan kadar sampel boleh pilih), **MP3** (`128 / 192 / 256 / 320 kbps`), dan **MIDI** (`.mid`).
 
 ---
 
@@ -163,8 +190,8 @@ npm run build:pages   # Bina berkas statik GitHub Pages + manifest.xml + version
 2. Tag dan tolak untuk membina serta melampirkan `ExcelChordDiagrams-Setup-win.exe`, `ExcelChordDiagrams-Installer-macos.dmg`, `manifest.xml` dan `SHA256SUMS.txt` ke **GitHub Releases**:
 
 ```bash
-git tag v1.1.0
-git push origin v1.1.0
+git tag v1.3.1
+git push origin v1.3.1
 ```
 
 ---
@@ -173,3 +200,4 @@ git push origin v1.1.0
 
 Kod: [MIT License](../../LICENSE).
 Fon PDF terbenam (`Liberation Sans`): [SIL Open Font License 1.1](../../assets/fonts/OFL.txt).
+Sampel audio studio: CC0 1.0 Public Domain & `jlearman.jRhodes3c` (CC BY 4.0) — lihat [assets/samples/LICENSES.md](../../assets/samples/LICENSES.md).

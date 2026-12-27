@@ -2,7 +2,7 @@
 
 **[Українська (головна)](../../README.md)** | **[English](README.en.md)** | **Bosanski** | [Svih 85 jezika](../../README.md)
 
-Dodatak za Microsoft Excel koji pretvara zapise akorda, progresije i oznake muzičke forme u **dijagrame akorda ugrađene direktno u ćelije** — uz samostalni **100% Vektorski PDF Studio za više opsega** (bez rasterizacije, bez JPEG artefakata, bez servera), **85 jezika interfejsa** i **automatsko ažuriranje**.
+Dodatak za Microsoft Excel koji pretvara zapise akorda, progresije i oznake muzičke forme u **dijagrame akorda ugrađene direktno u ćelije** — uz samostalni **100% Vektorski PDF Studio za više opsega** (bez rasterizacije, bez JPEG artefakata, bez servera), ugrađenu karticu **Audio** za realističnu reprodukciju i izvoz u **WAV / MP3 / MIDI**, **85 jezika interfejsa** i **automatsko ažuriranje**.
 
 ---
 
@@ -11,9 +11,11 @@ Dodatak za Microsoft Excel koji pretvara zapise akorda, progresije i oznake muzi
 - **Ugrađeni direktno u ćelije**: dijagrami zamjenjuju tekst unutar ćelija (`LocalImage` / *Place in Cell*) uz automatski OOXML zamjenski mehanizam.
 - **Dvosmjerni Zapis ⇄ Dijagram**: izvorni tekst, odabrani hvatovi, zaključavanja, instrument i štim čuvaju se u `altText` atributu slike — vratite tekst, transponujte dijagrame direktno ili promijenite hvat u bilo kojem trenutku.
 - **15 instrumenata + prilagođeni štimovi**: 6/7/8-žičane gitare, guitalele, ukulele, mandolina, 4/5-žičani bendžo, 4/5-žičani bas, domra, balalajka i 2-oktavni klavir. Podesite bilo koju žicu pojedinačno ili pomjerite cijeli štim za ±½ stepena.
-- **Globalna optimizacija prelaza (Viterbi algoritam)**: bira najtečniji niz hvatova kroz progresiju (unutar ćelije i kroz susjedne ćelije u redu), uključujući početni akord.
+- **Globalna optimizacija prelaza (Viterbi algoritam)**: bira najtečniji niz hvatova kroz cijeli odabrani opseg u smjeru čitanja aktivnog jezika interfejsa (LTR / RTL), uključujući početni akord.
+- **Palac (`0`) na 6. žici**: opcionalni (zadano uključen) hvat palcem preko vrata na 6. žici za ergonomske pozicije na 6-žičanoj gitari (npr. `D/F#`: `6→0`, `5–4` prazne, `3→1`, `2→3`, `1→2`).
 - **Strogi bas ton za slash akorde**: kod `C/G`, `D/F#`, `Am/F#` bas ton je zagarantovano najniži zvučeći ton.
-- **Reprize, volte, Coda i Segno**: oštre vektorske oznake (`|:`, `:|`, `:|:`, `x2`, `[1.]`, `[2.]`, `Segno`, `Coda`, `To Coda`, `D.S.`, `D.C.`, `Fine`). Redovi s gornjim oznakama automatski se šire, a susjedni akordi dobijaju prozirni gornji razmak kako bi sve mreže akorda zadržale istu veličinu.
+- **Reprize, volte, Coda i Segno**: oštre vektorske oznake (`|:`, `:|`, `:|:`, `x2`, `[1.]`, `[2.]`, `[1-2.]`, `[3.]`, `Segno`, `Coda`, `To Coda`, `D.S.`, `D.S. con rep.`, `D.C.`, `D.C. con rep.`, `Fine`). Redovi s gornjim oznakama automatski se šire, a susjedni akordi dobijaju prozirni gornji razmak kako bi sve mreže akorda zadržale istu veličinu.
+- **Reprodukcija i izvoz zvuka (kartica Audio)**: reproducira odabrane Excel ćelije (`1 ćelija = 1 takt`) poštujući sva ponavljanja i skokove, uz 10 ugrađenih 48 kHz studijskih banaka semplova, stilove sviranja za žičane instrumente s pragovima (*trzanje / strum*, *fingerpicking*, *jedan udar*, *arpeggio*), stilove za klavir (*akord*, *arpeggio*, *razloženi akord* jednom ili uz ponavljanje), podesive mjere i trajanja akorda, 3 načina rada brzine uzorkovanja i offline izvoz u **WAV (16/24-bit)**, **MP3** i **MIDI**.
 - **100% Vektorski PDF Studio za više opsega**: pretpregled stranicu po stranicu uživo, 0% rasterskog/JPEG šuma, dodavanje **više Excel opsega** na istu ili odvojene stranice, **poravnanje opsega u odnosu jedni na druge** ili margine stranice, svi ISO / US / ANSI / ARCH formati, veličina stranice prilagođena odabiru, prilagođeni i kombinovani formati, margine na sve 4 strane i ivice ćelija.
 - **85 jezika interfejsa**: automatski prati **jezik programa Excel**, **jezik operativnog sistema** ili **ručni** odabir (automatski povratak na engleski za nepodržane jezike).
 - **Automatsko ažuriranje**: provjerava `version.json` u pozadini i primjenjuje ažuriranja jednim klikom (ili vodi na najnoviji instalacijski program kada se manifest promijeni).
@@ -58,6 +60,7 @@ Nisu potrebni Node.js, lokalni server ni administratorske privilegije.
 2. Otvorite bočni panel **Chord Diagrams** i odaberite instrument i štim.
 3. Odaberite ćelije ili cijelu tabelu (obični naslovi poput `INTRO` ili `VERSE` automatski se zanemaruju) i kliknite **Pretvori odabir u dijagrame**.
 4. Kliknite na bilo koju ćeliju s akordom da promijenite hvat u **Inspektoru ćelije**, transponujete odabir (`-2`, `-1`, `+1`, `+2`) ili otvorite **Vektorski PDF Studio**.
+5. Prebacite se na karticu **Audio** da poslušate odabrani opseg, odaberete trzanje, fingerpicking ili pratnju na klaviru, podesite mjeru i trajanje akorda po ćeliji te izvezete u **WAV**, **MP3** ili **MIDI**.
 
 ---
 
@@ -70,6 +73,7 @@ Nisu potrebni Node.js, lokalni server ni administratorske privilegije.
 | `Am`, `C`, `G7`, `Cmaj9`, `Dsus4`, `F#m7b5`, `Bdim7` | Pojedinačni akord (zadano međunarodna `B`/`Bb`; evropska `H`/`B` u Postavkama) |
 | `D/F#`, `C/G`, `Cadd9/E`, `Am/G` | Slash akord (bas ton strogo najniži) |
 | `Am F C G` ili `\| Am \| F \| C \| G \|` | Progresija u jednoj ćeliji (`\|` crta isprekidanu taktnu crtu) |
+| `N.C.` / `%` (ili `𝄎`) | Pauza bez akorda / ponavljanje prethodnog takta na kartici Audio |
 
 ### Reprize, volte, Coda i navigacija (međunarodna notacija)
 
@@ -77,12 +81,12 @@ Nisu potrebni Node.js, lokalni server ni administratorske privilegije.
 | --- | --- |
 | `\|:` / `:\|` / `:\|:` | Početna / završna / dvostruka znakovna crta ponavljanja |
 | `:\| x2` / `:\| ×3` / `:\| 4x` | Završna repriza s brojem ponavljanja |
-| `[1.]`, `[2.]`, `[1-2.]`, `1. Am7` | Zagrada volte iznad akorda |
+| `[1.]`, `[2.]`, `[1-2.]`, `[3.]`, `1. Am7` | Zagrada volte iznad akorda (uključujući višestruke završetke i ugniježđene volte) |
 | `Segno` ili `𝄋` | Znak Segno |
 | `Coda` ili `𝄌` ili `⊕` | Znak Coda s natpisom |
 | `To Coda` / `al Coda` / `→ Coda` | Oznaka za skok na Codu |
-| `D.S.`, `D.S. al Coda`, `D.S. al Fine` | Povratak na Segno |
-| `D.C.`, `D.C. al Coda`, `D.C. al Fine`, `Fine` | Povratak na početak i završetak |
+| `D.S.`, `D.S. con rep.`, `D.S. al Coda`, `D.S. al Fine` | Povratak na Segno (`con rep.` ponovo izvodi unutrašnje reprize pri povratku) |
+| `D.C.`, `D.C. con rep.`, `D.C. al Coda`, `D.C. al Fine`, `Fine` | Povratak na početak (`con rep.` s ponavljanjima) i završetak |
 
 Oznake rade i **uz akorde** (`Segno |: Cmaj9 C`, `[1.] Am7`, `G/B :| x2`, `G/B (To Coda)`) i u **samostalnim ćelijama** (`Coda`, `D.S. al Coda`, `|:`).
 
@@ -107,7 +111,7 @@ Oznake rade i **uz akorde** (`Segno |: Cmaj9 C`, `[1.] Am7`, `G/B :| x2`, `G/B (
 | **Gitare** | 6-žičana gitara (Standard, Eb, D, Drop D, Double Drop D, Drop C, DADGAD, Open G/D/E), 7-žičana klasična (Open G), 7-žičana električna, 8-žičana gitara, Guitalele |
 | **Narodni / mali** | Ukulele (High-G, Low-G, D-štim, Bariton), mandolina / 4-žičana domra, 4-žičani tenor bendžo / buzuki, 5-žičani bendžo, 3-žičana domra, 3-žičana balalajka |
 | **Bas** | 4-žičani bas, 5-žičani bas |
-| **Klavijature** | Klavir / sintisajzer (2-oktavna klavijatura s obrtajima i vođenjem glasova) |
+| **Klavijature** | Klavir / sintisajzer (plutajuća 2-oktavna klavijatura usidrena na `C/F`, hvatovi za jednu ruku do 5 tonova unutar none, pravi slash obrtaji i vođenje glasova) |
 
 Podesite pojedinačne žice ili transponujte cijeli štim za ±½ stepena direktno u bočnom panelu.
 
@@ -131,6 +135,29 @@ Ugrađeni Excel izvoz u PDF i *Microsoft Print to PDF* ponovo kompresuju slike u
   - **US standardi**: `US Letter`, `Legal`, `Tabloid/Ledger`, `Half Letter`, `Junior Legal`, `Executive`, `Government Letter`, `Folio`, `ANSI A–E`, `ARCH A–E / E1`
   - **Prilagođeni i kombinovani formati**: `mm / cm / in / pt`, složeni listovi (`A4×3`), spojeni listovi (`A4 + A5`), mješovite ose i podešavanja po stranici
 - **Margine, ivice i poravnanje**: margine na sve 4 strane, `3×3` poravnanje na listu po bloku, ivice (bez / blage linije mreže / Excel ivice / oboje).
+
+---
+
+## Reprodukcija i izvoz zvuka (kartica Audio)
+
+Namjenska kartica **Audio** reproducira odabrane Excel ćelije (kako pretvorene dijagrame koristeći njihove tačno sačuvane hvatove i štim, tako i običan tekst akorda) i izvozi audio datoteke potpuno offline bez ikakvog servera:
+
+- **1 ćelija = 1 takt i razmotavanje muzičke forme**:
+  - Više akorda unutar jedne ćelije zadano dijele takt jednako, ili se mogu prilagoditi po taktu (npr. `3 + 1` umjesto `2 + 2`).
+  - Automatski razmotava reprize (`|: ... :|`, `xN`), višestruke završetke i ugniježđene volte (`[1-2.]`, `[1.]`, `[2.] :|`, `[3.]`), `Segno`, `Coda`, `To Coda`, `D.S.` / `D.S. con rep.`, `D.C.` / `D.C. con rep.`, `Fine`, pauze (`N.C.`) i oznake ponavljanja prethodnog takta (`%`).
+  - Podržava podesive mjere (`4/4`, `3/4`, `2/4`, `6/8`, `12/8`, `5/4`, `7/8`, prilagođene), tempo (`BPM`), metronom i isticanje trenutnog takta uživo.
+- **Stilovi sviranja za žičane instrumente s pragovima**:
+  - **Trzanje (Strum)** — ugrađeni šabloni i uređivač mreže koraka (`↓`, `↓s`, `↑`, `✕`, `B`, prigušenje).
+  - **Fingerpicking** — matrični uređivač uloga žica (`1`, `2`, `3`, `B2`, `B`).
+  - **Jedan udar** ili **Arpeggio** na početku svakog akorda (naviše / naniže uz podesivo trajanje razlaganja).
+- **Stilovi sviranja za klavir**:
+  - **Blok akord**, **Arpeggio** ili **Razloženi akord** (uređivač matrice glasova).
+  - Svaki način svira ili **jednom na početku svakog akorda** ili se **ponavlja u odabranom ritmičkom trajanju** (cijela, polovina, četvrtina, osmina, punktirana i triolna trajanja).
+- **48 kHz studijski semplovi i podesiva brzina uzorkovanja**:
+  - 10 ugrađenih 48 kHz studijskih banaka semplova (akustične gitare s čeličnim i najlonskim žicama, električna gitara, ukulele, bas, koncertni klavir, električni klavir, harfa/trzalački instrument) + rezervni sintisajzer bez kašnjenja.
+  - **3 načina rada brzine uzorkovanja uživo**: **Automatski** (`48 kHz` uz automatski prelazak na sistemsku stopu drajvera OS-a), **Sistemski** i **Ručni** (uz siguran povratak na sistemsku stopu ako audio drajver OS-a odbije traženu stopu).
+- **Offline izvoz audio datoteka**:
+  - Izvoz jednim klikom u **WAV** (`16-bit` / `24-bit PCM` uz izbor brzine uzorkovanja), **MP3** (`128 / 192 / 256 / 320 kbps`) i **MIDI** (`.mid`).
 
 ---
 
@@ -163,8 +190,8 @@ npm run build:pages   # Izgradi statički GitHub Pages paket + manifest.xml + ve
 2. Kreirajte oznaku (tag) i pošaljite je da bi se izgradili i priložili `ExcelChordDiagrams-Setup-win.exe`, `ExcelChordDiagrams-Installer-macos.dmg`, `manifest.xml` i `SHA256SUMS.txt` na **GitHub Releases**:
 
 ```bash
-git tag v1.1.0
-git push origin v1.1.0
+git tag v1.3.1
+git push origin v1.3.1
 ```
 
 ---
@@ -173,3 +200,4 @@ git push origin v1.1.0
 
 Kod: [MIT License](../../LICENSE).
 Ugrađeni PDF fontovi (`Liberation Sans`): [SIL Open Font License 1.1](../../assets/fonts/OFL.txt).
+Studijski audio semplovi: CC0 1.0 Public Domain i `jlearman.jRhodes3c` (CC BY 4.0) — pogledajte [assets/samples/LICENSES.md](../../assets/samples/LICENSES.md).

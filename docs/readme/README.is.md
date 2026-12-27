@@ -2,7 +2,7 @@
 
 **[Українська (головна)](../../README.md)** | **[English](README.en.md)** | **Íslenska** | [Öll 85 tungumálin](../../README.md)
 
-Viðbót fyrir Microsoft Excel sem breytir hljómatáknum, hljómagöngum og tónlistarformtáknum í **hljómagrip sem felld eru beint inn í reiti** — með sjálfstæðu **100% vektor-PDF-stúdíói fyrir mörg svæði** (engin rastrun, engin JPEG-gallaáhrif, enginn bakendi), **85 viðmótstungumálum** og **sjálfvirkum uppfærslum**.
+Viðbót fyrir Microsoft Excel sem breytir hljómatáknum, hljómagöngum og tónlistarformtáknum í **hljómagrip sem felld eru beint inn í reiti** — með sjálfstæðu **100% vektor-PDF-stúdíói fyrir mörg svæði** (engin rastrun, engin JPEG-gallaáhrif, enginn bakendi), innbyggðum **Hljóðflipa (Audio)** fyrir raunverulega spilun og útflutning í **WAV / MP3 / MIDI**, **85 viðmótstungumálum** og **sjálfvirkum uppfærslum**.
 
 ---
 
@@ -11,9 +11,11 @@ Viðbót fyrir Microsoft Excel sem breytir hljómatáknum, hljómagöngum og tó
 - **Fellt beint inn í reiti**: hljómagrip koma í stað texta inni í reitum (`LocalImage` / *Setja í reit*) með sjálfvirkri OOXML-varaleið.
 - **Tvíhliða tákn ⇄ hljómagrip**: upprunalegur texti, valin grip, læsingar, hljóðfæri og stilling eru geymd í `altText` myndarinnar — endurheimtu texta, umritaðu tóntegund hljómagripa beint eða skiptu um grip hvenær sem er.
 - **15 hljóðfæri + sérsniðnar stillingar**: 6-, 7- og 8-strengja gítarar, gítalele, úkúlele, mandólín, 4- og 5-strengja banjó, 4- og 5-strengja bassi, domra, balalaika og 2-áttunda píanó. Stilltu hvern streng fyrir sig eða færðu alla stillinguna um ±½ tón.
-- **Heildarfínstilling skiptinga (Viterbi-reiknirit)**: velur mjúkustu fingrasetningaröðina yfir allan hljómaganginn (inni í reit og yfir nærliggjandi reiti í röð), þar á meðal upphafshljóminn.
+- **Heildarfínstilling skiptinga (Viterbi-reiknirit)**: velur mjúkustu fingrasetningaröðina yfir allt valið svæði í lestrarátt virks viðmótstungumáls (LTR / RTL), þar á meðal upphafshljóminn.
+- **Þumalfingur (`0`) á 6. streng**: valfrjáls (sjálfgefið virk) þumalfingursstilling yfir hálsinn á 6. streng fyrir þægileg grip á 6-strengja gítar (t.d. `D/F#`: `6→0`, `5–4` opnir, `3→1`, `2→3`, `1→2`).
 - **Nákvæmur bassatónn fyrir skástrikshljóma**: í `C/G`, `D/F#`, `Am/F#` er tryggt að bassatónninn sé lægsti hljómandi tónninn.
-- **Endurtekningar, húsmerki, coda og segno**: skörp vektortákn (`|:`, `:|`, `:|:`, `x2`, `[1.]`, `[2.]`, `Segno`, `Coda`, `To Coda`, `D.S.`, `D.C.`, `Fine`). Raðir með efri táknum stækka sjálfkrafa og nærliggjandi hljómar fá gegnsæja efri fyllingu svo öll hljómanet haldi nákvæmlega sömu stærð.
+- **Endurtekningar, húsmerki, coda og segno**: skörp vektortákn (`|:`, `:|`, `:|:`, `x2`, `[1.]`, `[2.]`, `[1-2.]`, `[3.]`, `Segno`, `Coda`, `To Coda`, `D.S.`, `D.S. con rep.`, `D.C.`, `D.C. con rep.`, `Fine`). Raðir með efri táknum stækka sjálfkrafa og nærliggjandi hljómar fá gegnsæja efri fyllingu svo öll hljómanet haldi nákvæmlega sömu stærð.
+- **Hljóðspilun og útflutningur (Audio-flipi)**: spilar valda Excel-reiti (`1 reitur = 1 taktur`) með tilliti til allra endurtekninga og stökkmerkja, með 10 innbyggðum 48 kHz stúdíóhljóðasöfnum, strengjaspilstílum (*sláttur / strum*, *plokk / fingerpicking*, *einstakt slag*, *arpeggio*), píanóstílum (*hljómur*, *arpeggio*, *brotinn hljómur* einu sinni eða endurtekið), stillanlegum taktmerkjum og hljómalengdum, 3 sýnatökutíðnistillingum og ótengdum útflutningi í **WAV (16/24-bit)**, **MP3** og **MIDI**.
 - **100% vektor-PDF-stúdíó (mörg svæði)**: lifandi síðu-fyrir-síðu forskoðun, 0% rastra-/JPEG-suð, bættu við **mörgum Excel-svæðum** á sama blað eða aðskilin blöð, **jafnaðu svæði hvert við annað** eða við síðuspássíur, öll ISO / US / ANSI / ARCH-snið, blaðstærð löguð að vali, sérsniðin og samsett snið, 4 hliða spássíur og reitarammar.
 - **85 viðmótstungumál**: fylgdu sjálfkrafa **tungumáli Excel**, **tungumáli stýrikerfis** eða veldu **handvirkt** (sjálfvirk enska sem varamál fyrir óstutt tungumál).
 - **Sjálfvirkar uppfærslur**: athugar `version.json` í bakgrunni og setur upp uppfærslur með einum smelli (eða tengir á nýjasta uppsetningarforritið þegar manifest breytist).
@@ -58,6 +60,7 @@ Hvorki Node.js, staðbundinn þjónn né kerfisstjóraréttindi eru nauðsynleg.
 2. Opnaðu verkefnagluggann **Chord Diagrams** og veldu hljóðfæri og stillingu.
 3. Veldu reitina eða allt lagablaðið (venjulegar fyrirsagnir eins og `INTRO` eða `VERSE` eru hunsaðar sjálfkrafa) og smelltu á **Breyta vali í hljómagrip**.
 4. Smelltu á hvaða hljómreit sem er til að skipta um grip í **Reitaskoðara**, umrita tóntegund valsins (`-2`, `-1`, `+1`, `+2`) eða opna **Vektor-PDF-stúdíó**.
+5. Skiptu yfir í **Audio**-flipann til að hlusta á valið svæði, velja slátt, plokk eða píanóundirleik, stilla taktmerki og hljómalengdir í hverjum reit og flytja út í **WAV**, **MP3** eða **MIDI**.
 
 ---
 
@@ -70,6 +73,7 @@ Hvorki Node.js, staðbundinn þjónn né kerfisstjóraréttindi eru nauðsynleg.
 | `Am`, `C`, `G7`, `Cmaj9`, `Dsus4`, `F#m7b5`, `Bdim7` | Einn hljómur (alþjóðlegt `B`/`Bb` sjálfgefið; evrópskt `H`/`B` í Stillingum) |
 | `D/F#`, `C/G`, `Cadd9/E`, `Am/G` | Skástrikshljómur (bassatónn alltaf lægstur) |
 | `Am F C G` eða `\| Am \| F \| C \| G \|` | Hljómagangur í einum reit (`\|` teiknar brotna taktlínu) |
+| `N.C.` / `%` (eða `𝄎`) | Þögn án hljóms / endurtaka fyrri takt í Audio-flipanum |
 
 ### Endurtekningar, húsmerki, coda og leiðsögn (alþjóðleg táknsetning)
 
@@ -77,12 +81,12 @@ Hvorki Node.js, staðbundinn þjónn né kerfisstjóraréttindi eru nauðsynleg.
 | --- | --- |
 | `\|:` / `:\|` / `:\|:` | Upphafs-, loka- / tvöfalt endurtekningarmerki |
 | `:\| x2` / `:\| ×3` / `:\| 4x` | Lokaendurtekning með fjölda skipta |
-| `[1.]`, `[2.]`, `[1-2.]`, `1. Am7` | Húsmerki yfir hljómi |
+| `[1.]`, `[2.]`, `[1-2.]`, `[3.]`, `1. Am7` | Húsmerki yfir hljómi (þar á meðal fjölendingar og hreiðruð hús) |
 | `Segno` eða `𝄋` | Segno-merki |
 | `Coda` eða `𝄌` eða `⊕` | Coda-merki með skýringu |
 | `To Coda` / `al Coda` / `→ Coda` | Stökk í Coda |
-| `D.S.`, `D.S. al Coda`, `D.S. al Fine` | Aftur að Segno |
-| `D.C.`, `D.C. al Coda`, `D.C. al Fine`, `Fine` | Aftur í upphaf og lok |
+| `D.S.`, `D.S. con rep.`, `D.S. al Coda`, `D.S. al Fine` | Aftur að Segno (`con rep.` endurspilar innri endurtekningar við endurkomu) |
+| `D.C.`, `D.C. con rep.`, `D.C. al Coda`, `D.C. al Fine`, `Fine` | Aftur í upphaf (`con rep.` með endurtekningum) og lok |
 
 Táknum má bæta bæði **við hlið hljóma** (`Segno |: Cmaj9 C`, `[1.] Am7`, `G/B :| x2`, `G/B (To Coda)`) og í **sérstaka reiti** (`Coda`, `D.S. al Coda`, `|:`).
 
@@ -107,7 +111,7 @@ Táknum má bæta bæði **við hlið hljóma** (`Segno |: Cmaj9 C`, `[1.] Am7`,
 | **Gítarar** | 6-strengja gítar (Standard, Eb, D, Drop D, Double Drop D, Drop C, DADGAD, Open G/D/E), 7-strengja klassískur (Open G), 7-strengja rafgítar, 8-strengja gítar, gítalele |
 | **Þjóðlaga- / smáhljóðfæri** | Úkúlele (High-G, Low-G, D-stilling, barítón), mandólín / 4-strengja domra, 4-strengja tenórbanjó / búzúkí, 5-strengja banjó, 3-strengja domra, 3-strengja balalaika |
 | **Bassar** | 4-strengja bassi, 5-strengja bassi |
-| **Hljómborð** | Píanó / hljóðgervill (2-áttunda hljómborð með umhverfingum og raddfærslu) |
+| **Hljómborð** | Píanó / hljóðgervill (fljótandi `C/F`-fest 2-áttunda hljómborð, einnar handar grip allt að 5 nótur innan nónu, raunverulegar skástriksumhverfingar og raddfærsla) |
 
 Stilltu einstaka strengi eða færðu alla stillinguna um ±½ tón beint í verkefnaglugganum.
 
@@ -131,6 +135,29 @@ Innbyggður PDF-útflutningur Excel og *Microsoft Print to PDF* endurþjappa rei
   - **US-staðlar**: `US Letter`, `Legal`, `Tabloid/Ledger`, `Half Letter`, `Junior Legal`, `Executive`, `Government Letter`, `Folio`, `ANSI A–E`, `ARCH A–E / E1`
   - **Sérsniðin og samsett snið**: `mm / cm / in / pt`, margar arkir (`A4×3`), tengdar arkir (`A4 + A5`), blandaðir ásar og síðubundnar undantekningar
 - **Spássíur, rammar og jöfnun**: 4 hliða spássíur, `3×3` síðujöfnun fyrir hverja blokk, rammar (engir / fínlegar reitalínur / Excel-rammar / hvort tveggja).
+
+---
+
+## Hljóðspilun og útflutningur (Audio-flipi)
+
+Sérstakur **Audio**-flipi spilar valda Excel-reiti (bæði umbreytt hljómagrip sem nota nákvæmlega vistuð grip og stillingu, og venjulegan hljómatexta) og flytur út hljóðskrár alveg án nettengingar og án bakenda:
+
+- **1 reitur = 1 taktur og útbreiðsla tónlistarforms**:
+  - Margir hljómar innan reits skipta taktinum jafnt sjálfgefið, eða hægt er að sérsníða skiptinguna fyrir hvern takt (t.d. `3 + 1` í stað `2 + 2`).
+  - Brýtur sjálfkrafa út endurtekningar (`|: ... :|`, `xN`), fjölendingar og hreiðruð húsmerki (`[1-2.]`, `[1.]`, `[2.] :|`, `[3.]`), `Segno`, `Coda`, `To Coda`, `D.S.` / `D.S. con rep.`, `D.C.` / `D.C. con rep.`, `Fine`, þagnir (`N.C.`) og endurtekningu fyrri takts (`%`).
+  - Styður stillanleg taktmerki (`4/4`, `3/4`, `2/4`, `6/8`, `12/8`, `5/4`, `7/8`, sérsniðið), hraða (`BPM`), taktmæli og lifandi auðkenningu á núverandi takti.
+- **Spilstílar strengjahljóðfæra**:
+  - **Sláttur (Strum)** — innbyggðar forstillingar og skrefanetaritill (`↓`, `↓s`, `↑`, `✕`, `B`, þöggun).
+  - **Plokk (Fingerpicking)** — fylkjisritill fyrir hlutverk strengja (`1`, `2`, `3`, `B2`, `B`).
+  - **Einstakt slag** eða **Arpeggio** í upphafi hvers hljóms (upp / niður með stillanlegum rúllutíma).
+- **Spilstílar píanós**:
+  - **Blokkhljómur**, **Arpeggio** eða **Brotinn hljómur** (fylkjisritill radda).
+  - Hver hamur spilar annaðhvort **einu sinni í upphafi hvers hljóms** eða **endurtekið með völdu nótnagildi** (heilar, hálfar, fjórðungs-, áttundaparts-, punkteraðar og þríólu-lengdir).
+- **48 kHz stúdíósýni og stillanleg sýnatökutíðni**:
+  - 10 innbyggð 48 kHz stúdíóhljóðasöfn (stál- og nælonstrengja kassagítarar, rafgítar, úkúlele, bassi, flygill, rafpíanó, harpa/plokkuð) + biðminnislaus varahljóðgervill.
+  - **3 lifandi sýnatökutíðnistillingar**: **Auto** (`48 kHz` með sjálfvirkri varaleið í kerfistíðni stýrikerfisrekils), **System** og **Manual** (með öruggri varaleið í kerfistíðni ef hljóðrekill stýrikerfis hafnar umbeðinni tíðni).
+- **Ótengdur útflutningur hljóðskráa**:
+  - Eins smells útflutningur í **WAV** (`16-bit` / `24-bit PCM` með valfrjálsri sýnatökutíðni), **MP3** (`128 / 192 / 256 / 320 kbps`) og **MIDI** (`.mid`).
 
 ---
 
@@ -163,8 +190,8 @@ npm run build:pages   # Byggja stöðugan GitHub Pages-pakka + manifest.xml + ve
 2. Merktu með tagi og ýttu til að byggja og hengja `ExcelChordDiagrams-Setup-win.exe`, `ExcelChordDiagrams-Installer-macos.dmg`, `manifest.xml` og `SHA256SUMS.txt` við **GitHub Releases**:
 
 ```bash
-git tag v1.1.0
-git push origin v1.1.0
+git tag v1.3.1
+git push origin v1.3.1
 ```
 
 ---
@@ -173,3 +200,4 @@ git push origin v1.1.0
 
 Kóði: [MIT-leyfi](../../LICENSE).
 Innfelldar PDF-leturgerðir (`Liberation Sans`): [SIL Open Font License 1.1](../../assets/fonts/OFL.txt).
+Stúdíóhljóðsýni: CC0 1.0 Public Domain & `jlearman.jRhodes3c` (CC BY 4.0) — sjá [assets/samples/LICENSES.md](../../assets/samples/LICENSES.md).

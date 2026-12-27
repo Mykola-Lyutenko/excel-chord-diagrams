@@ -2,7 +2,7 @@
 
 **[Українська (головна)](../../README.md)** | **[English](README.en.md)** | **Runasimi** | [Llapa 85 simikuna](../../README.md)
 
-Huk Microsoft Excel yapaymi akordi qillqayta, qatipaykunata, taki rikch'ay chimpukunatapas **sildakuna ukhupi chiqaqta churasqa akordi siq'ikunaman** t'ikran — sapaq **100% Wikturyal Achka Suyu PDF Istuyuyuq** (mana rastirisasyun, mana JPEG pantaykuna, mana sirwidur munasqa), **85 rikch'ay simikunayuq**, **kikinmanta musuqyachiyniyuq** ima.
+Huk Microsoft Excel yapaymi akordi qillqayta, qatipaykunata, taki rikch'ay chimpukunatapas **sildakuna ukhupi chiqaqta churasqa akordi siq'ikunaman** t'ikran — sapaq **100% Wikturyal Achka Suyu PDF Istuyuyuq** (mana rastirisasyun, mana JPEG pantaykuna, mana sirwidur munasqa), chiqap uyariypaq hinallataq **WAV / MP3 / MIDI** hawaman hurqunapaq ukhupi **Uyarina (Audio)** t'aqayuq, **85 rikch'ay simikunayuq**, **kikinmanta musuqyachiyniyuq** ima.
 
 ---
 
@@ -11,9 +11,11 @@ Huk Microsoft Excel yapaymi akordi qillqayta, qatipaykunata, taki rikch'ay chimp
 - **Sildakuna ukhupi chiqaqta churasqa**: siq'ikunaqa sildakuna ukhupi qillqata rantin (`LocalImage` / *Place in Cell*) kikinmanta OOXML yanapakuyniyuq.
 - **Iskay ñanniyuq Qillqay ⇄ Siq'i**: qallariy qillqa, akllasqa ruk'ana churaykuna, wichq'aykuna, waqachina, t'uqyay allichaypas siq'ip `altText` nisqanpi waqaychasqam — hayk'aqpas qillqaman kutichiy, siq'ikunata chiqaqta tunu t'ikray utaq ruk'ana churaykunata tikray.
 - **15 waqachinakuna + munasqa t'uqyay allichaykuna**: 6/7/8 watuyuq kitarakuna, guitalele, ukulele, mandulina, 4/5 watuyuq banjo, 4/5 watuyuq bahu, domra, balalaika, 2 uktawayuq piyanu ima. Sapa watuta sapallan allichay utaq llapa t'uqyay allichayta ±½ tunu kuyuchiy.
-- **Tukuy t'ikray allinchay (Viterbi alquritmu)**: huk qatipaypi aswan llamp'u ruk'ana qatipayta akllan (huk silda ukhupi hinallataq siq'ipi qaylla sildakunapipas), qallariy akorditapas churaspa.
+- **Tukuy t'ikray allinchay (Viterbi alquritmu)**: llapa akllasqa suyupi aswan llamp'u ruk'ana qatipayta akllan, llamk'achkaq rikch'ay simip ñawiriy ñanninman hina (LTR / RTL), qallariy akorditapas churaspa.
+- **6 kaq watupi Hatun Ruk'ana (`0`)**: munayllapaq (qallariymanta kichasqa) 6 watuyuq kitara sumaq ruk'ana churaykunapaq 6 kaq watupi kunka hawanpi hatun ruk'anawan hap'iy (ahinataq `D/F#`: `6→0`, `5–4` kichasqa, `3→1`, `2→3`, `1→2`).
 - **Slash akordikunapaq chiqa bahu nuta**: `C/G`, `D/F#`, `Am/F#` nisqakunapi bahu nutaqa chiqapuni aswan ura waqaq t'uqyaymi.
-- **Kutipakuykuna, voltakuna, codakuna, segno ima**: sut'i wikturyal chimpukuna (`|:`, `:|`, `:|:`, `x2`, `[1.]`, `[2.]`, `Segno`, `Coda`, `To Coda`, `D.S.`, `D.C.`, `Fine`). Hawa chimpuyuq siq'ikunaqa kikinmanta hatunyanku, qaylla akordikunataq ch'uya hawa k'itita chaskinku, llapa akordi siq'ikuna kaqlla sayayniyuq kananpaq.
+- **Kutipakuykuna, voltakuna, codakuna, segno ima**: sut'i wikturyal chimpukuna (`|:`, `:|`, `:|:`, `x2`, `[1.]`, `[2.]`, `[1-2.]`, `[3.]`, `Segno`, `Coda`, `To Coda`, `D.S.`, `D.S. con rep.`, `D.C.`, `D.C. con rep.`, `Fine`). Hawa chimpuyuq siq'ikunaqa kikinmanta hatunyanku, qaylla akordikunataq ch'uya hawa k'itita chaskinku, llapa akordi siq'ikuna kaqlla sayayniyuq kananpaq.
+- **Uyarina pukllaywan hawaman hurquywan (Uyarina / Audio t'aqa)**: akllasqa Excel sildakunata (`1 cell = 1 measure`) llapa kutipakuykunata p'itaykunatapas yupaychaspa waqachin, 10 ukhupi 48 kHz istudyu qillqa muyukunawan, t'uqyay k'aspichayuq waqachina rikch'aykunawan (*strum*, *fingerpicking*, *single hit*, *arpeggio*), piyanu rikch'aykunawan (*chord*, *arpeggio*, *broken chord* huk kuti utaq kutipakuq), allichana kumpas chimpukunawan akordi unaykunawan, 3 sampliyuq utqaylla rikch'aykunawan, hinallataq mana llikayuq hawaman hurquy **WAV (16/24-bit)**, **MP3**, **MIDI** nisqakunaman.
 - **100% Wikturyal Achka Suyu PDF Istuyu**: raphimanta raphiman kawsaq qhawariy, 0% rastir/JPEG q'upa, **achka Excel suyukunata** huk raphiman utaq sapaq raphikunaman yapay, **suyukunata huknin hukninman hina chiqanchay** utaq raphi patakunaman, llapa ISO / US / ANSI / ARCH rikch'aykuna, akllasqaman tupachisqa raphi sayay, munasqa chaqrusqa rikch'aykuna, 4 lawniyuq patakuna, silda saywakunapas.
 - **85 rikch'ay simikuna**: kikinmanta **Excel simita**, **sistima (OS) simita** qatin, utaq **makiwan** akllay (mana yanapasqa simikunapaqqa kikinmanta Inlis simiman kutin).
 - **Kikinmanta musuqyachiy**: qhipapi `version.json` qhawaspa huk ñit'iyllawan musuqyachiykunata churan (utaq manifiestu tikrakuptin qhipa churaqman t'inkita qun).
@@ -58,6 +60,7 @@ Mana Node.js, llaqta sirwidur, nitaq kamachiq hayñikuna munasqachu.
 2. **Chord Diagrams** llamk'ana t'aqata kicharispa waqachinaykita t'uqyay allichaynitapas akllay.
 3. Sildakunata utaq llapa qillqata akllay (`INTRO`, `VERSE` hina sapsi umalliqkunaqa kikinmanta saqisqam) hinaspa **Akllasqata siq'ikunaman t'ikray** ñit'iy.
 4. Mayqin akordi sildatapas ñit'iy **Silda Qhawaq** nisqapi ruk'ana churaykunata tikranaykipaq, akllasqata tunu t'ikranaykipaq (`-2`, `-1`, `+1`, `+2`), utaq **Wikturyal PDF Istuyu** kicharinaykipaq.
+5. Akllasqa suyuta uyarinaykipaq **Audio** t'aqaman yaykuy, rasgiyu, fingerpicking utaq piyanu yanapayta akllay, kumpas chimpukunata sapa silda akordi unaykunatapas allichay, hinaspa **WAV**, **MP3**, utaq **MIDI** nisqaman hurquy.
 
 ---
 
@@ -70,6 +73,7 @@ Mana Node.js, llaqta sirwidur, nitaq kamachiq hayñikuna munasqachu.
 | `Am`, `C`, `G7`, `Cmaj9`, `Dsus4`, `F#m7b5`, `Bdim7` | Huklla akordi (Tiqsimuyuntin `B`/`Bb` sapsim; Iwrupa `H`/`B` Allichaykunapi) |
 | `D/F#`, `C/G`, `Cadd9/E`, `Am/G` | Slash akordi (bahu nutaqa chiqapuni aswan ura) |
 | `Am F C G` utaq `\| Am \| F \| C \| G \|` | Huk sildapi qatipay (`\|` p'akisqa kumpas siq'ita siq'in) |
+| `N.C.` / `%` (utaq `𝄎`) | Mana akordiyuq samay / Audio t'aqapi ñawpaq kumpasta kutipay |
 
 ### Kutipakuykuna, Voltakuna, Codakuna, Pusaypas (Tiqsimuyuntin Qillqay)
 
@@ -77,12 +81,12 @@ Mana Node.js, llaqta sirwidur, nitaq kamachiq hayñikuna munasqachu.
 | --- | --- |
 | `\|:` / `:\|` / `:\|:` | Qallariy / tukukuy / iskay kutipakuy siq'i |
 | `:\| x2` / `:\| ×3` / `:\| 4x` | Kutipakuy tukukuy yupayniyuq |
-| `[1.]`, `[2.]`, `[1-2.]`, `1. Am7` | Akordi hawapi volta k'aspicha |
+| `[1.]`, `[2.]`, `[1-2.]`, `[3.]`, `1. Am7` | Akordi hawapi volta k'aspicha (achka tukukuyniyuq ukhupi kaq voltakunapas) |
 | `Segno` utaq `𝄋` | Segno chimpu |
 | `Coda` utaq `𝄌` utaq `⊕` | Sutiyuq Coda chimpu |
 | `To Coda` / `al Coda` / `→ Coda` | Codaman p'itay willay |
-| `D.S.`, `D.S. al Coda`, `D.S. al Fine` | Segnoman kutiy |
-| `D.C.`, `D.C. al Coda`, `D.C. al Fine`, `Fine` | Qallariyman kutiy tukukuyninpas |
+| `D.S.`, `D.S. con rep.`, `D.S. al Coda`, `D.S. al Fine` | Segnoman kutiy (`con rep.` kutimuypi ukhupi kutipakuykunata wakmanta waqachin) |
+| `D.C.`, `D.C. con rep.`, `D.C. al Coda`, `D.C. al Fine`, `Fine` | Qallariyman kutiy (`con rep.` kutipakuykunayuq) tukukuyninpas |
 
 Chimpukunaqa **akordikunawan kuska** (`Segno |: Cmaj9 C`, `[1.] Am7`, `G/B :| x2`, `G/B (To Coda)`) hinallataq **sapallan sildakunapipas** (`Coda`, `D.S. al Coda`, `|:`) llamk'anku.
 
@@ -107,7 +111,7 @@ Chimpukunaqa **akordikunawan kuska** (`Segno |: Cmaj9 C`, `[1.] Am7`, `G/B :| x2
 | **Kitarakuna** | 6 Watuyuq Kitara (Standard, Eb, D, Drop D, Double Drop D, Drop C, DADGAD, Open G/D/E), 7 Watuyuq Klasika (Open G), 7 Watuyuq Iliktrika, 8 Watuyuq Kitara, Guitalele |
 | **Llaqta / Huch'uy** | Ukulele (High-G, Low-G, D-tuning, Baritone), Mandulina / 4 Watuyuq Domra, 4 Watuyuq Tenor Banjo / Bouzouki, 5 Watuyuq Banjo, 3 Watuyuq Domra, 3 Watuyuq Balalaika |
 | **Bahu** | 4 Watuyuq Bahu, 5 Watuyuq Bahu |
-| **Tikladukuna** | Piyanu / Sintitisadur (2 uktawayuq tikladu t'ikraykunawan kunka pusaywan) |
+| **Tikladukuna** | Piyanu / Sintitisadur (`C/F` nisqapi takyachisqa kuyuq 2 uktawayuq tikladu, 9 kaq ukhupi 5 nutakama 1 makiwan churaykuna, chiqap slash tikraykuna, kunka pusaypas) |
 
 Llamk'ana t'aqapipuni sapa watuta allichay utaq llapa t'uqyay allichayta ±½ tunu t'ikray.
 
@@ -131,6 +135,29 @@ Excel ukhupi PDF hurquyqa hinallataq *Microsoft Print to PDF* silda siq'ikunata 
   - **US sapsikuna**: `US Letter`, `Legal`, `Tabloid/Ledger`, `Half Letter`, `Junior Legal`, `Executive`, `Government Letter`, `Folio`, `ANSI A–E`, `ARCH A–E / E1`
   - **Munasqa chaqrusqa rikch'aykuna**: `mm / cm / in / pt`, achka raphikuna (`A4×3`), hukllachasqa raphikuna (`A4 + A5`), chaqrusqa sunqu siq'ikuna, sapa raphipaq allichaykunapas
 - **Patakuna, saywakuna, chiqanchaypas**: 4 lawniyuq patakuna, sapa t'aqapaq `3×3` raphi chiqanchay, saywakuna (mana saywayuq / ñañu silda siq'ikuna / Excel saywakuna / iskaynin).
+
+---
+
+## Uyarina Pukllaywan Hawaman Hurquywan (Audio T'aqa)
+
+Sapaq **Audio** t'aqaqa akllasqa Excel sildakunata waqachin (waqaychasqa chiqaq ruk'ana churaykunata t'uqyay allichaytapas llamk'achiq tikrasqa siq'ikunata, sapsi akordi qillqakunatapas) hinallataq uyarina willañiqikunata mana llikayuq mana sirwidurniyuq hunt'asqata hawaman hurqun:
+
+- **1 silda = 1 kumpas hinallataq taki rikch'ay kichariy**:
+  - Huk silda ukhupi achka akordikunaqa kumpasta kikinmanta kaqlla rakin, utaq sapa kumpaspaq munasqaman hina allichay atikun (ahinataq `3 + 1`, `2 + 2` rantinpi).
+  - Kikinmanta kicharin kutipakuykunata (`|: ... :|`, `xN`), achka tukukuyniyuq ukhupi kaq voltakunata (`[1-2.]`, `[1.]`, `[2.] :|`, `[3.]`), `Segno`, `Coda`, `To Coda`, `D.S.` / `D.S. con rep.`, `D.C.` / `D.C. con rep.`, `Fine`, samaykunata (`N.C.`), kumpas kutipakuy simile chimpukunatapas (`%`).
+  - Allichana kumpas chimpukunata (`4/4`, `3/4`, `2/4`, `6/8`, `12/8`, `5/4`, `7/8`, munasqa), utqaylla puriyta (`BPM`), mitrunumuta, kunan kumpas kawsaq k'anchachiytapas yanapan.
+- **T'uqyay k'aspichayuq waqachina rikch'aykuna**:
+  - **Rasgiyu (Strum)** — ukhupi wakichisqakuna hinallataq thatki-siq'i allichaq (`↓`, `↓s`, `↑`, `✕`, `B`, upallachiy).
+  - **Fingerpicking** — watu ruray matris allichaq (`1`, `2`, `3`, `B2`, `B`).
+  - **Huklla waqtay** utaq **Arpeggio** sapa akordi qallariyninpi (wichayman / urayman allichana muyuy pachanwan).
+- **Piyanu waqachiy rikch'aykuna**:
+  - **T'aqa akordi (Block chord)**, **Arpeggio**, utaq **P'akisqa akordi (Broken chord)** (kunka-matris allichaq).
+  - Sapa rikch'ayqa **sapa akordi qallariyninpi huk kutilla** waqan utaq **akllasqa ritmu unayniyuqpi kutipakun** (hunt'a, chawpi, tawa kaq, pusaq kaq, iñuyuq, kimsachasqa unaykuna).
+- **48 kHz istudyu qillqa muyukunawan allichana sampling utqayllawan**:
+  - 10 ukhupi 48 kHz istudyu qillqa muyukuna (asiruwan naylunwan akistika kitarakuna, iliktrika kitara, ukulele, bahu, hatun piyanu, iliktrika piyanu, arpa/t'ipisqa) + mana suyayniyuq yanapaq sintitisadur.
+  - **3 kawsaq sampling utqaylla rikch'aykuna**: **Auto** (`48 kHz` kikinmanta OS purichiqpa sistima utqayllanman kutiywan), **Sistima**, **Makiwan** (OS uyarina purichiq mañasqa utqayllata mana chaskiptin sistima utqayllaman allin kutiywan).
+- **Mana llikayuq uyarina willañiqi hurquy**:
+  - Huk ñit'iyllawan hurquy **WAV** (`16-bit` / `24-bit PCM` akllana sampling utqayllawan), **MP3** (`128 / 192 / 256 / 320 kbps`), hinallataq **MIDI** (`.mid`) nisqakunaman.
 
 ---
 
@@ -163,8 +190,8 @@ npm run build:pages   # GitHub Pages mayt'uta + manifest.xml + version.json rura
 2. Tag churaspa tanqay `ExcelChordDiagrams-Setup-win.exe`, `ExcelChordDiagrams-Installer-macos.dmg`, `manifest.xml`, `SHA256SUMS.txt` nisqakunata **GitHub Releases** nisqapi ruraspa yapaykunanpaq:
 
 ```bash
-git tag v1.1.0
-git push origin v1.1.0
+git tag v1.3.1
+git push origin v1.3.1
 ```
 
 ---
@@ -173,3 +200,4 @@ git push origin v1.1.0
 
 Kudigu: [MIT License](../../LICENSE).
 PDF ukhupi qillqakuna (`Liberation Sans`): [SIL Open Font License 1.1](../../assets/fonts/OFL.txt).
+Istudyu uyarina qillqa muyukuna: CC0 1.0 Public Domain hinallataq `jlearman.jRhodes3c` (CC BY 4.0) — qhaway [assets/samples/LICENSES.md](../../assets/samples/LICENSES.md).

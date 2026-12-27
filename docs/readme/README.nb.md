@@ -2,7 +2,7 @@
 
 **[Українська (головна)](../../README.md)** | **[English](README.en.md)** | **Norsk** | [Alle 85 språk](../../README.md)
 
-Et tillegg for Microsoft Excel som konverterer akkordnotasjon, akkordprogresjoner og musikalske formtegn til **akkorddiagrammer innebygd direkte i cellene** — med et frittstående **100 % vektorbasert PDF-studio for flere områder** (null rasterisering, null JPEG-artefakter, ingen server), **85 grensesnittspråk** og **auto-oppdatering**.
+Et tillegg for Microsoft Excel som konverterer akkordnotasjon, akkordprogresjoner og musikalske formtegn til **akkorddiagrammer innebygd direkte i cellene** — med et frittstående **100 % vektorbasert PDF-studio for flere områder** (null rasterisering, null JPEG-artefakter, ingen server), en innebygd **Lyd-fane** for realistisk avspilling og eksport til **WAV / MP3 / MIDI**, **85 grensesnittspråk** og **auto-oppdatering**.
 
 ---
 
@@ -11,9 +11,11 @@ Et tillegg for Microsoft Excel som konverterer akkordnotasjon, akkordprogresjone
 - **Innebygd direkte i celler**: diagrammer erstatter tekst inne i cellene (`LocalImage` / *Plasser i celle*) med automatisk OOXML-reserveløsning.
 - **Toveis notasjon ⇄ diagram**: originaltekst, valgte grep, låser, instrument og stemming lagres i bildets `altText` — tilbakestill til tekst, transponer diagrammer direkte eller bytt grep når som helst.
 - **15 instrumenter + egendefinerte stemminger**: 6-, 7- og 8-strengs gitarer, guitalele, ukulele, mandolin, 4- og 5-strengs banjo, 4- og 5-strengs bass, domra, balalaika og 2-oktavs piano. Juster hver streng enkeltvis eller flytt hele stemmingen med ±½ tone.
-- **Global overgangsoptimalisering (Viterbi-algoritme)**: velger den smidigste fingersettingsrekken gjennom hele progresjonen (inne i en celle og på tvers av naboceller på en rad), inkludert åpningsakkorden.
+- **Global overgangsoptimalisering (Viterbi-algoritme)**: velger den smidigste fingersettingsrekken gjennom hele det merkede området i leseretningen til det aktive grensesnittspråket (LTR / RTL), inkludert åpningsakkorden.
+- **Tommel (`0`) på 6. streng**: valgfritt (aktivert som standard) tommelgrep over gripebrettet på 6. streng for ergonomiske 6-strengs gitargrep (f.eks. `D/F#`: `6→0`, `5–4` åpne, `3→1`, `2→3`, `1→2`).
 - **Streng basstone for skråstrekakkorder**: i `C/G`, `D/F#`, `Am/F#` er basstonen garantert den laveste klingende tonen.
-- **Repriser, volter, coda og segno**: skarpe vektortegn (`|:`, `:|`, `:|:`, `x2`, `[1.]`, `[2.]`, `Segno`, `Coda`, `To Coda`, `D.S.`, `D.C.`, `Fine`). Rader med topptegn utvides automatisk og naboakkorder får gjennomsiktig toppmargin slik at alle akkordrutenett beholder identisk størrelse.
+- **Repriser, volter, coda og segno**: skarpe vektortegn (`|:`, `:|`, `:|:`, `x2`, `[1.]`, `[2.]`, `[1-2.]`, `[3.]`, `Segno`, `Coda`, `To Coda`, `D.S.`, `D.S. con rep.`, `D.C.`, `D.C. con rep.`, `Fine`). Rader med topptegn utvides automatisk og naboakkorder får gjennomsiktig toppmargin slik at alle akkordrutenett beholder identisk størrelse.
+- **Lydavspilling og eksport (Lyd-fanen)**: spiller av merkede Excel-celler (`1 cell = 1 measure`) og følger alle repriser og hopp, med 10 innebygde 48 kHz-studiolydbanker, spillestiler for strengeinstrumenter (*strum*, *fingerpicking*, *single hit*, *arpeggio*), pianostiler (*chord*, *arpeggio*, *broken chord* én gang eller gjentatt), konfigurerbare taktarter og akkordvarigheter, 3 samplingsfrekvensmoduser og frakoblet eksport til **WAV (16/24-bit)**, **MP3** og **MIDI**.
 - **100 % vektorbasert PDF-studio (flere områder)**: direkte side-for-side forhåndsvisning, 0 % raster-/JPEG-støy, legg til **flere Excel-områder** på samme eller separate ark, **juster områder i forhold til hverandre** eller sidemarger, alle ISO / US / ANSI / ARCH-formater, arkstørrelse tilpasset merking, egendefinerte og kombinerte formater, 4-siders marger og cellekantlinjer.
 - **85 grensesnittspråk**: følg automatisk **Excel-språk**, **OS-språk** eller velg **manuelt** (automatisk engelsk reserveløsning for språk som ikke støttes).
 - **Auto-oppdatering**: sjekker `version.json` i bakgrunnen og installerer oppdateringer med ett klikk (eller lenker til nyeste installasjonsprogram når manifestet endres).
@@ -58,6 +60,7 @@ Ingen Node.js, lokal server eller administratorrettigheter kreves.
 2. Åpne oppgaveruten **Chord Diagrams** og velg instrument og stemming.
 3. Merk cellene eller hele akkordarket (vanlige overskrifter som `INTRO` eller `VERSE` ignoreres automatisk) og klikk **Konverter merking til diagrammer**.
 4. Klikk på en hvilken som helst akkordcelle for å bytte grep i **Celleinspektør**, transponere merkingen (`-2`, `-1`, `+1`, `+2`) eller åpne **Vektor-PDF-studio**.
+5. Bytt til **Lyd**-fanen for å lytte til det merkede området, velge klimpring, fingerspill eller pianoakkompagnement, justere taktart og akkordvarighet per celle, og eksportere til **WAV**, **MP3** eller **MIDI**.
 
 ---
 
@@ -70,6 +73,7 @@ Ingen Node.js, lokal server eller administratorrettigheter kreves.
 | `Am`, `C`, `G7`, `Cmaj9`, `Dsus4`, `F#m7b5`, `Bdim7` | Enkeltakkord (internasjonal `B`/`Bb` som standard; europeisk `H`/`B` i Innstillinger) |
 | `D/F#`, `C/G`, `Cadd9/E`, `Am/G` | Skråstrekakkord (basstone alltid lavest) |
 | `Am F C G` eller `\| Am \| F \| C \| G \|` | Progresjon i én celle (`\|` tegner en stiplet taktstrek) |
+| `N.C.` / `%` (eller `𝄎`) | Pause uten akkord / gjenta forrige takt i Lyd-fanen |
 
 ### Repriser, volter, coda og navigering (internasjonal notasjon)
 
@@ -77,12 +81,12 @@ Ingen Node.js, lokal server eller administratorrettigheter kreves.
 | --- | --- |
 | `\|:` / `:\|` / `:\|:` | Start- / slutt- / dobbelt reprisetegn |
 | `:\| x2` / `:\| ×3` / `:\| 4x` | Sluttreprise med antall gjentakelser |
-| `[1.]`, `[2.]`, `[1-2.]`, `1. Am7` | Voltaklamme over akkord |
+| `[1.]`, `[2.]`, `[1-2.]`, `[3.]`, `1. Am7` | Voltaklamme over akkord (inkludert flerslutt- og nestede volter) |
 | `Segno` eller `𝄋` | Segno-tegn |
 | `Coda` eller `𝄌` eller `⊕` | Coda-tegn med etikett |
 | `To Coda` / `al Coda` / `→ Coda` | Hopp til Coda |
-| `D.S.`, `D.S. al Coda`, `D.S. al Fine` | Tilbake til Segno |
-| `D.C.`, `D.C. al Coda`, `D.C. al Fine`, `Fine` | Tilbake til start og slutt |
+| `D.S.`, `D.S. con rep.`, `D.S. al Coda`, `D.S. al Fine` | Tilbake til Segno (`con rep.` spiller indre repriser på nytt ved retur) |
+| `D.C.`, `D.C. con rep.`, `D.C. al Coda`, `D.C. al Fine`, `Fine` | Tilbake til start (`con rep.` med repriser) og slutt |
 
 Tegnene fungerer både **sammen med akkorder** (`Segno |: Cmaj9 C`, `[1.] Am7`, `G/B :| x2`, `G/B (To Coda)`) og i **frittstående celler** (`Coda`, `D.S. al Coda`, `|:`).
 
@@ -107,7 +111,7 @@ Tegnene fungerer både **sammen med akkorder** (`Segno |: Cmaj9 C`, `[1.] Am7`, 
 | **Gitarer** | 6-strengs gitar (Standard, Eb, D, Drop D, Double Drop D, Drop C, DADGAD, Open G/D/E), 7-strengs klassisk (Open G), 7-strengs elektrisk, 8-strengs gitar, guitalele |
 | **Folk / mindre instrumenter** | Ukulele (High-G, Low-G, D-stemming, baryton), mandolin / 4-strengs domra, 4-strengs tenorbanjo / bouzouki, 5-strengs banjo, 3-strengs domra, 3-strengs balalaika |
 | **Bass** | 4-strengs bass, 5-strengs bass |
-| **Tangenter** | Piano / synth (2-oktavs klaviatur med omvendinger og stemmeføring) |
+| **Tangenter** | Piano / synth (flytende `C/F`-forankret 2-oktavs klaviatur, énhåndsgrep opptil 5 toner innenfor en none, ekte skråstrek-omvendinger og stemmeføring) |
 
 Stem enkeltstrenger eller transponer hele stemmingen med ±½ tone direkte i oppgaveruten.
 
@@ -131,6 +135,29 @@ Excels innebygde PDF-eksport og *Microsoft Print to PDF* komprimerer cellebilder
   - **US-standarder**: `US Letter`, `Legal`, `Tabloid/Ledger`, `Half Letter`, `Junior Legal`, `Executive`, `Government Letter`, `Folio`, `ANSI A–E`, `ARCH A–E / E1`
   - **Egendefinerte og kombinerte formater**: `mm / cm / in / pt`, flislagte ark (`A4×3`), sammenslåtte ark (`A4 + A5`), blandede akser og sidevise overstyringer
 - **Marger, kantlinjer og justering**: 4-siders marger, `3×3` sidejustering per blokk, kantlinjer (ingen / diskret rutenett / Excel-kantlinjer / begge).
+
+---
+
+## Lydavspilling og eksport (Lyd-fanen)
+
+Den dedikerte **Lyd**-fanen spiller av merkede Excel-celler (både konverterte diagrammer med eksakte lagrede grep og stemming, og ren akkordtekst) og eksporterer lydfiler helt frakoblet uten server:
+
+- **1 celle = 1 takt og utfolding av musikalsk form**:
+  - Flere akkorder i én celle deler takten likt som standard, eller kan tilpasses per takt (f.eks. `3 + 1` i stedet for `2 + 2`).
+  - Folder automatisk ut repriser (`|: ... :|`, `xN`), flerslutt- og nestede volter (`[1-2.]`, `[1.]`, `[2.] :|`, `[3.]`), `Segno`, `Coda`, `To Coda`, `D.S.` / `D.S. con rep.`, `D.C.` / `D.C. con rep.`, `Fine`, pauser (`N.C.`) og takt-gjentakelser (`%`).
+  - Støtter konfigurerbare taktarter (`4/4`, `3/4`, `2/4`, `6/8`, `12/8`, `5/4`, `7/8`, egendefinert), tempo (`BPM`), metronom og direkte utheving av gjeldende takt.
+- **Spillestiler for strengeinstrumenter**:
+  - **Klimpring (Strum)** — innebygde forhåndsinnstillinger og trinn-rutenettredigering (`↓`, `↓s`, `↑`, `✕`, `B`, demping).
+  - **Fingerspill (Fingerpicking)** — matriseredigering for strengeroller (`1`, `2`, `3`, `B2`, `B`).
+  - **Enkeltslag (Single hit)** eller **Arpeggio** i starten av hver akkord (opp / ned med konfigurerbar rulletid).
+- **Spillestiler for piano**:
+  - **Blokkakkord**, **Arpeggio** eller **Brutt akkord** (stemmematriseredigering).
+  - Hver modus spilles enten **én gang i starten av hver akkord** eller **gjentas med valgt rytmisk varighet** (hel-, halv-, fjerdedels-, åttendedels-, punkterte og triolvarigheter).
+- **48 kHz studiolydprøver og konfigurerbar samplingsfrekvens**:
+  - 10 innebygde 48 kHz studiolydbanker (akustisk stålstrengs- og nylonstrengsgitar, elektrisk gitar, ukulele, bass, flygel, elpiano, harpe/plukkede instrumenter) + reservesynthesizer uten forsinkelse.
+  - **3 direkte samplingsfrekvensmoduser**: **Auto** (`48 kHz` med automatisk tilbakefall til operativsystemdriverens systemfrekvens), **System** og **Manuell** (med trygt tilbakefall til systemfrekvensen hvis lydkortdriveren avviser den forespurte frekvensen).
+- **Frakoblet eksport av lydfiler**:
+  - Eksport med ett klikk til **WAV** (`16-bit` / `24-bit PCM` med valgfri samplingsfrekvens), **MP3** (`128 / 192 / 256 / 320 kbps`) og **MIDI** (`.mid`).
 
 ---
 
@@ -163,8 +190,8 @@ npm run build:pages   # Bygg statisk GitHub Pages-pakke + manifest.xml + version
 2. Tagg og push for å bygge og legge ved `ExcelChordDiagrams-Setup-win.exe`, `ExcelChordDiagrams-Installer-macos.dmg`, `manifest.xml` og `SHA256SUMS.txt` til **GitHub Releases**:
 
 ```bash
-git tag v1.1.0
-git push origin v1.1.0
+git tag v1.3.1
+git push origin v1.3.1
 ```
 
 ---
@@ -173,3 +200,4 @@ git push origin v1.1.0
 
 Kode: [MIT-lisens](../../LICENSE).
 Innebygde PDF-skrifter (`Liberation Sans`): [SIL Open Font License 1.1](../../assets/fonts/OFL.txt).
+Studiolydprøver: CC0 1.0 Public Domain & `jlearman.jRhodes3c` (CC BY 4.0) — se [assets/samples/LICENSES.md](../../assets/samples/LICENSES.md).

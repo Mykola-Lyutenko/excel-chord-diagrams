@@ -2,7 +2,7 @@
 
 **[Українська (головна)](../../README.md)** | **[English](README.en.md)** | **Deutsch** | [Alle 85 Sprachen](../../README.md)
 
-Ein Microsoft-Excel-Add-in, das Akkordnotation, Akkordfolgen und musikalische Formzeichen in **direkt in Zellen eingebettete Akkorddiagramme** umwandelt — mit einem eigenständigen **100% Vektor-PDF-Studio für mehrere Bereiche** (ohne Rasterung, ohne JPEG-Artefakte, ohne Backend), **85 Oberflächensprachen** und **Auto-Update**.
+Ein Microsoft-Excel-Add-in, das Akkordnotation, Akkordfolgen und musikalische Formzeichen in **direkt in Zellen eingebettete Akkorddiagramme** umwandelt — mit einem eigenständigen **100% Vektor-PDF-Studio für mehrere Bereiche** (ohne Rasterung, ohne JPEG-Artefakte, ohne Backend), einer integrierten **Audio-Registerkarte** für realistische Wiedergabe und **WAV / MP3 / MIDI**-Export, **85 Oberflächensprachen** und **Auto-Update**.
 
 ---
 
@@ -11,9 +11,11 @@ Ein Microsoft-Excel-Add-in, das Akkordnotation, Akkordfolgen und musikalische Fo
 - **Direkt in Zellen eingebettet**: Diagramme ersetzen den Text innerhalb der Zellen (`LocalImage` / *In Zelle platzieren*) mit automatischem OOXML-Fallback.
 - **Zwei-Wege-Umwandlung Notation ⇄ Diagramm**: Originaltext, gewählte Voicings, Sperren, Instrument und Stimmung werden im `altText` des Bildes gespeichert — jederzeit in Text zurückwandeln, Diagramme direkt transponieren oder Voicings wechseln.
 - **15 Instrumente + eigene Stimmungen**: 6/7/8-saitige Gitarren, Guitalele, Ukulele, Mandoline, 4/5-saitiges Banjo, 4/5-saitiger Bass, Domra, Balalaika und 2-Oktaven-Klavier. Jede Saite einzeln bearbeiten oder die gesamte Stimmung um ±½ Ton verschieben.
-- **Globale Übergangsoptimierung (Viterbi-Algorithmus)**: wählt die flüssigste Griffsequenz über eine Akkordfolge hinweg (innerhalb einer Zelle und über Nachbarzellen in einer Zeile), einschließlich des Anfangsakkords.
+- **Globale Übergangsoptimierung (Viterbi-Algorithmus)**: wählt die flüssigste Griffsequenz über den gesamten ausgewählten Bereich hinweg in der Leserichtung der aktiven Oberflächensprache (LTR / RTL), einschließlich des Anfangsakkords.
+- **Daumen (`0`) auf der 6. Saite**: optionaler (standardmäßig aktivierter) Daumengriff über das Griffbrett auf der 6. Saite für ergonomische 6-saitige Gitarren-Voicings (z. B. `D/F#`: `6→0`, `5–4` leer, `3→1`, `2→3`, `1→2`).
 - **Strikter Basston bei Slash-Akkorden**: Bei `C/G`, `D/F#`, `Am/F#` ist garantiert der Basston der tiefste klingende Ton.
-- **Wiederholungen, Volten, Codas und Segno**: gestochen scharfe Vektorzeichen (`|:`, `:|`, `:|:`, `x2`, `[1.]`, `[2.]`, `Segno`, `Coda`, `To Coda`, `D.S.`, `D.C.`, `Fine`). Zeilen mit oberen Zeichen erweitern sich automatisch und Nachbarakkorde erhalten transparenten oberen Abstand, damit alle Akkordgitter exakt gleich groß bleiben.
+- **Wiederholungen, Volten, Codas und Segno**: gestochen scharfe Vektorzeichen (`|:`, `:|`, `:|:`, `x2`, `[1.]`, `[2.]`, `[1-2.]`, `[3.]`, `Segno`, `Coda`, `To Coda`, `D.S.`, `D.S. con rep.`, `D.C.`, `D.C. con rep.`, `Fine`). Zeilen mit oberen Zeichen erweitern sich automatisch und Nachbarakkorde erhalten transparenten oberen Abstand, damit alle Akkordgitter exakt gleich groß bleiben.
+- **Audiowiedergabe & -export (Audio-Tab)**: spielt ausgewählte Excel-Zellen (`1 cell = 1 measure`) unter Berücksichtigung aller Wiederholungen und Sprünge ab — mit 10 integrierten 48 kHz-Studio-Sample-Bänken, Spielweisen für Zupf-/Saiteninstrumente (*Strum*, *Fingerpicking*, *Single Hit*, *Arpeggio*), Klavierstilen (*Chord*, *Arpeggio*, *Broken Chord* einmalig oder wiederholend), konfigurierbaren Taktarten und Akkorddauern, 3 Abtastraten-Modi sowie Offline-Export nach **WAV (16/24-bit)**, **MP3** und **MIDI**.
 - **100% Vektor-PDF-Studio (Mehrbereich)**: seitenweise Live-Vorschau, 0% Raster-/JPEG-Rauschen, **mehrere Excel-Bereiche** auf dieselbe oder separate Seiten setzen, **Bereiche relativ zueinander** oder an Seitenrändern ausrichten, alle ISO / US / ANSI / ARCH-Formate, Seitengröße an Auswahl anpassen, benutzerdefinierte & kombinierte Formate, 4-seitige Ränder und Zellrahmen.
 - **85 Oberflächensprachen**: automatisch der **Excel-Sprache** oder **Systemsprache** folgen oder **manuell** wählen (automatischer Englisch-Fallback für nicht unterstützte Sprachen).
 - **Auto-Update**: prüft `version.json` im Hintergrund und wendet Updates mit einem Klick an (oder verlinkt bei Manifest-Änderungen direkt auf den neuesten Installer).
@@ -58,6 +60,7 @@ Kein Node.js, kein lokaler Server und keine Administratorrechte erforderlich.
 2. Öffnen Sie den Aufgabenbereich **Chord Diagrams** und wählen Sie Instrument und Stimmung.
 3. Markieren Sie die Zellen oder das gesamte Leadsheet (einfache Überschriften wie `INTRO` oder `VERSE` werden automatisch ignoriert) und klicken Sie auf **Auswahl in Diagramme umwandeln**.
 4. Klicken Sie auf eine beliebige Akkordzelle, um im **Zelleninspektor** Voicings zu wechseln, die Auswahl zu transponieren (`-2`, `-1`, `+1`, `+2`) oder das **Vektor-PDF-Studio** zu öffnen.
+5. Wechseln Sie zur Registerkarte **Audio**, um den ausgewählten Bereich anzuhören, Anschlags-, Zupf- oder Klavierbegleitung auszuwählen, Taktart und Akkorddauern pro Zelle anzupassen und nach **WAV**, **MP3** oder **MIDI** zu exportieren.
 
 ---
 
@@ -70,6 +73,7 @@ Kein Node.js, kein lokaler Server und keine Administratorrechte erforderlich.
 | `Am`, `C`, `G7`, `Cmaj9`, `Dsus4`, `F#m7b5`, `Bdim7` | Einzelner Akkord (Standard: International `B`/`Bb`; Europäisch `H`/`B` in den Einstellungen) |
 | `D/F#`, `C/G`, `Cadd9/E`, `Am/G` | Slash-Akkord (Basston strikt als tiefster Ton) |
 | `Am F C G` oder `\| Am \| F \| C \| G \|` | Akkordfolge in einer Zelle (`\|` zeichnet einen gestrichelten Taktstrich) |
+| `N.C.` / `%` (oder `𝄎`) | Pause ohne Akkord / vorherigen Takt im Audio-Tab wiederholen |
 
 ### Wiederholungen, Volten, Codas & Navigation (Internationale Notation)
 
@@ -77,12 +81,12 @@ Kein Node.js, kein lokaler Server und keine Administratorrechte erforderlich.
 | --- | --- |
 | `\|:` / `:\|` / `:\|:` | Wiederholungszeichen Anfang / Ende / doppelt |
 | `:\| x2` / `:\| ×3` / `:\| 4x` | Wiederholungsende mit Wiederholungszahl |
-| `[1.]`, `[2.]`, `[1-2.]`, `1. Am7` | Voltenklammer über dem Akkord |
+| `[1.]`, `[2.]`, `[1-2.]`, `[3.]`, `1. Am7` | Voltenklammer über dem Akkord (einschließlich Mehrfachendungen und verschachtelter Volten) |
 | `Segno` oder `𝄋` | Segno-Zeichen |
 | `Coda` oder `𝄌` oder `⊕` | Coda-Zeichen mit Beschriftung |
 | `To Coda` / `al Coda` / `→ Coda` | Sprung zur Coda |
-| `D.S.`, `D.S. al Coda`, `D.S. al Fine` | Rücksprung zum Segno |
-| `D.C.`, `D.C. al Coda`, `D.C. al Fine`, `Fine` | Rücksprung zum Anfang und Schluss |
+| `D.S.`, `D.S. con rep.`, `D.S. al Coda`, `D.S. al Fine` | Rücksprung zum Segno (`con rep.` spielt innere Wiederholungen beim Rücksprung erneut) |
+| `D.C.`, `D.C. con rep.`, `D.C. al Coda`, `D.C. al Fine`, `Fine` | Rücksprung zum Anfang (`con rep.` mit Wiederholungen) und Schluss |
 
 Zeichen funktionieren sowohl **neben Akkorden** (`Segno |: Cmaj9 C`, `[1.] Am7`, `G/B :| x2`, `G/B (To Coda)`) als auch in **eigenständigen Zellen** (`Coda`, `D.S. al Coda`, `|:`).
 
@@ -107,7 +111,7 @@ Zeichen funktionieren sowohl **neben Akkorden** (`Segno |: Cmaj9 C`, `[1.] Am7`,
 | **Gitarren** | 6-saitige Gitarre (Standard, Eb, D, Drop D, Double Drop D, Drop C, DADGAD, Open G/D/E), 7-saitige Konzertgitarre (Open G), 7-saitige E-Gitarre, 8-saitige Gitarre, Guitalele |
 | **Folk / Klein** | Ukulele (High-G, Low-G, D-Stimmung, Bariton), Mandoline / 4-saitige Domra, 4-saitiges Tenorbanjo / Bouzouki, 5-saitiges Banjo, 3-saitige Domra, 3-saitige Balalaika |
 | **Bass** | 4-saitiger Bass, 5-saitiger Bass |
-| **Tasteninstrumente** | Klavier / Synth (2-Oktaven-Tastatur mit Umkehrungen und Stimmführung) |
+| **Tasteninstrumente** | Klavier / Synth (schwebende, an `C/F` verankerte 2-Oktaven-Tastatur, einhändige Voicings bis zu 5 Tönen innerhalb einer None, echte Slash-Umkehrungen und Stimmführung) |
 
 Stimmen Sie einzelne Saiten oder transponieren Sie die gesamte Stimmung um ±½ Ton direkt im Aufgabenbereich.
 
@@ -131,6 +135,29 @@ Das **Vektor-PDF-Studio** erstellt **100% Vektor-PDFs** direkt aus SVG-Primitive
   - **US-Standards**: `US Letter`, `Legal`, `Tabloid/Ledger`, `Half Letter`, `Junior Legal`, `Executive`, `Government Letter`, `Folio`, `ANSI A–E`, `ARCH A–E / E1`
   - **Benutzerdefinierte & kombinierte Formate**: `mm / cm / in / pt`, mehrteilige Bögen (`A4×3`), verbundene Bögen (`A4 + A5`), gemischte Achsen und seitenspezifische Überschreibungen
 - **Ränder, Rahmen & Ausrichtung**: 4-seitige Ränder, `3×3`-Ausrichtung pro Block auf der Seite, Rahmen (keine / dezentes Gitternetz / Excel-Rahmen / beides).
+
+---
+
+## Audiowiedergabe & -export (Audio-Tab)
+
+Die eigene Registerkarte **Audio** gibt ausgewählte Excel-Zellen wieder (sowohl umgewandelte Diagramme mit exakt gespeicherten Voicings und Stimmung als auch reinen Akkordtext) und exportiert Audiodateien vollständig offline ohne Backend:
+
+- **1 Zelle = 1 Takt & Auflösung musikalischer Formen**:
+  - Mehrere Akkorde in einer Zelle teilen den Takt standardmäßig gleichmäßig auf oder lassen sich taktweise anpassen (z. B. `3 + 1` statt `2 + 2`).
+  - Löst automatisch Wiederholungen (`|: ... :|`, `xN`), Mehrfachendungen und verschachtelte Volten (`[1-2.]`, `[1.]`, `[2.] :|`, `[3.]`), `Segno`, `Coda`, `To Coda`, `D.S.` / `D.S. con rep.`, `D.C.` / `D.C. con rep.`, `Fine`, Pausen (`N.C.`) und Faulenzer/Taktwiederholungen (`%`) auf.
+  - Unterstützt konfigurierbare Taktarten (`4/4`, `3/4`, `2/4`, `6/8`, `12/8`, `5/4`, `7/8`, benutzerdefiniert), Tempo (`BPM`), Metronom und Live-Hervorhebung des aktuellen Taktes.
+- **Spielweisen für Bundinstrumente**:
+  - **Strum** — integrierte Voreinstellungen und Schritt-Raster-Editor (`↓`, `↓s`, `↑`, `✕`, `B`, Abdämpfen).
+  - **Fingerpicking** — Saitenrollen-Matrixeditor (`1`, `2`, `3`, `B2`, `B`).
+  - **Single Hit** oder **Arpeggio** zu Beginn jedes Akkords (aufwärts / abwärts mit einstellbarem Roll-Timing).
+- **Spielweisen für Klavier**:
+  - **Blockakkord**, **Arpeggio** oder **Gebrochener Akkord** (Stimmenmatrix-Editor).
+  - Jeder Modus spielt entweder **einmalig zu Beginn jedes Akkords** oder **wiederholt sich im gewählten rhythmischen Notenwert** (Ganze, Halbe, Viertel, Achtel, punktierte Noten und Triolen).
+- **48 kHz-Studio-Samples & konfigurierbare Abtastrate**:
+  - 10 integrierte 48 kHz-Studio-Sample-Bänke (Stahl- und Nylonsaiten-Akustikgitarren, E-Gitarre, Ukulele, Bass, Konzertflügel, E-Piano, Harfe/Zupfinstrument) + latenzfreier Fallback-Synthesizer.
+  - **3 Live-Abtastraten-Modi**: **Auto** (`48 kHz` mit automatischem Fallback auf die Systemrate des OS-Treibers), **System** und **Manuell** (mit sicherem Fallback auf die Systemrate, falls der OS-Audiotreiber die angeforderte Rate ablehnt).
+- **Offline-Export von Audiodateien**:
+  - Ein-Klick-Export nach **WAV** (`16-bit` / `24-bit PCM` mit wählbarer Abtastrate), **MP3** (`128 / 192 / 256 / 320 kbps`) und **MIDI** (`.mid`).
 
 ---
 
@@ -163,8 +190,8 @@ npm run build:pages   # Statisches GitHub-Pages-Bundle + manifest.xml + version.
 2. Tag setzen und pushen, um `ExcelChordDiagrams-Setup-win.exe`, `ExcelChordDiagrams-Installer-macos.dmg`, `manifest.xml` und `SHA256SUMS.txt` zu erstellen und an **GitHub Releases** anzuhängen:
 
 ```bash
-git tag v1.1.0
-git push origin v1.1.0
+git tag v1.3.1
+git push origin v1.3.1
 ```
 
 ---
@@ -173,3 +200,4 @@ git push origin v1.1.0
 
 Code: [MIT-Lizenz](../../LICENSE).
 Eingebettete PDF-Schriften (`Liberation Sans`): [SIL Open Font License 1.1](../../assets/fonts/OFL.txt).
+Studio-Audiosamples: CC0 1.0 Public Domain & `jlearman.jRhodes3c` (CC BY 4.0) — siehe [assets/samples/LICENSES.md](../../assets/samples/LICENSES.md).

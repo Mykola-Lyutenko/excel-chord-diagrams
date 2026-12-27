@@ -2,7 +2,7 @@
 
 **[Українська (головна)](../../README.md)** | **English** | [All 85 languages](../../README.md)
 
-A Microsoft Excel Add-in that converts chord notation, progressions, and musical form marks into **chord diagrams embedded directly inside cells** — featuring an independent **100% Vector Multi-Range PDF Studio** (zero rasterization, zero JPEG artifacts, no backend), **85 interface languages**, and **auto-update**.
+A Microsoft Excel Add-in that converts chord notation, progressions, and musical form marks into **chord diagrams embedded directly inside cells** — featuring an independent **100% Vector Multi-Range PDF Studio** (zero rasterization, zero JPEG artifacts, no backend), a built-in **Audio tab** for realistic playback and **WAV / MP3 / MIDI** export, **85 interface languages**, and **auto-update**.
 
 ---
 
@@ -14,7 +14,8 @@ A Microsoft Excel Add-in that converts chord notation, progressions, and musical
 - **Global transition optimization (Viterbi algorithm)**: picks the smoothest fingering sequence across the entire selected range in the reading order of the active interface language (LTR / RTL), including the opening chord.
 - **Thumb (`0`) on 6th string**: optional (enabled by default) thumb-over-neck grip on the 6th string for ergonomic 6-string guitar voicings (e.g. `D/F#`: `6→0`, `5–4` open, `3→1`, `2→3`, `1→2`).
 - **Strict bass note for slash chords**: in `C/G`, `D/F#`, `Am/F#`, the bass note is guaranteed to be the lowest sounding pitch.
-- **Reprises, voltas, codas, and segno**: crisp vector marks (`|:`, `:|`, `:|:`, `x2`, `[1.]`, `[2.]`, `Segno`, `Coda`, `To Coda`, `D.S.`, `D.C.`, `Fine`). Rows with top marks auto-expand and sibling chords receive transparent top padding so all chord grids keep identical size.
+- **Reprises, voltas, codas, and segno**: crisp vector marks (`|:`, `:|`, `:|:`, `x2`, `[1.]`, `[2.]`, `[1-2.]`, `[3.]`, `Segno`, `Coda`, `To Coda`, `D.S.`, `D.S. con rep.`, `D.C.`, `D.C. con rep.`, `Fine`). Rows with top marks auto-expand and sibling chords receive transparent top padding so all chord grids keep identical size.
+- **Audio playback & export (Audio tab)**: plays selected Excel cells (`1 cell = 1 measure`) respecting all repeats and jumps, with 10 built-in 48 kHz studio sample banks, fretted playing styles (*strum*, *fingerpicking*, *single hit*, *arpeggio*), piano styles (*chord*, *arpeggio*, *broken chord* once or repeating), configurable time signatures & chord durations, 3 sample-rate modes, and offline export to **WAV (16/24-bit)**, **MP3**, and **MIDI**.
 - **100% Vector Multi-Range PDF Studio**: live page-by-page preview, 0% raster/JPEG noise, add **multiple Excel ranges** onto the same sheet or separate sheets, **align ranges relative to each other** or page margins, all ISO / US / ANSI / ARCH formats, fit-to-selection sheet size, custom & combined formats, 4-side margins, and cell borders.
 - **85 interface languages**: automatically follow **Excel language**, **OS language**, or select **manually** (automatic English fallback for unsupported languages).
 - **Auto-update**: checks `version.json` in the background and applies updates with one click (or links to the latest installer when the manifest changes).
@@ -59,6 +60,7 @@ No Node.js, local server, or administrator rights required.
 2. Open the **Chord Diagrams** taskpane and choose your instrument and tuning.
 3. Select the cells or entire chart (plain headings like `INTRO` or `VERSE` are ignored automatically) and click **Convert selection to diagrams**.
 4. Click any chord cell to switch voicings in the **Cell Inspector**, transpose the selection (`-2`, `-1`, `+1`, `+2`), or open **Vector PDF Studio**.
+5. Switch to the **Audio** tab to audition the selected range, choose strumming, fingerpicking, or piano accompaniment, adjust time signature and per-cell chord durations, and export to **WAV**, **MP3**, or **MIDI**.
 
 ---
 
@@ -71,6 +73,7 @@ No Node.js, local server, or administrator rights required.
 | `Am`, `C`, `G7`, `Cmaj9`, `Dsus4`, `F#m7b5`, `Bdim7` | Single chord (International `B`/`Bb` default; European `H`/`B` in Settings) |
 | `D/F#`, `C/G`, `Cadd9/E`, `Am/G` | Slash chord (bass note strictly lowest) |
 | `Am F C G` or `\| Am \| F \| C \| G \|` | Progression in one cell (`\|` draws a dashed bar line) |
+| `N.C.` / `%` (or `𝄎`) | No-chord rest / repeat previous measure in the Audio tab |
 
 ### Reprises, Voltas, Codas & Navigation (International Notation)
 
@@ -78,12 +81,12 @@ No Node.js, local server, or administrator rights required.
 | --- | --- |
 | `\|:` / `:\|` / `:\|:` | Start / end / double repeat barline |
 | `:\| x2` / `:\| ×3` / `:\| 4x` | End repeat with repeat count |
-| `[1.]`, `[2.]`, `[1-2.]`, `1. Am7` | Volta bracket above chord |
+| `[1.]`, `[2.]`, `[1-2.]`, `[3.]`, `1. Am7` | Volta bracket above chord (including multi-ending & nested voltas) |
 | `Segno` or `𝄋` | Segno sign |
 | `Coda` or `𝄌` or `⊕` | Coda sign with label |
 | `To Coda` / `al Coda` / `→ Coda` | Jump to Coda cue |
-| `D.S.`, `D.S. al Coda`, `D.S. al Fine` | Return to Segno |
-| `D.C.`, `D.C. al Coda`, `D.C. al Fine`, `Fine` | Return to start and ending |
+| `D.S.`, `D.S. con rep.`, `D.S. al Coda`, `D.S. al Fine` | Return to Segno (`con rep.` re-plays inner repeats on return) |
+| `D.C.`, `D.C. con rep.`, `D.C. al Coda`, `D.C. al Fine`, `Fine` | Return to start (`con rep.` with repeats) and ending |
 
 Marks work both **alongside chords** (`Segno |: Cmaj9 C`, `[1.] Am7`, `G/B :| x2`, `G/B (To Coda)`) and in **standalone cells** (`Coda`, `D.S. al Coda`, `|:`).
 
@@ -135,6 +138,29 @@ Excel's built-in PDF export and *Microsoft Print to PDF* re-compress cell images
 
 ---
 
+## Audio Playback & Export (Audio Tab)
+
+The dedicated **Audio** tab plays selected Excel cells (both converted diagrams using their exact stored voicings and tuning, and plain chord text) and exports audio files completely offline with zero backend:
+
+- **1 cell = 1 measure & musical form unrolling**:
+  - Multiple chords inside a cell split the measure equally by default, or can be customized per bar (e.g. `3 + 1` instead of `2 + 2`).
+  - Automatically unrolls repeats (`|: ... :|`, `xN`), multi-ending and nested voltas (`[1-2.]`, `[1.]`, `[2.] :|`, `[3.]`), `Segno`, `Coda`, `To Coda`, `D.S.` / `D.S. con rep.`, `D.C.` / `D.C. con rep.`, `Fine`, rests (`N.C.`), and simile bar repeats (`%`).
+  - Supports configurable time signatures (`4/4`, `3/4`, `2/4`, `6/8`, `12/8`, `5/4`, `7/8`, custom), tempo (`BPM`), metronome, and live current-measure highlighting.
+- **Fretted instrument playing styles**:
+  - **Strum** — built-in presets and step-grid editor (`↓`, `↓s`, `↑`, `✕`, `B`, mute).
+  - **Fingerpicking** — string-role matrix editor (`1`, `2`, `3`, `B2`, `B`).
+  - **Single hit** or **Arpeggio** at the start of each chord (up / down with configurable roll timing).
+- **Piano playing styles**:
+  - **Block chord**, **Arpeggio**, or **Broken chord** (voice-matrix editor).
+  - Each mode plays either **once at the start of each chord** or **repeats at a chosen rhythmic duration** (whole, half, quarter, eighth, dotted, and triplet durations).
+- **48 kHz studio samples & configurable sample rate**:
+  - 10 built-in 48 kHz studio sample banks (steel & nylon acoustic guitars, electric guitar, ukulele, bass, grand piano, electric piano, harp/plucked) + zero-latency fallback synthesizer.
+  - **3 live sample-rate modes**: **Auto** (`48 kHz` with automatic fallback to the OS driver's system rate), **System**, and **Manual** (with safe fallback to the system rate if the OS audio driver rejects the requested rate).
+- **Offline audio file export**:
+  - One-click export to **WAV** (`16-bit` / `24-bit PCM` with selectable sample rate), **MP3** (`128 / 192 / 256 / 320 kbps`), and **MIDI** (`.mid`).
+
+---
+
 ## Interface Language & Auto-Update
 
 - **Language source** (*Settings → Interface Language*):
@@ -164,8 +190,8 @@ npm run build:pages   # Build static GitHub Pages bundle + manifest.xml + versio
 2. Tag and push to build and attach `ExcelChordDiagrams-Setup-win.exe`, `ExcelChordDiagrams-Installer-macos.dmg`, `manifest.xml`, and `SHA256SUMS.txt` to **GitHub Releases**:
 
 ```bash
-git tag v1.2.0
-git push origin v1.2.0
+git tag v1.3.1
+git push origin v1.3.1
 ```
 
 ---
@@ -174,3 +200,4 @@ git push origin v1.2.0
 
 Code: [MIT License](../../LICENSE).
 Embedded PDF fonts (`Liberation Sans`): [SIL Open Font License 1.1](../../assets/fonts/OFL.txt).
+Studio audio samples: CC0 1.0 Public Domain & `jlearman.jRhodes3c` (CC BY 4.0) — see [assets/samples/LICENSES.md](../../assets/samples/LICENSES.md).

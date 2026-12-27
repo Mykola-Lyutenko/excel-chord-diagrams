@@ -2,7 +2,7 @@
 
 **[Українська (головна)](../../README.md)** | **[English](README.en.md)** | **Malagasy** | [Ny fiteny 85 rehetra](../../README.md)
 
-Fanampiny ho an'ny Microsoft Excel izay mamadika ny fanoratana akora, fitohizan'akora ary marika rafitra mozika ho **kisary akora apetraka mivantana ao anaty sela** — miaraka amin'ny **Studio PDF Vektôra 100% misy faritra maro** mahaleo tena (tsy misy rasterization, tsy misy lesoka JPEG, tsy mila mpizara), **fiteny 85 amin'ny fampiharana**, ary **fanavaozana mandeha ho azy**.
+Fanampiny ho an'ny Microsoft Excel izay mamadika ny fanoratana akora, fitohizan'akora ary marika rafitra mozika ho **kisary akora apetraka mivantana ao anaty sela** — miaraka amin'ny **Studio PDF Vektôra 100% misy faritra maro** mahaleo tena (tsy misy rasterization, tsy misy lesoka JPEG, tsy mila mpizara), **tabilao Audio** tafiditra anatiny ho an'ny fandefasana feo tena izy sy fanondranana **WAV / MP3 / MIDI**, **fiteny 85 amin'ny fampiharana**, ary **fanavaozana mandeha ho azy**.
 
 ---
 
@@ -11,9 +11,11 @@ Fanampiny ho an'ny Microsoft Excel izay mamadika ny fanoratana akora, fitohizan'
 - **Apetraka mivantana ao anaty sela**: misolo ny lahatsoratra ao anaty sela ny kisary (`LocalImage` / *Place in Cell*) miaraka amin'ny fomba fiarovana OOXML mandeha ho azy.
 - **Lala-droa Fanoratana ⇄ Kisary**: tehirizina ao amin'ny `altText`-n'ny sary ny lahatsoratra voalohany, toeran-drantsana voafantina, hidy, zavamaneno ary fandrindrana — azonao averina ho lahatsoratra, afindra tonony mivantana ny kisary, na ovaina ny toeran-drantsana amin'ny fotoana rehetra.
 - **Zavamaneno 15 + fandrindrana namboarina**: gitara tady 6/7/8, guitalele, ukulele, mandolina, banjo tady 4/5, besa tady 4/5, domra, balalaika ary piano oktava 2. Azonao ovaina tsirairay ny tady na afindra ±½ tonony ny fandrindrana manontolo.
-- **Fanatsarana ny fifindrana manontolo (algôritma Viterbi)**: misafidy ny filaharan'ny rantsantanana malama indrindra amin'ny fitohizan'akora (ao anaty sela sy amin'ny sela mifanila amin'ny andalana), anisan'izany ny akora fanombohana.
+- **Fanatsarana ny fifindrana manontolo (algôritma Viterbi)**: misafidy ny filaharan'ny rantsantanana malama indrindra manerana ny faritra voafantina manontolo araka ny filaharan'ny famakiana ny fitenin'ny fampiharana ampiasaina (LTR / RTL), anisan'izany ny akora fanombohana.
+- **Ankibe (`0`) eo amin'ny tady faha-6**: azo safidiana (mandeha ho azy amin'ny voalohany) ny fampiasana ny ankibe manindry ny tady faha-6 avy eo ambonin'ny tenda mba hahazoana toeran-drantsana mora kokoa amin'ny gitara tady 6 (ohatra `D/F#`: `6→0`, `5–4` misokatra, `3→1`, `2→3`, `1→2`).
 - **Naoty besa hentitra ho an'ny akora misy slash**: amin'ny `C/G`, `D/F#`, `Am/F#`, antoka fa ny naoty besa foana no feo ambany indrindra maneno.
-- **Famerenana, volta, coda ary segno**: marika vektôra mazava tsara (`|:`, `:|`, `:|:`, `x2`, `[1.]`, `[2.]`, `Segno`, `Coda`, `To Coda`, `D.S.`, `D.C.`, `Fine`). Miitatra ho azy ny andalana misy marika ambony ary mahazo elanelana mangarahara ambony ireo akora mifanila mba hitovy habe foana ny kisary akora rehetra.
+- **Famerenana, volta, coda ary segno**: marika vektôra mazava tsara (`|:`, `:|`, `:|:`, `x2`, `[1.]`, `[2.]`, `[1-2.]`, `[3.]`, `Segno`, `Coda`, `To Coda`, `D.S.`, `D.S. con rep.`, `D.C.`, `D.C. con rep.`, `Fine`). Miitatra ho azy ny andalana misy marika ambony ary mahazo elanelana mangarahara ambony ireo akora mifanila mba hitovy habe foana ny kisary akora rehetra.
+- **Fandefasana feo sy fanondranana (Tabilao Audio)**: mandefa ny sela Excel voafantina (`1 sela = 1 fizarana`) manaraka ny famerenana sy ny fitsambikinana rehetra, miaraka amin'ny banky feo studio `48 kHz` 10 tafiditra anatiny, fomba fitendrena zavamaneno misy tady (*fikapohana*, *fanendrena rantsana*, *fikapohana tokana*, *arpeggio*), fomba fitendrena piano (*akora*, *arpeggio*, *akora misaraka* indray mandeha na miverimberina), marika fotoana sy faharetan'ny akora azo ovaina, fomba tahan'ny santionany 3, ary fanondranana tsy mila tambajotra ho **WAV (`16-bit`/`24-bit`)**, **MP3** ary **MIDI**.
 - **Studio PDF Vektôra 100% misy faritra maro**: topi-maso mivantana isaky ny pejy, 0% fikorontanana raster/JPEG, manampy **faritra Excel maro** eo amin'ny takelaka iray na takelaka samihafa, **mampifanitsy ny faritra mifandraika amin'ny tsirairay** na amin'ny sisin'ny pejy, endrika ISO / US / ANSI / ARCH rehetra, haben'ny takelaka mifanaraka amin'ny voafantina, endrika namboarina sy mitambatra, sisiny 4-lafa, ary tsipika sisin'ny sela.
 - **Fiteny 85 amin'ny fampiharana**: manaraka ho azy ny **fitenin'i Excel**, ny **fitenin'ny rafitra (OS)**, na **safidin-tanana** (miverina ho azy amin'ny teny Anglisy ho an'ny fiteny tsy tohana).
 - **Fanavaozana mandeha ho azy**: manamarina ny `version.json` ao ambadika ary mampihatra ny fanavaozana amin'ny tsindry iray (na manondro ny mpanamboatra fametrahana farany rehefa miova ny manifest).
@@ -58,6 +60,7 @@ Tsy ilaina ny Node.js, mpizara eo an-toerana, na zon'ny mpitantana (administrato
 2. Sokafy ny tonton'ny **Chord Diagrams** ary safidio ny zavamaneno sy ny fandrindrana.
 3. Safidio ny sela na ny tabilao manontolo (tsy raharahaina ho azy ny lohateny tsotra toy ny `INTRO` na `VERSE`) ary tsindrio ny **Avadika ho kisary ny voafantina**.
 4. Tsindrio izay sela misy akora hanovana toeran-drantsana ao amin'ny **Mpanara-maso sela**, hamindrana tonony ny voafantina (`-2`, `-1`, `+1`, `+2`), na hanokafana ny **Studio PDF Vektôra**.
+5. Mifindra any amin'ny tabilao **Audio** mba hihainoana ny faritra voafantina, hisafidianana fikapohana, fanendrena rantsana, na fampiaraham-peo piano, hanitsiana ny marika fotoana sy ny faharetan'ny akora isaky ny sela, ary hanondranana ho **WAV**, **MP3**, na **MIDI**.
 
 ---
 
@@ -70,6 +73,7 @@ Tsy ilaina ny Node.js, mpizara eo an-toerana, na zon'ny mpitantana (administrato
 | `Am`, `C`, `G7`, `Cmaj9`, `Dsus4`, `F#m7b5`, `Bdim7` | Akora tokana (Iraisam-pirenena `B`/`Bb` no mahazatra; Eoropeana `H`/`B` ao amin'ny Kirakira) |
 | `D/F#`, `C/G`, `Cadd9/E`, `Am/G` | Akora slash (ny naoty besa no ambany indrindra hatrany) |
 | `Am F C G` na `\| Am \| F \| C \| G \|` | Fitohizan'akora ao anaty sela iray (`\|` dia manoritra tsipika fizarana miatoato) |
+| `N.C.` / `%` (na `𝄎`) | Fiatoana tsy misy akora / famerenana ny fizarana teo aloha ao amin'ny tabilao Audio |
 
 ### Famerenana, Volta, Coda ary Fitarihana (Fanoratana Iraisam-pirenena)
 
@@ -77,12 +81,12 @@ Tsy ilaina ny Node.js, mpizara eo an-toerana, na zon'ny mpitantana (administrato
 | --- | --- |
 | `\|:` / `:\|` / `:\|:` | Tsipika famerenana fanombohana / fiafarana / roa sosona |
 | `:\| x2` / `:\| ×3` / `:\| 4x` | Fiafaram-pamerenana miaraka amin'ny isan'ny famerenana |
-| `[1.]`, `[2.]`, `[1-2.]`, `1. Am7` | Tsipika volta eo ambonin'ny akora |
+| `[1.]`, `[2.]`, `[1-2.]`, `[3.]`, `1. Am7` | Tsipika volta eo ambonin'ny akora (anisan'izany ny volta misy fiafarana maro sy mifampiditra) |
 | `Segno` na `𝄋` | Marika Segno |
 | `Coda` na `𝄌` na `⊕` | Marika Coda misy soratra |
 | `To Coda` / `al Coda` / `→ Coda` | Famantarana mitsambikina mankany amin'ny Coda |
-| `D.S.`, `D.S. al Coda`, `D.S. al Fine` | Miverina any amin'ny Segno |
-| `D.C.`, `D.C. al Coda`, `D.C. al Fine`, `Fine` | Miverina any am-boalohany sy fiafarana |
+| `D.S.`, `D.S. con rep.`, `D.S. al Coda`, `D.S. al Fine` | Miverina any amin'ny Segno (`con rep.` dia mamerina mandefa ireo famerenana anatiny rehefa miverina) |
+| `D.C.`, `D.C. con rep.`, `D.C. al Coda`, `D.C. al Fine`, `Fine` | Miverina any am-boalohany (`con rep.` miaraka amin'ny famerenana) sy fiafarana |
 
 Miasa na **miaraka amin'ny akora** (`Segno |: Cmaj9 C`, `[1.] Am7`, `G/B :| x2`, `G/B (To Coda)`) na ao anaty **sela mitokana** (`Coda`, `D.S. al Coda`, `|:`) ny marika.
 
@@ -107,7 +111,7 @@ Miasa na **miaraka amin'ny akora** (`Segno |: Cmaj9 C`, `[1.] Am7`, `G/B :| x2`,
 | **Gitara** | Gitara tady 6 (Standard, Eb, D, Drop D, Double Drop D, Drop C, DADGAD, Open G/D/E), Gitara klasika tady 7 (Open G), Gitara elektrika tady 7, Gitara tady 8, Guitalele |
 | **Nentim-paharazana / Kely** | Ukulele (High-G, Low-G, D-tuning, Baritone), Mandolina / Domra tady 4, Banjo Tenor tady 4 / Bouzouki, Banjo tady 5, Domra tady 3, Balalaika tady 3 |
 | **Besa** | Besa tady 4, Besa tady 5 |
-| **Zavamaneno kitendry** | Piano / Synth (kitendry oktava 2 misy famadihana sy fitohizam-peo) |
+| **Zavamaneno kitendry** | Piano / Synth (kitendry oktava 2 mitsingevana mifamatotra amin'ny `C/F`, toeran-drantsana tanana 1 hatramin'ny naoty 5 ao anatin'ny faha-9, famadihana slash tena izy, ary fitohizam-peo) |
 
 Rindrao tsirairay ny tady na afindrao ±½ tonony ny fandrindrana manontolo mivantana ao amin'ny tonton'asa.
 
@@ -131,6 +135,29 @@ Ny **Studio PDF Vektôra** dia mamorona **PDF vektôra 100%** mivantana avy amin
   - **Fenitra US**: `US Letter`, `Legal`, `Tabloid/Ledger`, `Half Letter`, `Junior Legal`, `Executive`, `Government Letter`, `Folio`, `ANSI A–E`, `ARCH A–E / E1`
   - **Endrika namboarina sy mitambatra**: `mm / cm / in / pt`, takelaka maro (`A4×3`), takelaka natambatra (`A4 + A5`), teza mifangaro, ary fanovana isaky ny pejy
 - **Sisiny, tsipika sisiny ary fampifanitsiana**: sisiny 4-lafa, fampifanitsiana `3×3` eo amin'ny takelaka isaky ny sakana, tsipika sisiny (tsy misy / harato malefaka / tsipika Excel / izy roa).
+
+---
+
+## Fandefasana Feo sy Fanondranana (Tabilao Audio)
+
+Ny tabilao **Audio** natokana manokana dia mandefa ny sela Excel voafantina (na ny kisary voavadika mampiasa ny toeran-drantsana sy ny fandrindrana voatahiry marina, na ny lahatsoratra akora tsotra) ary manondrana rakitra feo tsy mila tambajotra tanteraka ary tsy mila mpizara:
+
+- **1 sela = 1 fizarana & fanokafana ny rafitra mozika**:
+  - Ny akora maro ao anaty sela iray dia mizara mitovy ny fizarana amin'ny voalohany, na azo amboarina isaky ny fizarana (ohatra `3 + 1` fa tsy `2 + 2`).
+  - Mamelatra ho azy ny famerenana (`|: ... :|`, `xN`), volta misy fiafarana maro sy mifampiditra (`[1-2.]`, `[1.]`, `[2.] :|`, `[3.]`), `Segno`, `Coda`, `To Coda`, `D.S.` / `D.S. con rep.`, `D.C.` / `D.C. con rep.`, `Fine`, fiatoana (`N.C.`), ary famerenana fizarana simile (`%`).
+  - Manohana marika fotoana azo amboarina (`4/4`, `3/4`, `2/4`, `6/8`, `12/8`, `5/4`, `7/8`, namboarina), hafainganam-pandeha (`BPM`), metronoma, ary fanasongadinana mivantana ny fizarana mandeha.
+- **Fomba fitendrena zavamaneno misy tady**:
+  - **Fikapohana (Strum)** — môdely efa vonona tafiditra anatiny sy mpanova tsipika dingana (`↓`, `↓s`, `↑`, `✕`, `B`, fanakatonam-peo).
+  - **Fanendrena rantsana (Fingerpicking)** — mpanova tabilao andraikitry ny tady (`1`, `2`, `3`, `B2`, `B`).
+  - **Fikapohana tokana** na **Arpeggio** eo am-piandohan'ny akora tsirairay (miakatra / midina miaraka amin'ny fotoana fikorisana azo ovaina).
+- **Fomba fitendrena piano**:
+  - **Akora mitambatra**, **Arpeggio**, na **Akora misaraka** (mpanova tabilao feo).
+  - Ny fomba tsirairay dia milalao na **indray mandeha eo am-piandohan'ny akora tsirairay** na **miverimberina araka ny faharetana gadona voafantina** (feno, antsasany, fahefany, fahavalony, misy teboka, ary faharetana triôleta).
+- **Santionan-feo studio 48 kHz & tahan'ny santionany azo ovaina**:
+  - Banky feo studio `48 kHz` 10 tafiditra anatiny (gitara akostika tady vy sy nylon, gitara elektrika, ukulele, besa, piano lehibe, piano elektrika, harpa / tendrena) + synthesizer fiarovana tsy misy fahatarana.
+  - **Fomba tahan'ny santionany mivantana 3**: **Auto** (`48 kHz` miaraka amin'ny fiverenana mandeha ho azy amin'ny tahan'ny rafitry ny mpamily OS), **System**, ary **Manual** (miaraka amin'ny fiverenana azo antoka amin'ny tahan'ny rafitra raha mandà ny taha nangatahina ny mpamily feo OS).
+- **Fanondranana rakitra feo tsy mila tambajotra**:
+  - Fanondranana amin'ny tsindry iray ho **WAV** (`16-bit` / `24-bit PCM` miaraka amin'ny tahan'ny santionany azo safidiana), **MP3** (`128 / 192 / 256 / 320 kbps`), ary **MIDI** (`.mid`).
 
 ---
 
@@ -163,8 +190,8 @@ npm run build:pages   # Manamboatra ny fonosana GitHub Pages + manifest.xml + ve
 2. Mamoròna tag ary alefaso hanamboarana sy hametahana ny `ExcelChordDiagrams-Setup-win.exe`, `ExcelChordDiagrams-Installer-macos.dmg`, `manifest.xml`, ary `SHA256SUMS.txt` ao amin'ny **GitHub Releases**:
 
 ```bash
-git tag v1.1.0
-git push origin v1.1.0
+git tag v1.3.1
+git push origin v1.3.1
 ```
 
 ---
@@ -173,3 +200,4 @@ git push origin v1.1.0
 
 Kaody: [MIT License](../../LICENSE).
 Endri-tsoratra PDF tafiditra anatiny (`Liberation Sans`): [SIL Open Font License 1.1](../../assets/fonts/OFL.txt).
+Santionan-feo studio: CC0 1.0 Public Domain & `jlearman.jRhodes3c` (CC BY 4.0) — jereo ny [assets/samples/LICENSES.md](../../assets/samples/LICENSES.md).

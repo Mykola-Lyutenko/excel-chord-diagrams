@@ -2,7 +2,7 @@
 
 **[Українська (головна)](../../README.md)** | **[English](README.en.md)** | **Español** | [Los 85 idiomas](../../README.md)
 
-Un complemento de Microsoft Excel que convierte notación de acordes, progresiones y marcas de forma musical en **diagramas de acordes incrustados directamente dentro de las celdas** — con un **Estudio PDF vectorial multirango 100 % vectorial** independiente (cero rasterización, cero artefactos JPEG, sin servidor), **85 idiomas de interfaz** y **actualización automática**.
+Un complemento de Microsoft Excel que convierte notación de acordes, progresiones y marcas de forma musical en **diagramas de acordes incrustados directamente dentro de las celdas** — con un **Estudio PDF vectorial multirango 100 % vectorial** independiente (cero rasterización, cero artefactos JPEG, sin servidor), una **pestaña Audio** integrada para reproducción realista y exportación a **WAV / MP3 / MIDI**, **85 idiomas de interfaz** y **actualización automática**.
 
 ---
 
@@ -11,9 +11,11 @@ Un complemento de Microsoft Excel que convierte notación de acordes, progresion
 - **Incrustado directamente en las celdas**: los diagramas reemplazan el texto dentro de las celdas (`LocalImage` / *Colocar en celda*) con respaldo OOXML automático.
 - **Bidireccional Notación ⇄ Diagrama**: el texto original, los voicings elegidos, bloqueos, instrumento y afinación se guardan en el `altText` de la imagen — revierte a texto, transpone diagramas directamente o cambia voicings en cualquier momento.
 - **15 instrumentos + afinaciones personalizadas**: guitarras de 6/7/8 cuerdas, guitalele, ukelele, mandolina, banjo de 4/5 cuerdas, bajo de 4/5 cuerdas, domra, balalaika y piano de 2 octavas. Edita cualquier cuerda individualmente o desplaza toda la afinación en ±½ tono.
-- **Optimización global de transiciones (algoritmo de Viterbi)**: elige la secuencia de digitaciones más fluida en toda una progresión (dentro de una celda y entre celdas vecinas en una fila), incluido el acorde inicial.
+- **Optimización global de transiciones (algoritmo de Viterbi)**: elige la secuencia de digitaciones más fluida en todo el rango seleccionado según el orden de lectura del idioma de interfaz activo (LTR / RTL), incluido el acorde inicial.
+- **Pulgar (`0`) en la 6.ª cuerda**: agarre opcional con el pulgar por encima del mástil en la 6.ª cuerda (activado por defecto) para voicings ergonómicos en guitarra de 6 cuerdas (p. ej. `D/F#`: `6→0`, `5–4` al aire, `3→1`, `2→3`, `1→2`).
 - **Nota de bajo estricta para acordes con barra (slash)**: en `C/G`, `D/F#`, `Am/F#`, la nota del bajo se garantiza como el sonido más grave.
-- **Repeticiones, casillas, codas y segno**: marcas vectoriales nítidas (`|:`, `:|`, `:|:`, `x2`, `[1.]`, `[2.]`, `Segno`, `Coda`, `To Coda`, `D.S.`, `D.C.`, `Fine`). Las filas con marcas superiores se expanden automáticamente y los acordes vecinos reciben relleno superior transparente para que todas las rejillas mantengan idéntico tamaño.
+- **Repeticiones, casillas, codas y segno**: marcas vectoriales nítidas (`|:`, `:|`, `:|:`, `x2`, `[1.]`, `[2.]`, `[1-2.]`, `[3.]`, `Segno`, `Coda`, `To Coda`, `D.S.`, `D.S. con rep.`, `D.C.`, `D.C. con rep.`, `Fine`). Las filas con marcas superiores se expanden automáticamente y los acordes vecinos reciben relleno superior transparente para que todas las rejillas mantengan idéntico tamaño.
+- **Reproducción y exportación de audio (pestaña Audio)**: reproduce las celdas de Excel seleccionadas (`1 cell = 1 measure`) respetando todas las repeticiones y saltos, con 10 bancos integrados de muestras de estudio a 48 kHz, estilos de cuerda pulsada (*strum*, *fingerpicking*, *single hit*, *arpeggio*), estilos de piano (*chord*, *arpeggio*, *broken chord* una vez o en bucle), compases y duraciones de acordes configurables, 3 modos de frecuencia de muestreo y exportación sin conexión a **WAV (16/24-bit)**, **MP3** y **MIDI**.
 - **Estudio PDF vectorial 100 % (multirango)**: vista previa página por página en vivo, 0 % ruido raster/JPEG, añade **múltiples rangos de Excel** en la misma hoja o en hojas separadas, **alinea rangos entre sí** o con los márgenes de página, todos los formatos ISO / US / ANSI / ARCH, tamaño ajustado a la selección, formatos personalizados y combinados, márgenes en los 4 lados y bordes de celda.
 - **85 idiomas de interfaz**: sigue automáticamente el **idioma de Excel**, el **idioma del sistema** o selección **manual** (respaldo automático al inglés para idiomas no compatibles).
 - **Actualización automática**: comprueba `version.json` en segundo plano y aplica actualizaciones en un clic (o enlaza al último instalador cuando cambia el manifiesto).
@@ -58,6 +60,7 @@ No requiere Node.js, servidor local ni permisos de administrador.
 2. Abre el panel **Chord Diagrams** y elige tu instrumento y afinación.
 3. Selecciona las celdas o toda la hoja de acordes (los títulos simples como `INTRO` o `VERSE` se ignoran automáticamente) y haz clic en **Convertir selección en diagramas**.
 4. Haz clic en cualquier celda de acorde para cambiar voicings en el **Inspector de celda**, transponer la selección (`-2`, `-1`, `+1`, `+2`) o abrir el **Estudio PDF vectorial**.
+5. Cambia a la pestaña **Audio** para escuchar el rango seleccionado, elegir rasgueo, arpegio/punteo o acompañamiento de piano, ajustar el compás y la duración de los acordes por celda y exportar a **WAV**, **MP3** o **MIDI**.
 
 ---
 
@@ -70,6 +73,7 @@ No requiere Node.js, servidor local ni permisos de administrador.
 | `Am`, `C`, `G7`, `Cmaj9`, `Dsus4`, `F#m7b5`, `Bdim7` | Acorde individual (Internacional `B`/`Bb` por defecto; Europea `H`/`B` en Configuración) |
 | `D/F#`, `C/G`, `Cadd9/E`, `Am/G` | Acorde con bajo invertido (bajo estrictamente más grave) |
 | `Am F C G` o `\| Am \| F \| C \| G \|` | Progresión en una celda (`\|` dibuja una barra de compás discontinua) |
+| `N.C.` / `%` (o `𝄎`) | Silencio sin acorde / repetir el compás anterior en la pestaña Audio |
 
 ### Repeticiones, casillas, codas y navegación (notación internacional)
 
@@ -77,12 +81,12 @@ No requiere Node.js, servidor local ni permisos de administrador.
 | --- | --- |
 | `\|:` / `:\|` / `:\|:` | Barra de repetición inicio / fin / doble |
 | `:\| x2` / `:\| ×3` / `:\| 4x` | Fin de repetición con número de veces |
-| `[1.]`, `[2.]`, `[1-2.]`, `1. Am7` | Corchete de casilla (volta) sobre el acorde |
+| `[1.]`, `[2.]`, `[1-2.]`, `[3.]`, `1. Am7` | Corchete de casilla (volta) sobre el acorde (incluidas múltiples casillas y voltas anidadas) |
 | `Segno` o `𝄋` | Signo Segno |
 | `Coda` o `𝄌` o `⊕` | Signo Coda con etiqueta |
 | `To Coda` / `al Coda` / `→ Coda` | Salto a Coda |
-| `D.S.`, `D.S. al Coda`, `D.S. al Fine` | Volver al Segno |
-| `D.C.`, `D.C. al Coda`, `D.C. al Fine`, `Fine` | Volver al principio y final |
+| `D.S.`, `D.S. con rep.`, `D.S. al Coda`, `D.S. al Fine` | Volver al Segno (`con rep.` vuelve a reproducir las repeticiones internas al regresar) |
+| `D.C.`, `D.C. con rep.`, `D.C. al Coda`, `D.C. al Fine`, `Fine` | Volver al principio (`con rep.` con repeticiones) y final |
 
 Las marcas funcionan tanto **junto a acordes** (`Segno |: Cmaj9 C`, `[1.] Am7`, `G/B :| x2`, `G/B (To Coda)`) como en **celdas independientes** (`Coda`, `D.S. al Coda`, `|:`).
 
@@ -107,7 +111,7 @@ Las marcas funcionan tanto **junto a acordes** (`Segno |: Cmaj9 C`, `[1.] Am7`, 
 | **Guitarras** | Guitarra de 6 cuerdas (Estándar, Eb, D, Drop D, Double Drop D, Drop C, DADGAD, Open G/D/E), Clásica de 7 cuerdas (Open G), Eléctrica de 7 cuerdas, Guitarra de 8 cuerdas, Guitalele |
 | **Folk / Pequeños** | Ukelele (High-G, Low-G, afinación D, Barítono), Mandolina / Domra de 4 cuerdas, Banjo tenor de 4 cuerdas / Bouzouki, Banjo de 5 cuerdas, Domra de 3 cuerdas, Balalaika de 3 cuerdas |
 | **Bajos** | Bajo de 4 cuerdas, Bajo de 5 cuerdas |
-| **Teclados** | Piano / Sintetizador (teclado de 2 octavas con inversiones y conducción de voces) |
+| **Teclados** | Piano / Sintetizador (teclado flotante de 2 octavas anclado en `C/F`, voicings a 1 mano de hasta 5 notas dentro de una novena, inversiones reales con bajo slash y conducción de voces) |
 
 Afina cuerdas individuales o transpone toda la afinación en ±½ tono directamente en el panel.
 
@@ -131,6 +135,29 @@ El **Estudio PDF vectorial** genera **PDF 100 % vectoriales** directamente a par
   - **Estándares US**: `US Letter`, `Legal`, `Tabloid/Ledger`, `Half Letter`, `Junior Legal`, `Executive`, `Government Letter`, `Folio`, `ANSI A–E`, `ARCH A–E / E1`
   - **Formatos personalizados y combinados**: `mm / cm / in / pt`, múltiples hojas (`A4×3`), hojas unidas (`A4 + A5`), ejes mixtos y ajustes individuales por página
 - **Márgenes, bordes y alineación**: márgenes en los 4 lados, alineación `3×3` en la página por bloque, bordes (sin bordes / cuadrícula sutil / bordes de Excel / ambos).
+
+---
+
+## Reproducción y exportación de audio (Pestaña Audio)
+
+La pestaña dedicada **Audio** reproduce las celdas seleccionadas en Excel (tanto diagramas convertidos usando sus voicings y afinación exactos como texto plano de acordes) y exporta archivos de audio completamente sin conexión y sin servidor:
+
+- **1 celda = 1 compás y despliegue de forma musical**:
+  - Varios acordes dentro de una celda dividen el compás a partes iguales por defecto, o pueden personalizarse por compás (p. ej. `3 + 1` en lugar de `2 + 2`).
+  - Despliega automáticamente repeticiones (`|: ... :|`, `xN`), casillas múltiples y voltas anidadas (`[1-2.]`, `[1.]`, `[2.] :|`, `[3.]`), `Segno`, `Coda`, `To Coda`, `D.S.` / `D.S. con rep.`, `D.C.` / `D.C. con rep.`, `Fine`, silencios (`N.C.`) y repeticiones de compás (`%`).
+  - Admite compases configurables (`4/4`, `3/4`, `2/4`, `6/8`, `12/8`, `5/4`, `7/8`, personalizado), tempo (`BPM`), metrónomo y resaltado en vivo del compás actual.
+- **Estilos de interpretación para instrumentos con trastes**:
+  - **Strum** (rasgueo) — preajustes integrados y editor de cuadrícula por pasos (`↓`, `↓s`, `↑`, `✕`, `B`, apagado).
+  - **Fingerpicking** (arpegio/punteo) — editor matricial de roles de cuerda (`1`, `2`, `3`, `B2`, `B`).
+  - **Single hit** (golpe único) o **Arpeggio** al inicio de cada acorde (ascendente / descendente con velocidad de barrido configurable).
+- **Estilos de interpretación para piano**:
+  - **Acorde en bloque**, **Arpegio** o **Acorde quebrado** (editor de matriz de voces).
+  - Cada modo suena **una sola vez al inicio de cada acorde** o **se repite con la duración rítmica elegida** (redondas, blancas, negras, corcheas, con puntillo y tresillos).
+- **Muestras de estudio a 48 kHz y frecuencia de muestreo configurable**:
+  - 10 bancos integrados de muestras de estudio a 48 kHz (guitarras acústicas de cuerdas de acero y nailon, guitarra eléctrica, ukelele, bajo, piano de cola, piano eléctrico, arpa/pulsada) + sintetizador de respaldo con latencia cero.
+  - **3 modos de frecuencia de muestreo en vivo**: **Auto** (`48 kHz` con respaldo automático a la frecuencia del sistema del controlador de audio del SO), **Sistema** y **Manual** (con respaldo seguro a la frecuencia del sistema si el controlador de audio del SO rechaza la frecuencia solicitada).
+- **Exportación de archivos de audio sin conexión**:
+  - Exportación en un clic a **WAV** (`16-bit` / `24-bit PCM` con frecuencia de muestreo seleccionable), **MP3** (`128 / 192 / 256 / 320 kbps`) y **MIDI** (`.mid`).
 
 ---
 
@@ -163,8 +190,8 @@ npm run build:pages   # Compilar paquete estático de GitHub Pages + manifest.xm
 2. Crea y sube una etiqueta para compilar y adjuntar `ExcelChordDiagrams-Setup-win.exe`, `ExcelChordDiagrams-Installer-macos.dmg`, `manifest.xml` y `SHA256SUMS.txt` en **GitHub Releases**:
 
 ```bash
-git tag v1.1.0
-git push origin v1.1.0
+git tag v1.3.1
+git push origin v1.3.1
 ```
 
 ---
@@ -173,3 +200,4 @@ git push origin v1.1.0
 
 Código: [Licencia MIT](../../LICENSE).
 Fuentes PDF incrustadas (`Liberation Sans`): [SIL Open Font License 1.1](../../assets/fonts/OFL.txt).
+Muestras de audio de estudio: CC0 1.0 Public Domain y `jlearman.jRhodes3c` (CC BY 4.0) — consulta [assets/samples/LICENSES.md](../../assets/samples/LICENSES.md).

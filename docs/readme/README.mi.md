@@ -2,7 +2,7 @@
 
 **[Українська (головна)](../../README.md)** | **[English](README.en.md)** | **Te Reo Māori** | [Ngā reo 85 katoa](../../README.md)
 
-He Tāpiringa Microsoft Excel e huri ana i ngā tuhinga kōta, ngā raupapa kōta, me ngā tohu hanga puoro hei **hoahoa kōta kua tāmaua tika ki roto i ngā pūtau** — me tētahi **Taiwhanga PDF Āhukahuka 100% Awhe Maha** motuhake (kore pikitia pīkera, kore paru JPEG, kāore he tūmau e hiahiatia ana), **e 85 ngā reo atanga**, me te **whakahōu aunoa**.
+He Tāpiringa Microsoft Excel e huri ana i ngā tuhinga kōta, ngā raupapa kōta, me ngā tohu hanga puoro hei **hoahoa kōta kua tāmaua tika ki roto i ngā pūtau** — me tētahi **Taiwhanga PDF Āhukahuka 100% Awhe Maha** motuhake (kore pikitia pīkera, kore paru JPEG, kāore he tūmau e hiahiatia ana), tētahi **ripa Ororongo** hanga-roto mō te purei tūturu me te kaweake ki **WAV / MP3 / MIDI**, **e 85 ngā reo atanga**, me te **whakahōu aunoa**.
 
 ---
 
@@ -11,9 +11,11 @@ He Tāpiringa Microsoft Excel e huri ana i ngā tuhinga kōta, ngā raupapa kōt
 - **Tāmau tika ki roto i ngā pūtau**: ka whakakapi ngā hoahoa i te kupu kei roto i ngā pūtau (`LocalImage` / *Place in Cell*) me te whakawhiti aunoa ki OOXML.
 - **Ara-rua Tuhinga ⇄ Hoahoa**: ka tiakina te kupu taketake, ngā āhua kōta kua tīpakohia, ngā maukati, te taputapu puoro, me te whakatau oro ki roto i te `altText` o te atahanga — whakahokia hei kupu, whakawhitia te tōna o ngā hoahoa, huri rānei i ngā āhua kōta i ngā wā katoa.
 - **15 ngā taputapu puoro + ngā whakatau oro ritenga**: ngā kitā 6/7/8-aho, guitalele, ukulele, mantorino, pānio 4/5-aho, kitā pēhi 4/5-aho, domra, balalaika, me te piana 2-oketawe. Whakatika takitahitia ia aho, nekehia rānei te whakatau oro katoa mā te ±½ hīkoi.
-- **Whakapaipai whakawhiti ā-ao (hātepe Viterbi)**: ka kōwhiri i te raupapa maihao ngāwari rawa atu puta noa i tētahi raupapa kōta (i roto i te pūtau me ngā pūtau tūtata i te rārangi), tae atu ki te kōta tuatahi.
+- **Whakapaipai whakawhiti ā-ao (hātepe Viterbi)**: ka kōwhiri i te raupapa maihao ngāwari rawa atu puta noa i te awhe katoa kua tīpakohia i runga i te raupapa pānui o te reo atanga e hohe ana (LTR / RTL), tae atu ki te kōta tuatahi.
+- **Koromatua (`0`) kei te aho 6**: he tīpakonga (kua whakakā aunoa) te kapo koromatua i runga i te kakī mō te aho 6 kia ngāwari ake ngā āhua kōta kitā 6-aho (hei tauira `D/F#`: `6→0`, `5–4` tuwhera, `3→1`, `2→3`, `1→2`).
 - **Oro pēhi tūturu mō ngā kōta rītaha**: i roto i a `C/G`, `D/F#`, `Am/F#`, ka mōhio tonu ko te oro pēhi te oro pāpaku rawa atu e tangi ana.
-- **Ngā tukurua, volta, coda, me te segno**: he tohu āhukahuka koi (`|:`, `:|`, `:|:`, `x2`, `[1.]`, `[2.]`, `Segno`, `Coda`, `To Coda`, `D.S.`, `D.C.`, `Fine`). Ka whakaroa aunoa ngā rārangi he tohu kei runga, ā, ka whiwhi āputa pūataata kei runga ngā kōta tūtata kia ōrite tonu te rahi o ngā mātiti kōta katoa.
+- **Ngā tukurua, volta, coda, me te segno**: he tohu āhukahuka koi (`|:`, `:|`, `:|:`, `x2`, `[1.]`, `[2.]`, `[1-2.]`, `[3.]`, `Segno`, `Coda`, `To Coda`, `D.S.`, `D.S. con rep.`, `D.C.`, `D.C. con rep.`, `Fine`). Ka whakaroa aunoa ngā rārangi he tohu kei runga, ā, ka whiwhi āputa pūataata kei runga ngā kōta tūtata kia ōrite tonu te rahi o ngā mātiti kōta katoa.
+- **Te purei ororongo me te kaweake (ripa Ororongo)**: ka purei i ngā pūtau Excel kua tīpakohia (`1 pūtau = 1 pae`) e whai ana i ngā tukurua me ngā peke katoa, me ngā pēke tauira taiwhanga `48 kHz` hanga-roto e 10, ngā kāhua whakatangi taputapu whai-aho (*rākau*, *tīpako maihao*, *whiu kotahi*, *arpeggio*), ngā kāhua piana (*kōta*, *arpeggio*, *kōta whati* kotahi, tukurua rānei), ngā tohu wā me ngā roanga kōta ka taea te whirihora, e 3 ngā aratau auau tauira, me te kaweake tuimotu ki **WAV (`16-bit`/`24-bit`)**, **MP3**, me **MIDI**.
 - **Taiwhanga PDF Āhukahuka 100% Awhe Maha**: arokite mataora whārangi-ā-whārangi, 0% paru pīkera/JPEG, tāpirihia **ngā awhe Excel maha** ki te rau kotahi, ki ngā rau rerekē rānei, **tīaroarohia ngā awhe e pā ana ki a rātou anō** ki ngā tawāhi whārangi rānei, ngā hōputu ISO / US / ANSI / ARCH katoa, te rahi rau whakauru-ki-tīpakonga, ngā hōputu ritenga me te whakakotahi, ngā tawāhi taha-4, me ngā taitapa pūtau.
 - **85 ngā reo atanga**: whai aunoa i te **reo o Excel**, te **reo o te pūnaha (OS)**, kōwhiria rānei **ā-ringa** (ka hoki aunoa ki te reo Ingarihi mō ngā reo kāore i te tautokona).
 - **Whakahōu aunoa**: ka tirotiro i a `version.json` i te papamuri, ā, ka hoatu ngā whakahōu mā te pāwhiri kotahi (ka hono rānei ki te kaitāuta hou rawa ina panoni te manifest).
@@ -58,6 +60,7 @@ Kāore he Node.js, tūmau paetata, mana kaiwhakahaere rānei e hiahiatia ana.
 2. Whakatuwherahia te pihanga mahi **Chord Diagrams** ka kōwhiri i tō taputapu puoro me te whakatau oro.
 3. Tīpakohia ngā pūtau, te tūtohi katoa rānei (ka waihotia aunoa ngā upoko māori pērā i a `INTRO` me `VERSE`) ka pāwhiri i **Hurihia te tīpakonga hei hoahoa**.
 4. Pāwhiritia tētahi pūtau kōta hei huri i ngā āhua kōta i te **Kaitirotiro Pūtau**, whakawhiti tōna i te tīpakonga (`-2`, `-1`, `+1`, `+2`), whakatuwhera rānei i te **Taiwhanga PDF Āhukahuka**.
+5. Whakawhiti ki te ripa **Ororongo** (Audio) hei whakarongo ki te awhe kua tīpakohia, hei kōwhiri i te rākau, te tīpako maihao, te whakatangi piana rānei, hei whakatika i te tohu wā me ngā roanga kōta mō ia pūtau, ā, hei kaweake ki **WAV**, **MP3**, ki **MIDI** rānei.
 
 ---
 
@@ -70,6 +73,7 @@ Kāore he Node.js, tūmau paetata, mana kaiwhakahaere rānei e hiahiatia ana.
 | `Am`, `C`, `G7`, `Cmaj9`, `Dsus4`, `F#m7b5`, `Bdim7` | Kōta kotahi (Ao Whānui `B`/`Bb` te taunoa; Ūropi `H`/`B` i ngā Tautuhinga) |
 | `D/F#`, `C/G`, `Cadd9/E`, `Am/G` | Kōta rītaha (ko te oro pēhi te mea pāpaku rawa atu) |
 | `Am F C G` rānei `\| Am \| F \| C \| G \|` | Raupapa i te pūtau kotahi (`\|` ka tuhi i te rārangi pae hīkokikoki) |
+| `N.C.` / `%` (rānei `𝄎`) | Okiokinga kore-kōta / tukurua i te pae o mua i te ripa Ororongo |
 
 ### Ngā Tukurua, Volta, Coda me te Whakatere (Tuhinga Ao Whānui)
 
@@ -77,12 +81,12 @@ Kāore he Node.js, tūmau paetata, mana kaiwhakahaere rānei e hiahiatia ana.
 | --- | --- |
 | `\|:` / `:\|` / `:\|:` | Rārangi tukurua tīmatanga / mutunga / takirua |
 | `:\| x2` / `:\| ×3` / `:\| 4x` | Mutunga tukurua me te tatauranga tukurua |
-| `[1.]`, `[2.]`, `[1-2.]`, `1. Am7` | Taiapa volta kei runga i te kōta |
+| `[1.]`, `[2.]`, `[1-2.]`, `[3.]`, `1. Am7` | Taiapa volta kei runga i te kōta (tae atu ki ngā volta mutunga-maha me ngā volta kōhanga) |
 | `Segno` rānei `𝄋` | Tohu Segno |
 | `Coda` rānei `𝄌` rānei `⊕` | Tohu Coda me te tapanga |
 | `To Coda` / `al Coda` / `→ Coda` | Tohu peke ki te Coda |
-| `D.S.`, `D.S. al Coda`, `D.S. al Fine` | Hoki ki te Segno |
-| `D.C.`, `D.C. al Coda`, `D.C. al Fine`, `Fine` | Hoki ki te tīmatanga me te mutunga |
+| `D.S.`, `D.S. con rep.`, `D.S. al Coda`, `D.S. al Fine` | Hoki ki te Segno (`con rep.` ka purei anō i ngā tukurua o roto ina hoki mai) |
+| `D.C.`, `D.C. con rep.`, `D.C. al Coda`, `D.C. al Fine`, `Fine` | Hoki ki te tīmatanga (`con rep.` me ngā tukurua) me te mutunga |
 
 Ka mahi ngā tohu **i te taha o ngā kōta** (`Segno |: Cmaj9 C`, `[1.] Am7`, `G/B :| x2`, `G/B (To Coda)`) me roto i ngā **pūtau tū-kotahi** (`Coda`, `D.S. al Coda`, `|:`).
 
@@ -107,7 +111,7 @@ Ka mahi ngā tohu **i te taha o ngā kōta** (`Segno |: Cmaj9 C`, `[1.] Am7`, `G
 | **Ngā Kitā** | Kitā 6-Aho (Standard, Eb, D, Drop D, Double Drop D, Drop C, DADGAD, Open G/D/E), Kitā Matarohia 7-Aho (Open G), Kitā Hiko 7-Aho, Kitā 8-Aho, Guitalele |
 | **Iwi / Ririki** | Ukulele (High-G, Low-G, D-tuning, Baritone), Mantorino / Domra 4-Aho, Pānio Tenor 4-Aho / Bouzouki, Pānio 5-Aho, Domra 3-Aho, Balalaika 3-Aho |
 | **Pēhi** | Kitā Pēhi 4-Aho, Kitā Pēhi 5-Aho |
-| **Ngā Papapātuhi** | Piana / Synth (papapātuhi 2-oketawe me ngā hurihanga me te arataki reo) |
+| **Ngā Papapātuhi** | Piana / Synth (papapātuhi 2-oketawe mānu kua punga ki `C/F`, ngā āhua kōta ringa-1 tae atu ki te 5 oro i roto i te tuaiwa, ngā hurihanga rītaha tūturu, me te arataki reo) |
 
 Whakatauria takitahitia ngā aho, whakawhitia rānei te whakatau oro katoa mā te ±½ hīkoi i roto tonu i te pihanga mahi.
 
@@ -131,6 +135,29 @@ Ka waihanga a **Taiwhanga PDF Āhukahuka** i ngā **PDF āhukahuka 100%** tika m
   - **Ngā paerewa US**: `US Letter`, `Legal`, `Tabloid/Ledger`, `Half Letter`, `Junior Legal`, `Executive`, `Government Letter`, `Folio`, `ANSI A–E`, `ARCH A–E / E1`
   - **Ngā hōputu ritenga me te whakakotahi**: `mm / cm / in / pt`, ngā rau maha (`A4×3`), ngā rau hono (`A4 + A5`), ngā tuaka hanumi, me ngā huri o ia whārangi
 - **Ngā tawāhi, taitapa me te tīaroaro**: tawāhi taha-4, tīaroaro rau `3×3` mō ia paraka, taitapa (kore / rārangi mātiti māhaki / taitapa Excel / e rua tahi).
+
+---
+
+## Te Purei Ororongo me te Kaweake (Ripa Ororongo)
+
+Ka purei te ripa **Ororongo** (Audio) motuhake i ngā pūtau Excel kua tīpakohia (ngā hoahoa kua hurihia mā te whakamahi i ngā āhua kōta me te whakatau oro pū kua tiakina, me te tuhinga kōta māori hoki), ā, ka kaweake i ngā kōnae ororongo i te aratau tuimotu katoa kāore he tūmau:
+
+- **1 pūtau = 1 pae me te whakatuwhera i te hanganga puoro**:
+  - Ka wehe ōrite aunoa ngā kōta maha i roto i te pūtau kotahi i te pae, ka taea rānei te whakarite mō ia pae (hei tauira `3 + 1` hei whakakapi i a `2 + 2`).
+  - Ka whakatuwhera aunoa i ngā tukurua (`|: ... :|`, `xN`), ngā volta mutunga-maha me ngā volta kōhanga (`[1-2.]`, `[1.]`, `[2.] :|`, `[3.]`), `Segno`, `Coda`, `To Coda`, `D.S.` / `D.S. con rep.`, `D.C.` / `D.C. con rep.`, `Fine`, ngā okiokinga (`N.C.`), me ngā tukurua pae simile (`%`).
+  - Ka tautoko i ngā tohu wā ka taea te whirihora (`4/4`, `3/4`, `2/4`, `6/8`, `12/8`, `5/4`, `7/8`, ritenga), te tere (`BPM`), te pūtohu wā, me te miramira mataora i te pae o nāianei.
+- **Ngā kāhua whakatangi taputapu whai-aho**:
+  - **Rākau (Strum)** — ngā tautuhinga hanga-roto me te kaiwhakatika mātiti-hīkoi (`↓`, `↓s`, `↑`, `✕`, `B`, whakakore oro).
+  - **Tīpako maihao (Fingerpicking)** — kaiwhakatika mātiti tūranga-aho (`1`, `2`, `3`, `B2`, `B`).
+  - **Whiu kotahi**, **Arpeggio** rānei i te tīmatanga o ia kōta (whakarunga / whakararo me te wā huri ka taea te whirihora).
+- **Ngā kāhua whakatangi piana**:
+  - **Kōta paraka**, **Arpeggio**, **Kōta whati** rānei (kaiwhakatika mātiti-reo).
+  - Ka purei ia aratau **kotahi te wā i te tīmatanga o ia kōta**, **ka tukurua rānei i runga i tētahi roanga manawataki kua kōwhiria** (ngā roanga katoa, haurua, hauwhā, hauwaru, whai ira, me te toru-ngātahi).
+- **Ngā tauira taiwhanga 48 kHz me te auau tauira ka taea te whirihora**:
+  - E 10 ngā pēke tauira taiwhanga `48 kHz` hanga-roto (ngā kitā oro rino me te nylon, kitā hiko, ukulele, kitā pēhi, piana nui, piana hiko, hāpa / kōpeka) + pūhanga ororongo tāpare kore-tōmuri.
+  - **E 3 ngā aratau auau tauira mataora**: **Aunoa** (`48 kHz` me te hoki aunoa ki te auau pūnaha o te atekōkiri OS), **Pūnaha**, me **Ā-ringa** (me te hoki haumaru ki te auau pūnaha mēnā ka whakakāhoretia e te atekōkiri ororongo OS te auau i tonoa).
+- **Te kaweake kōnae ororongo tuimotu**:
+  - Kaweake pāwhiri-kotahi ki **WAV** (`16-bit` / `24-bit PCM` me te auau tauira ka taea te tīpako), **MP3** (`128 / 192 / 256 / 320 kbps`), me **MIDI** (`.mid`).
 
 ---
 
@@ -163,8 +190,8 @@ npm run build:pages   # Hanga i te pūhera GitHub Pages + manifest.xml + version
 2. Tūtohua ka pana ki te hanga me te āpiti i a `ExcelChordDiagrams-Setup-win.exe`, `ExcelChordDiagrams-Installer-macos.dmg`, `manifest.xml`, me `SHA256SUMS.txt` ki **GitHub Releases**:
 
 ```bash
-git tag v1.1.0
-git push origin v1.1.0
+git tag v1.3.1
+git push origin v1.3.1
 ```
 
 ---
@@ -173,3 +200,4 @@ git push origin v1.1.0
 
 Waehere: [MIT License](../../LICENSE).
 Ngā momotuhi PDF kua tāmaua (`Liberation Sans`): [SIL Open Font License 1.1](../../assets/fonts/OFL.txt).
+Ngā tauira ororongo taiwhanga: CC0 1.0 Public Domain me `jlearman.jRhodes3c` (CC BY 4.0) — tirohia [assets/samples/LICENSES.md](../../assets/samples/LICENSES.md).

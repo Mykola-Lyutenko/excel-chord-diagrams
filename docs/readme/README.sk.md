@@ -2,7 +2,7 @@
 
 **[Українська (головна)](../../README.md)** | **[English](README.en.md)** | **Slovenčina** | [Všetkých 85 jazykov](../../README.md)
 
-Doplnok pre Microsoft Excel, ktorý prevádza akordové značky, akordové postupy a značky hudobnej formy na **akordové diagramy vložené priamo do buniek** — obsahuje samostatné **100% Vektorové PDF štúdio pre viacero oblastí** (bez rasterizácie, bez JPEG artefaktov, bez servera), **85 jazykov rozhrania** a **automatické aktualizácie**.
+Doplnok pre Microsoft Excel, ktorý prevádza akordové značky, akordové postupy a značky hudobnej formy na **akordové diagramy vložené priamo do buniek** — obsahuje samostatné **100% Vektorové PDF štúdio pre viacero oblastí** (bez rasterizácie, bez JPEG artefaktov, bez servera), vstavanú kartu **Audio** pre realistické prehrávanie a export do **WAV / MP3 / MIDI**, **85 jazykov rozhrania** a **automatické aktualizácie**.
 
 ---
 
@@ -11,9 +11,11 @@ Doplnok pre Microsoft Excel, ktorý prevádza akordové značky, akordové postu
 - **Vložené priamo v bunkách**: diagramy nahrádzajú text v bunkách (`LocalImage` / *Umiestniť do bunky*) s automatickou zálohou cez OOXML.
 - **Obojsmerný prevod Notácia ⇄ Diagram**: pôvodný text, vybrané hmaty, zámky, nástroj a ladenie sú uložené v atribúte `altText` obrázka — kedykoľvek môžete obnoviť text, priamo transponovať diagramy alebo zmeniť hmat.
 - **15 nástrojov + vlastné ladenie**: 6/7/8-strunové gitary, guitalele, ukulele, mandolína, 4/5-strunové banjo, 4/5-strunová basgitara, domra, balalajka a 2-oktávový klavír. Upravte ľubovoľnú strunu samostatne alebo posuňte celé ladenie o ±½ tónu.
-- **Globálna optimalizácia prechodov (Viterbiho algoritmus)**: vyberá najplynulejší sled hmatov naprieč postupom (v bunke aj cez susedné bunky v riadku), vrátane úvodného akordu.
+- **Globálna optimalizácia prechodov (Viterbiho algoritmus)**: vyberá najplynulejší sled hmatov naprieč celým vybraným rozsahom v smere čítania aktívneho jazyka rozhrania (LTR / RTL), vrátane úvodného akordu.
+- **Palec (`0`) na 6. strune**: voliteľné (predvolene zapnuté) držanie palcom ponad krk na 6. strune pre ergonomické hmaty na 6-strunovej gitare (napr. `D/F#`: `6→0`, `5–4` prázdne, `3→1`, `2→3`, `1→2`).
 - **Presný basový tón pri zlomkových akordoch**: v akordoch ako `C/G`, `D/F#`, `Am/F#` je basový tón zaručene najnižším znejúcim tónom.
-- **Repetície, volty, cody a segno**: ostré vektorové značky (`|:`, `:|`, `:|:`, `x2`, `[1.]`, `[2.]`, `Segno`, `Coda`, `To Coda`, `D.S.`, `D.C.`, `Fine`). Riadky s hornými značkami sa automaticky rozšíria a susedné akordy dostanú priehľadný horný okraj, takže všetky akordové mriežky zostanú rovnako veľké.
+- **Repetície, volty, cody a segno**: ostré vektorové značky (`|:`, `:|`, `:|:`, `x2`, `[1.]`, `[2.]`, `[1-2.]`, `[3.]`, `Segno`, `Coda`, `To Coda`, `D.S.`, `D.S. con rep.`, `D.C.`, `D.C. con rep.`, `Fine`). Riadky s hornými značkami sa automaticky rozšíria a susedné akordy dostanú priehľadný horný okraj, takže všetky akordové mriežky zostanú rovnako veľké.
+- **Prehrávanie a export zvuku (karta Audio)**: prehráva vybrané bunky v Exceli (`1 bunka = 1 takt`) s rešpektovaním všetkých opakovaní a skokov, ponúka 10 vstavaných štúdiových bánk vzoriek v kvalite 48 kHz, štýly hry pre strunové nástroje (*úder/strum*, *vybrnkávanie*, *jednotlivý úder*, *arpeggio*), klavírne štýly (*akord*, *arpeggio*, *rozložený akord* raz alebo opakovane), nastaviteľné taktové označenia a dĺžky akordov, 3 režimy vzorkovacej frekvencie a offline export do **WAV (16/24-bit)**, **MP3** a **MIDI**.
 - **100% Vektorové PDF štúdio pre viacero oblastí**: živý náhľad po stranách, 0 % rastrového/JPEG šumu, pridanie **viacerých oblastí z Excelu** na jeden alebo viacero hárkov, **zarovnanie oblastí voči sebe** alebo okrajom strany, všetky formáty ISO / US / ANSI / ARCH, prispôsobenie veľkosti výberu, vlastné a kombinované formáty, okraje zo 4 strán a orámovanie buniek.
 - **85 jazykov rozhrania**: automatické sledovanie **jazyka Excelu**, **jazyka systému** alebo **ručný** výber (automatický návrat k angličtine pri nepodporovaných jazykoch).
 - **Automatické aktualizácie**: na pozadí kontroluje `version.json` a aktualizácie aplikuje jedným kliknutím (alebo ponúkne odkaz na najnovší inštalátor pri zmene manifestu).
@@ -58,6 +60,7 @@ Nevyžaduje Node.js, lokálny server ani práva správcu.
 2. Otvorte panel **Chord Diagrams** a zvoľte nástroj a ladenie.
 3. Vyberte bunky alebo celý zápis skladby (bežné nadpisy ako `INTRO` alebo `VERSE` sa automaticky ignorujú) a kliknite na **Previesť výber na diagramy**.
 4. Kliknite na ľubovoľnú bunku s akordom pre prepínanie hmatov v **Inšpektore bunky**, transponujte výber (`-2`, `-1`, `+1`, `+2`) alebo otvorte **Vektorové PDF štúdio**.
+5. Prepnite na kartu **Audio**, kde si môžete vypočuť vybraný rozsah, zvoliť rytmické brnkanie, vybrnkávanie prstami alebo klavírny sprievod, upraviť taktové označenie a dĺžky akordov v bunkách a exportovať do **WAV**, **MP3** alebo **MIDI**.
 
 ---
 
@@ -70,6 +73,7 @@ Nevyžaduje Node.js, lokálny server ani práva správcu.
 | `Am`, `C`, `G7`, `Cmaj9`, `Dsus4`, `F#m7b5`, `Bdim7` | Jednotlivý akord (predvolená medzinárodná `B`/`Bb`; európska `H`/`B` v Nastaveniach) |
 | `D/F#`, `C/G`, `Cadd9/E`, `Am/G` | Zlomkový akord (basový tón je prísne najnižší) |
 | `Am F C G` alebo `\| Am \| F \| C \| G \|` | Postup v jednej bunke (`\|` vykreslí prerušovanú taktovú čiaru) |
+| `N.C.` / `%` (alebo `𝄎`) | Pomlčka bez akordu / zopakovanie predchádzajúceho taktu na karte Audio |
 
 ### Repetície, volty, cody a navigácia (medzinárodná notácia)
 
@@ -77,12 +81,12 @@ Nevyžaduje Node.js, lokálny server ani práva správcu.
 | --- | --- |
 | `\|:` / `:\|` / `:\|:` | Začiatok / koniec / dvojitá značka repetície |
 | `:\| x2` / `:\| ×3` / `:\| 4x` | Koniec repetície s počtom opakovaní |
-| `[1.]`, `[2.]`, `[1-2.]`, `1. Am7` | Zátvorka volty nad akordom |
+| `[1.]`, `[2.]`, `[1-2.]`, `[3.]`, `1. Am7` | Zátvorka volty nad akordom (vrátane viacerých koncoviek a vnorených volt) |
 | `Segno` alebo `𝄋` | Značka Segno |
 | `Coda` alebo `𝄌` alebo `⊕` | Značka Coda s popisom |
 | `To Coda` / `al Coda` / `→ Coda` | Pokyn na skok na Codu |
-| `D.S.`, `D.S. al Coda`, `D.S. al Fine` | Návrat na Segno |
-| `D.C.`, `D.C. al Coda`, `D.C. al Fine`, `Fine` | Návrat na začiatok a záver |
+| `D.S.`, `D.S. con rep.`, `D.S. al Coda`, `D.S. al Fine` | Návrat na Segno (`con rep.` pri návrate znova prehrá vnútorné repetície) |
+| `D.C.`, `D.C. al Coda`, `D.C. al Fine`, `Fine` | Návrat na začiatok (`con rep.` s opakovaniami) a záver |
 
 Značky fungujú **popri akordoch** (`Segno |: Cmaj9 C`, `[1.] Am7`, `G/B :| x2`, `G/B (To Coda)`) aj v **samostatných bunkách** (`Coda`, `D.S. al Coda`, `|:`).
 
@@ -107,7 +111,7 @@ Značky fungujú **popri akordoch** (`Segno |: Cmaj9 C`, `[1.] Am7`, `G/B :| x2`
 | **Gitary** | 6-strunová gitara (Standard, Eb, D, Drop D, Double Drop D, Drop C, DADGAD, Open G/D/E), 7-strunová klasická (Open G), 7-strunová elektrická, 8-strunová gitara, guitalele |
 | **Ľudové / malé** | Ukulele (High-G, Low-G, D-ladenie, barytón), mandolína / 4-strunová domra, 4-strunové tenorové banjo / buzuki, 5-strunové banjo, 3-strunová domra, 3-strunová balalajka |
 | **Basgitary** | 4-strunová basgitara, 5-strunová basgitara |
-| **Klávesové nástroje** | Klavír / syntetizátor (2-oktávová klaviatúra s obratmi a vedením hlasov) |
+| **Klávesové nástroje** | Klavír / syntetizátor (plávajúca 2-oktávová klaviatúra ukotvená na `C/F`, hmaty pre 1 ruku až do 5 tónov v rozsahu nóny, verné zlomkové obraty a vedenie hlasov) |
 
 Jednotlivé struny môžete preladiť alebo celé ladenie transponovať o ±½ tónu priamo v paneli doplnku.
 
@@ -131,6 +135,29 @@ Vstavaný export do PDF v Exceli aj *Microsoft Print to PDF* opätovne komprimuj
   - **Štandardy US**: `US Letter`, `Legal`, `Tabloid/Ledger`, `Half Letter`, `Junior Legal`, `Executive`, `Government Letter`, `Folio`, `ANSI A–E`, `ARCH A–E / E1`
   - **Vlastné a kombinované formáty**: `mm / cm / in / pt`, viac listov (`A4×3`), spojené listy (`A4 + A5`), zmiešané osi a prepísanie pre jednotlivé strany
 - **Okraje, orámovanie a zarovnanie**: okraje zo 4 strán, zarovnanie `3×3` na hárok pre každý blok, orámovanie (bez orámovania / jemná mriežka / orámovanie Excel / oboje).
+
+---
+
+## Prehrávanie a export zvuku (karta Audio)
+
+Samostatná karta **Audio** prehráva vybrané bunky Excelu (prevedené diagramy s ich presne uloženými hmatmi a ladením, aj čistý text akordov) a exportuje zvukové súbory úplne offline bez servera:
+
+- **1 bunka = 1 takt a rozvinutie hudobnej formy**:
+  - Viacero akordov v jednej bunke rozdelí takt predvolene rovnomerne, alebo si ich možno prispôsobiť pre jednotlivé takty (napr. `3 + 1` namiesto `2 + 2`).
+  - Automaticky rozvíja repetície (`|: ... :|`, `xN`), viacnásobné a vnorené volty (`[1-2.]`, `[1.]`, `[2.] :|`, `[3.]`), `Segno`, `Coda`, `To Coda`, `D.S.` / `D.S. con rep.`, `D.C.` / `D.C. con rep.`, `Fine`, pomlčky (`N.C.`) a znaky opakovania taktu (`%`).
+  - Podporuje nastaviteľné taktové označenia (`4/4`, `3/4`, `2/4`, `6/8`, `12/8`, `5/4`, `7/8`, vlastné), tempo (`BPM`), metronóm a živé zvýrazňovanie aktuálneho taktu.
+- **Štýly hry pre strunové nástroje**:
+  - **Brnkanie (Strum)** — vstavané predvoľby a krokový mriežkový editor (`↓`, `↓s`, `↑`, `✕`, `B`, tlmenie).
+  - **Vybrnkávanie (Fingerpicking)** — maticový editor rolí strún (`1`, `2`, `3`, `B2`, `B`).
+  - **Jednotlivý úder** alebo **Arpeggio** na začiatku každého akordu (nahor / nadol s nastaviteľným časovaním rozkladu).
+- **Štýly hry pre klavír**:
+  - **Blokový akord**, **Arpeggio** alebo **Rozložený akord** (maticový editor hlasov).
+  - Každý režim hrá buď **raz na začiatku každého akordu**, alebo sa **opakuje vo zvolenej rytmickej hodnote** (celá, polová, štvrťová, osminová, bodkovaná a triolová hodnota).
+- **Štúdiové vzorky 48 kHz a nastaviteľná vzorkovacia frekvencia**:
+  - 10 vstavaných štúdiových bánk vzoriek 48 kHz (akustické gitary s kovovými aj nylonovými strunami, elektrická gitara, ukulele, basgitara, koncertné krídlo, elektrické piano, harfa / brnkací nástroj) + záložný syntetizátor s nulovou latenciou.
+  - **3 živé režimy vzorkovacej frekvencie**: **Auto** (`48 kHz` s automatickým prepnutím na systémovú frekvenciu ovládača OS), **Systémová** a **Ručná** (s bezpečným návratom na systémovú frekvenciu, ak zvukový ovládač OS požadovanú frekvenciu odmietne).
+- **Offline export zvukových súborov**:
+  - Export jedným kliknutím do **WAV** (`16-bit` / `24-bit PCM` s voliteľnou vzorkovacou frekvenciou), **MP3** (`128 / 192 / 256 / 320 kbps`) a **MIDI** (`.mid`).
 
 ---
 
@@ -163,8 +190,8 @@ npm run build:pages   # Zostaviť statický balík GitHub Pages + manifest.xml +
 2. Vytvorte tag a odošlite ho, čím sa zostavia a pripoja `ExcelChordDiagrams-Setup-win.exe`, `ExcelChordDiagrams-Installer-macos.dmg`, `manifest.xml` a `SHA256SUMS.txt` do **GitHub Releases**:
 
 ```bash
-git tag v1.1.0
-git push origin v1.1.0
+git tag v1.3.1
+git push origin v1.3.1
 ```
 
 ---
@@ -173,3 +200,4 @@ git push origin v1.1.0
 
 Kód: [MIT License](../../LICENSE).
 Vložené PDF písma (`Liberation Sans`): [SIL Open Font License 1.1](../../assets/fonts/OFL.txt).
+Štúdiové zvukové vzorky: CC0 1.0 Public Domain a `jlearman.jRhodes3c` (CC BY 4.0) — pozrite [assets/samples/LICENSES.md](../../assets/samples/LICENSES.md).

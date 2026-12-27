@@ -1,7 +1,7 @@
-# Архітектура плагіна Excel «Excel Chord Diagrams» (Office.js) — Версія 2.0 (підтверджена PoC)
+# Архітектура плагіна Excel «Excel Chord Diagrams» (Office.js) — Версія 1.3.1
 
 > [!IMPORTANT]
-> Цю архітектуру оновлено за результатами **емпіричних тестів у реальному настільному Microsoft Excel (`16.0.20625.20232`, `ExcelApi 1.20`, `ImageCoercion 1.2`)**. Усі ключові механізми вставки в клітинку без бекенду перевірені на практиці.
+> Документ описує актуальну архітектуру релізу **`v1.3.1`**: вбудовування акордових сіток у клітинки Excel (підтверджено емпірично в настільному Excel `ExcelApi 1.20` / `ImageCoercion 1.2`), 100% векторний Майстер PDF (`src/pdf/`), локалізацію на 85 мов (`src/i18n/`) та клієнтську аудіопідсистему відтворення й експорту (`src/audio/`).
 
 ---
 
@@ -337,99 +337,164 @@ sequenceDiagram
 2. **«У сітки»** — миттєва конвертація виділених клітинок (1 клік).
 3. **«У текст»** — миттєве повернення тексту акордів із виділених сіток (читає `altText`).
 
-### 7.2. Бокова панель (Taskpane)
+### 7.2. Бокова панель (Taskpane — 2 вкладки)
+Бокова панель розділена на дві незалежні вкладки (**«Діаграми»** | **«Аудіо»**), щоб елементи відтворення не перевантажували екран створення сіток:
+
+#### Вкладка 1 — «Діаграми» (`src/taskpane/main.ts`)
 1. **Live Selection Inspector** (підписаний на `worksheet.onSelectionChanged`):
    - Працює і на текстових клітинках (`Am7`), і на **вже перетворених клітинках із сітками** (декодує `altText`).
    - Показує векторний SVG-перегляд у реальному часі.
    - Для кожного акорду в клітинці (навіть у послідовності `Am F C G`) дозволяє вибрати альтернативну аплікатуру `< 1 / 5 >` і кнопкою **«Застосувати»** миттєво оновити цю клітинку.
 2. **Пакетні дії**:
-   - **«Перетворити виділення в сітки»**
-   - **«Повернути цифровку (з `altText`)»**
-   - **«Скасувати останню дію»** (кнопка Plugin Undo із лічильником кроків)
-   - **Транспонування (`-1` / `+1` півтон)** — працює прямо поверх виділених клітинок (і текстових, і вже перетворених у сітки!).
+   - **«Перетворити виділення в сітки»**, **«Повернути цифровку (з `altText`)»**, **«Скасувати останню дію»** (Plugin Undo на 15 кроків), **транспонування (`-2`, `-1`, `+1`, `+2`)** поверх тексту й готових сіток, **«Майстер векторного PDF»** (`src/taskpane/pdfStudio.ts`).
 3. **Налаштування**:
-   - Нотація: `Міжнародна (B / Bb)` (за замовчуванням) | `Європейська (H / B)`.
-   - Тема сітки (`Світла`, `ЧБ для друку`, `Темна`, `Прозора`), якість рендеру (`2x` / `3x`), показ номерів пальців / підсвічування тоніки, режим ліворукого гітариста, автопідгін висоти рядків.
-   - Усі налаштування книги зберігаються у `Workbook.settings`.
+   - Інструмент (15 інструментів) і довільний пострунний стрій / ±½ тону; великий палець `0` на 6-й струні; нотація `Міжнародна (B / Bb)` | `Європейська (H / B)`; тема, `dprScale`, номери пальців / підсвічування тоніки, режим ліворукого гітариста, автопідгін висоти рядків, вибір мови (85 мов: Excel / ОС / вручну) та автооновлення (`src/app/autoUpdater.ts`).
+   - Усі налаштування зберігаються у `Workbook.settings` + `localStorage`.
 4. **Діагностика**:
-   - Список пропущених клітинок (формули, нерозпізнані токени на кшталт `Am99`) із клікабельним переходом на клітинку (`range.select()`).
+   - Список пропущених клітинок (формули, нерозпізнані токени на кшталт `Am99`) із клікабельним переходом (`range.select()`).
+
+#### Вкладка 2 — «Аудіо» (`src/taskpane/audioPage.ts`)
+- Зчитує виділені клітинки (`1 клітинка = 1 такт`) — готові діаграми з їхніми точними збереженими аплікатурами та строєм або звичайний акордовий текст.
+- Керування транспортом (Play / Pause / Stop, цикл, метроном, темп `BPM`, розмір такту, вкл./викл. обліку знаків форми), підсвічування поточного такту та інтерактивний редактор тривалостей акордів усередині клітинки.
+- Контекстні режими гри: для струнних (*Бій*, *Перебір*, *Одноразовий удар*, *Арпеджіо* + покрокові редактори патернів), для фортепіано (*Акорд*, *Арпеджіо*, *Перебір* — одноразово або циклічно з обраною тривалістю).
+- Вибір одного з 10 вбудованих 48 кГц семплових банків (або синтезатора), 3 режими частоти дискретизації живого відтворення (*Авто 48 кГц*, *Системна*, *Ручна* з фолбеком) і блок офлайн-експорту в **WAV (16/24-bit)**, **MP3 (CBR)** та **MIDI**.
 
 ---
 
-## 8. Чиста структура проєкту та інфраструктура збірки
-
-Після завершення PoC-етапу тимчасова папка `poc/` і тестові `.xlsx` видаляються, і репозиторій [excel-chord-diagrams](..) переходить на чисту структуру:
+## 8. Актуальна структура проєкту
 
 ```text
 excel-chord-diagrams/
-├── manifest.xml                       # Офіційний маніфест Office Add-in (Ribbon + Taskpane)
-├── package.json                       # Vite + TypeScript + Vitest + JSZip
+├── manifest.xml                       # Dev-маніфест Office Add-in (localhost:3443)
+├── package.json                       # Vite 6 + TypeScript + Vitest + JSZip + lamejs
 ├── tsconfig.json                      # TypeScript strict
-├── vite.config.ts                     # HTTPS dev server (з dotnet dev-certs) + production build
-├── assets/                            # Іконки для стрічки Excel (16, 32, 64, 80 px)
+├── vite.config.ts                     # HTTPS dev server + production build
+├── scripts/
+│   ├── build-pages.mjs                # Production-збірка GitHub Pages + dist/manifest.xml + version.json
+│   ├── generate-manifest.mjs          # Генерація production manifest.xml з версією з package.json
+│   └── prepare-samples.mjs            # Підготовка 48 кГц семплових банків у assets/samples/
+├── installers/                        # Windows (Inno Setup / install.ps1) та macOS (.dmg) інсталятори
+├── assets/
+│   ├── fonts/                         # Liberation Sans (TrueType для векторного PDF, OFL 1.1)
+│   └── samples/                       # 10 студійних 48 кГц MP3-банків + LICENSES.md (~6,56 МБ)
+├── docs/
+│   ├── ARCHITECTURE.md                # Цей документ
+│   └── readme/README.*.md             # 84 переклади документації (+ кореневий український README.md)
 ├── src/
 │   ├── chords/                        # [Pure Domain — 0 залежностей від Office.js]
-│   │   ├── types.ts                   # ChordSymbol, ChordVoicing, RenderConfig, CellChordPlan
+│   │   ├── types.ts                   # ChordSymbol, ChordVoicing, NavMarkKind, RenderConfig
 │   │   ├── parser/
 │   │   │   ├── normalizer.ts          # Очистка, кирилиця → латиниця, типографіка
-│   │   │   ├── tokenizer.ts           # Одиночний акорд vs послідовність vs ігнорування тексту
+│   │   │   ├── notationMarks.ts       # Репризи, вольти [1-2.]/[3.], Segno, Coda, D.S./D.C. con rep., Fine
+│   │   │   ├── tokenizer.ts           # Одиночний акорд vs послідовність vs standalone notation
 │   │   │   └── chordParser.ts         # Граматика акордів (intl за замовчуванням + eu_h)
 │   │   ├── voicings/
-│   │   │   ├── guitarDb.ts            # Кураторська база 6-струнної гітари (EADGBE, 3–5 позицій)
-│   │   │   ├── voicingResolver.ts     # Пошук, сортування та вибір позиції
-│   │   │   ├── progressionOptimizer.ts # Алгоритм Вітербі (глобальна оптимізація переходів)
-│   │   │   └── voicingSolver.ts       # [v1.1+] CSP-генератор для рідкісних/слеш-акордів
+│   │   │   ├── chordFormulas.ts       # Інтервальні формули акордів
+│   │   │   ├── instruments.ts         # 15 інструментів і пресети строїв
+│   │   │   ├── guitarDb.ts            # Кураторська база 6-струнної гітари (у т.ч. великий палець 0)
+│   │   │   ├── ukuleleDb.ts           # Кураторська база укулеле
+│   │   │   ├── pianoVoicings.ts       # 2-октавна плаваюча клавіатура (C/F), 1-ручні обернення
+│   │   │   ├── voicingSolver.ts       # Універсальний CSP-генератор аплікатур для довільних строїв
+│   │   │   ├── voicingResolver.ts     # Пошук, суворий слеш-бас, сортування та вибір позиції
+│   │   │   └── progressionOptimizer.ts # Алгоритм Вітербі (LTR / RTL глобальна оптимізація)
 │   │   ├── transpose/
-│   │   │   └── transposer.ts          # Транспонування ±N півтонів, енгармоніка
+│   │   │   └── transposer.ts          # Транспонування ±N півтонів зі збереженням знаків форми
 │   │   └── renderer/
 │   │       ├── themes.ts              # Світла, ЧБ для друку, темна, прозора
+│   │       ├── notationSvg.ts         # Чистий векторний рендер реприз, вольт, Coda/Segno/D.S. con rep.
 │   │       ├── svgRenderer.ts         # Одиночна сітка + композитна стрічка послідовностей
 │   │       ├── pngRasterizer.ts       # SVG → Canvas Hi-DPI PNG (Base64 + Uint8Array)
 │   │       └── renderCache.ts         # LRU-кеш результатів растеризації
+│   ├── audio/                         # [Audio Playback & Export Subsystem — v1.3.0+]
+│   │   ├── types.ts                   # AudioPlaybackSettings, ScoreMeasure, Strum/Pick/Piano patterns
+│   │   ├── scoreExtractor.ts          # Зчитування ReadRangeSnapshot / сітки у масив тактів (1 клітинка = 1 такт)
+│   │   ├── formUnroller.ts            # Розгортання реприз, вкладених/багатоваріантних вольт, D.S./D.C. con rep., Coda
+│   │   ├── timingEngine.ts            # Метр, PPQ (480 тіків/чверть), кастомний розподіл тривалостей у такті
+│   │   ├── patternPresets.ts          # Вбудовані патерни бою, перебору та фортепіанного акомпанементу
+│   │   ├── patternCompiler.ts         # Компіляція тактів у MIDI-подібні нотні події з humanize і voice-stealing
+│   │   ├── voicingToPitches.ts        # Перетворення ChordVoicing + tuningMidi у точні MIDI-ноти й ролі струн
+│   │   ├── engine/
+│   │   │   ├── sampleCatalog.ts       # Каталог 10 студійних 48 кГц банків і мапінг на 15 інструментів
+│   │   │   ├── sampleLoader.ts        # Ліниве завантаження, декодування та LRU-кеш AudioBuffer
+│   │   │   ├── webAudioSampler.ts     # Мультисемплер із pitch-shift, ADSR-огинаючими та демпфуванням
+│   │   │   ├── fallbackSynth.ts       # Нульово-латентний резервний синтезатор (Karplus-Strong / FM)
+│   │   │   ├── livePlayer.ts          # Look-ahead Web Audio планувальник + 3 режими частоти дискретизації
+│   │   │   └── offlineRenderer.ts     # OfflineAudioContext + програмний мікшер для експорту стерео PCM
+│   │   └── exporters/
+│   │       ├── wavEncoder.ts          # Стерео WAV (16-bit / 24-bit PCM)
+│   │       ├── mp3Encoder.ts          # Стерео MP3 CBR (128–320 kbps через lamejs)
+│   │       ├── midiEncoder.ts         # Standard MIDI File Type 1 (.mid) із темпом і розміром такту
+│   │       └── audioFileSaver.ts      # Збереження файлів у браузері / Excel WebView2
+│   ├── pdf/                           # [100% Vector Multi-Range PDF Studio]
+│   │   ├── excelPdfReader.ts          # Зчитування діапазонів, меж і стилів Excel
+│   │   ├── paperFormats.ts            # ISO, US, ANSI, ARCH, fit-to-selection, комбіновані формати
+│   │   ├── pdfFonts.ts                # Вбудовування шрифтів Liberation Sans (UTF-8 / кирилиця)
+│   │   ├── svgToPdfVector.ts          # Пряма трансляція SVG-примітивів у векторні команди PDF
+│   │   └── vectorPdfExporter.ts       # Мультидіапазонна верстка й взаємне вирівнювання сторінок
+│   ├── i18n/                          # [85-language Localization]
+│   │   ├── languages.ts               # Метадані 85 мов (LTR / RTL, fallback-політика)
+│   │   ├── index.ts                   # Автовибір (Excel / ОС / вручну) + динамічне завантаження локалей
+│   │   └── locales/*.json             # 85 JSON-словників зі 100% паритетом ключів
 │   ├── excel/                         # [Infrastructure — Office.js]
 │   │   ├── altTextCodec.ts            # Кодування/декодування метаданих у altText
 │   │   ├── rangeReader.ts             # Двостороннє читання (текст + LocalImage + формули)
 │   │   ├── layoutCalculator.ts        # Автопідгін висоти рядків і ширини колонок (pt)
 │   │   ├── rollbackManager.ts         # Стек Plugin Undo (до 15 батч-операцій)
-│   │   ├── settingsStore.ts           # Workbook.settings + localStorage
-│   │   └── adapters/
-│   │       ├── outputAdapter.ts       # Інтерфейс IExcelOutputAdapter + роутер можливостей
-│   │       ├── localImageAdapter.ts   # Tier 1: LocalImageCellValue (+ cachedUid dedup)
-│   │       ├── ooxmlTunnelAdapter.ts  # Tier 2: JSZip + insertWorksheetsFromBase64 + copyFrom
-│   │       ├── xmlSvgAdapter.ts       # Tier 3: CoercionType.XmlSvg (опційний вектор)
-│   │       └── shapeImageAdapter.ts   # Tier 4: shapes.addImage (legacy fallback)
-│   ├── app/                           # [Application Services]
-│   │   ├── conversionOrchestrator.ts  # Convert / Revert / Update / ApplyVoicing
-│   │   └── transposeService.ts        # Транспонування тексту й готових сіток in-place
-│   └── taskpane/                      # [UI Layer]
-│       ├── taskpane.html
-│       ├── main.ts
-│       ├── styles.css
-│       └── components/                # SelectionInspector, ActionBar, Settings, Diagnostics
+│   │   ├── settingsStore.ts           # Workbook.settings + localStorage (у т.ч. аудіо-перевизначення тактів)
+│   │   └── adapters/                  # LocalImage (Tier 1), OOXML Tunnel (Tier 2), XmlSvg (Tier 3), Shape (Tier 4)
+│   ├── app/
+│   │   ├── conversionOrchestrator.ts  # Convert / Revert / Update / ApplyVoicing / Transpose
+│   │   └── autoUpdater.ts             # Перевірка version.json на GitHub Pages
+│   └── taskpane/
+│       ├── taskpane.html / styles.css # Двовкладковий Taskpane (Діаграми | Аудіо)
+│       ├── main.ts                    # Контролер вкладки «Діаграми»
+│       ├── audioPage.ts               # Контролер вкладки «Аудіо»
+│       └── pdf-studio.html / pdfStudio.ts / pdfStudio.css # Майстер векторного PDF
 └── tests/
-    ├── unit/                          # Vitest: парсер, altTextCodec, транспонування, SVG
-    └── integration/                   # Моки Office.js для Orchestrator, Rollback, Adapters
+    ├── unit/                          # 14 файлів Vitest (парсер, вольти, оптимізатор, PDF, i18n, аудіо)
+    └── integration/                   # Інтеграційні тести Conversion Orchestrator
 ```
-
-> [!NOTE]
-> **Середовище розробки**: зараз на машині встановлено Python 3.11 та .NET 11 (і вже довірений локальний HTTPS-сертифікат `dotnet dev-certs`), але немає Node.js у `PATH`. Для повноцінної розробки на TypeScript + Vite + Vitest найкраще встановити Node.js LTS (наприклад, `winget install OpenJS.NodeJS.LTS`), або на старті можна працювати й без збирача на чистому модульному JS (ESM) + Python HTTPS-сервері — рішення залежить від того, чи комфортно встановити Node.js.
 
 ---
 
-## 9. План реалізації
+## 9. Підсистема аудіовідтворення та експорту (`src/audio/`, v1.3.0–v1.3.1)
 
-### Етап 1 — Каркас і музичне ядро (`src/chords/`)
-1. Очистити `poc/` і тестові `.xlsx`, налаштувати збірку та `manifest.xml`.
-2. Реалізувати парсер акордів і послідовностей (`normalizer`, `tokenizer`, `chordParser`) + набір юніт-тестів (міжнародна нотація, кирилиця, слеш-акорди, захист від тексту).
-3. Сформувати кураторську базу аплікатур 6-струнної гітари (`guitarDb.ts`), `voicingResolver` та **Viterbi-оптимізатор послідовностей (`progressionOptimizer.ts`)**.
-4. Реалізувати `SvgChordRenderer` (одиночні сітки + горизонтальні стрічки для послідовностей) і `PngRasterizer` + `RenderCache`.
+### 9.1. Конвеєр обробки звуку
 
-### Етап 2 — Інтеграція з Excel (`src/excel/` і `src/app/`)
-1. Реалізувати `AltTextCodec` та `Bidirectional RangeReader` (з виявленням формул).
-2. Реалізувати `LocalImageOutputAdapter` (з `cachedUid`-дедуплікацією) + `OoxmlTunnelOutputAdapter` (з `Text` altText у `rdrichvaluestructure.xml`) + `OutputAdapterRouter`.
-3. Реалізувати `ConversionOrchestrator` (`Convert`, `Revert to Text`, `Re-render`), `LayoutCalculator` (автопідгін рядків/колонок) і `BatchRollbackManager` (Plugin Undo).
+```mermaid
+flowchart LR
+    Range["Excel Range / Snapshot"] --> Extract["scoreExtractor.ts<br/>(1 клітинка = 1 такт)"]
+    Extract --> Unroll["formUnroller.ts<br/>(репризи, вольти, D.S. con rep., Coda)"]
+    Unroll --> Timing["timingEngine.ts<br/>(метр, BPM, кастомні долі)"]
+    Timing --> Compile["patternCompiler.ts + voicingToPitches.ts<br/>(бій / перебір / фортепіано → NoteEvent[])"]
+    Compile --> Live["livePlayer.ts<br/>(Web Audio + 3 режими Fs)"]
+    Compile --> Offline["offlineRenderer.ts<br/>(Stereo Float32 PCM)"]
+    Live --> Sampler["webAudioSampler.ts<br/>(10 банків 48 кГц / fallbackSynth)"]
+    Offline --> Sampler
+    Offline --> Wav["wavEncoder.ts<br/>(16 / 24-bit WAV)"]
+    Offline --> Mp3["mp3Encoder.ts<br/>(CBR MP3 / lamejs)"]
+    Compile --> Midi["midiEncoder.ts<br/>(SMF Type 1 .mid)"]
+```
 
-### Етап 3 — Інтерфейс бокової панелі та полірування (`src/taskpane/`)
-1. Реалізувати `Live Selection Inspector` (перемикання аплікатур прямо на готових сітках і текстових клітинках).
-2. Додати інструмент транспонування (`-1` / `+1` півтон in-place), налаштування тем/відображення (`Workbook.settings`) і панель діагностики.
-3. Тестування на реальних таблицях пісенників (поодинокі акорди, послідовності, об'єднані клітинки, копіювання/сортування, збереження й повторне відкриття `.xlsx`).
+### 9.2. Розгортання музичної форми (`formUnroller.ts`)
+- Підтримує повний набір класичних повторів і переходів: `|:`, `:|`, `:|:`, `:| xN`, `Segno`, `Coda`, `To Coda`, `Fine`, `D.S.`, `D.C.`, а з `v1.3.1` — також **`D.S. con rep.`** / **`D.C. con rep.`** (включно з `al Coda` / `al Fine`), **вкладені та багатоваріантні вольти** (`[1-2.]`, `[1.]`, `[2.] :|`, `[3.]`), паузи `N.C.` і повтори такту `%` / `𝄎`.
+- При виході з повторюваного розділу через `D.S. con rep.` (наприклад із 1-ї вольти приспіву назад до `Segno` куплету) рушій скидає лічильники внутрішніх реприз у пройденому діапазоні та зберігає відкладений номер наступного проходу (`pendingPassOnReentry`), щоб при повторному вході у приспів коректно перейти на `[2.]`, а після `[2.] :|` — на `[3.]`.
+- Захист від нескінченних циклів обмежує розгортання лімітом `MAX_UNROLLED_MEASURES = 500`.
+
+### 9.3. Семплові банки (48 кГц) і керування частотою дискретизації
+- **10 вбудованих 48 кГц MP3-банків** (`assets/samples/`, загалом ~6,56 МБ, CC0-1.0 та CC BY 4.0 — див. `assets/samples/LICENSES.md`): сталеві й нейлонові акустичні гітари, електрогітара (clean), укулеле, акустичний та електробас, концертний рояль, електропіано (Rhodes), арфа/щипкові. Завантажуються ліниво за вимогою.
+- **3 режими частоти дискретизації живого відтворення** (`livePlayer.ts`):
+  1. **`auto` (за замовчуванням)** — запитує `AudioContext({ sampleRate: 48000 })` із прозорим фолбеком на системну частоту драйвера ОС, якщо браузер/драйвер не підтримує 48 кГц.
+  2. **`system`** — використовує нативну частоту аудіодрайвера ОС (`new AudioContext()`).
+  3. **`manual`** — дозволяє обрати частоту вручну (`22050 / 44100 / 48000 / 88200 / 96000 Гц`) із тим самим безпечним фолбеком на системну частоту у разі відхилення драйвером.
+- **Офлайн-експорт** має незалежний вибір частоти дискретизації (`44.1 / 48 / 96 кГц` для WAV 16/24-bit; `44.1 / 48 кГц` і `128–320 kbps` для MP3; незалежний від частоти дискретизації експорт `.mid`).
+
+---
+
+## 10. Історія еволюції версій
+
+- **v1.0**: базове ядро конвертації `Цифровка ⇄ Сітка` (`LocalImage` + `OOXML Tunnel`), кураторська база 6-струнної гітари, Вітербі-оптимізація, транспонування, Plugin Undo.
+- **v1.1**: 15 інструментів + довільні строї (CSP-солвер), фортепіано з плаваючою 2-октавною клавіатурою `C/F`, суворий слеш-бас, репризи/вольти/коди, великий палець `0` на 6-й струні.
+- **v1.2**: 100% векторний Майстер PDF із мультидіапазонами та взаємним вирівнюванням, 85 мов інтерфейсу (LTR / RTL), автооновлення, інсталятори Windows `.exe` та macOS `.dmg`.
+- **v1.3.0**: друга вкладка «Аудіо», 10 студійних 48 кГц семплових банків, режими гри для струнних і фортепіано, налаштовуваний метр і тривалості акордів, 3 режими частоти дискретизації, офлайн-експорт WAV / MP3 / MIDI.
+- **v1.3.1**: підтримка `D.S. con rep.` / `D.C. con rep.` (парсинг, SVG-бейджі, розгортання форми) та багатоваріантних/вкладених вольт (`[1-2.] / [1.] / [2.] :| / [3.]`).
