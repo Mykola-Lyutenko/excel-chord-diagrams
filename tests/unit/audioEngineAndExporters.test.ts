@@ -184,13 +184,17 @@ describe("Audio Exporters (WAV 16/24-bit, MP3, MIDI) & Fallback Synth", () => {
     }
   });
 
-  it("encodes valid MPEG Layer III MP3 streams via lazy-loaded encoder", async () => {
-    const [l, r] = makeTestSine(48000, 0.25);
-    const mp3 = await encodeStereoMp3(l, r, 48000, 192);
-    expect(mp3.byteLength).toBeGreaterThan(2000);
+  it("encodes valid MPEG Layer III MP3 streams via WebAssembly libmp3lame with live progress callbacks", async () => {
+    const [l, r] = makeTestSine(48000, 1.2);
+    const progressValues: number[] = [];
+    const mp3 = await encodeStereoMp3(l, r, 48000, 192, (f) => progressValues.push(f));
+    expect(mp3.byteLength).toBeGreaterThan(20000);
     // MPEG frame sync: 11 leading 1-bits (0xFF followed by 0xE0..0xFF)
     expect(mp3[0]).toBe(0xff);
     expect((mp3[1] & 0xe0) === 0xe0).toBe(true);
+    expect(progressValues[0]).toBe(0);
+    expect(progressValues[progressValues.length - 1]).toBe(1);
+    expect(progressValues.length).toBeGreaterThanOrEqual(3);
   });
 
   it("encodes a valid multi-track Standard MIDI File (SMF Format 1, PPQN = 960)", () => {

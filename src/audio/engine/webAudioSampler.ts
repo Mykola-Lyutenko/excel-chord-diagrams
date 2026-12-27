@@ -10,6 +10,8 @@ export interface MasterBusNodes {
   masterGain: GainNode;
   compressor: DynamicsCompressorNode;
   convolver: ConvolverNode | null;
+  /** Shared stereo panning buses keyed by quantized pan (-1.00..+1.00) so identical pan positions reuse one node */
+  pannerCache: Map<number, StereoPannerNode>;
 }
 
 export interface ScheduleContextOptions {
@@ -111,7 +113,15 @@ export function createMasterBus(
   compressor.connect(masterGain);
   masterGain.connect(ctx.destination);
 
-  return { input, dryGain, wetGain, masterGain, compressor, convolver };
+  return {
+    input,
+    dryGain,
+    wetGain,
+    masterGain,
+    compressor,
+    convolver,
+    pannerCache: new Map<number, StereoPannerNode>(),
+  };
 }
 
 /**
@@ -205,17 +215,22 @@ export function scheduleEventsOnContext(
       envGain.gain.exponentialRampToValueAtTime(0.0001, fadeEnd);
     }
 
-    // Optional stereo panning
+    // Shared stereo panner bus per quantized pan position (preserves exact stereo image with ~6 nodes instead of thousands)
     if (
       typeof ctx.createStereoPanner === "function" &&
       ev.pan !== undefined &&
       Math.abs(ev.pan) > 0.005
     ) {
-      const panner = ctx.createStereoPanner();
-      panner.pan.setValueAtTime(Math.max(-1, Math.min(1, ev.pan)), when);
+      const qPan = Math.round(Math.max(-1, Math.min(1, ev.pan)) * 100) / 100;
+      let panner = bus.pannerCache.get(qPan);
+      if (!panner) {
+        panner = ctx.createStereoPanner();
+        panner.pan.value = qPan;
+        panner.connect(bus.input);
+        bus.pannerCache.set(qPan, panner);
+      }
       src.connect(envGain);
       envGain.connect(panner);
-      panner.connect(bus.input);
     } else {
       src.connect(envGain);
       envGain.connect(bus.input);

@@ -326,6 +326,10 @@ export class AudioPageController {
   private readonly expRepeatsEl = el<HTMLSelectElement>("aud-exp-repeats");
   private readonly expMetroEl = el<HTMLInputElement>("aud-exp-metro");
   private readonly btnExport = el<HTMLButtonElement>("aud-btn-export");
+  private readonly expProgressWrap = el<HTMLDivElement>("aud-exp-progress-wrap");
+  private readonly expProgressFill = el<HTMLDivElement>("aud-exp-progress-fill");
+  private readonly expProgressPct = el<HTMLSpanElement>("aud-exp-progress-pct");
+  private readonly expStatusEl = el<HTMLDivElement>("aud-exp-status");
 
   constructor(private readonly bridge: AudioPageBridge) {
     this.player = new LiveAudioPlayer(
@@ -2195,6 +2199,25 @@ export class AudioPageController {
     }
   }
 
+  private showExportStatus(msg: string, kind: "ok" | "warn" | "err"): void {
+    this.expStatusEl.textContent = msg;
+    this.expStatusEl.className = `status-banner ${kind}`;
+  }
+
+  private setExportProgress(percent: number | null, indeterminate = false): void {
+    if (percent === null) {
+      this.expProgressWrap.classList.add("hidden");
+      this.expProgressFill.classList.remove("indeterminate");
+      this.expProgressFill.style.width = "0%";
+      return;
+    }
+    const clamped = Math.max(0, Math.min(100, Math.round(percent)));
+    this.expProgressWrap.classList.remove("hidden");
+    this.expProgressFill.classList.toggle("indeterminate", indeterminate);
+    this.expProgressFill.style.width = `${clamped}%`;
+    this.expProgressPct.textContent = `${clamped}%`;
+  }
+
   private async handleExportAudio(): Promise<void> {
     if (this.sourceMeasures.length === 0 || this.busyExport) return;
     this.busyExport = true;
@@ -2209,52 +2232,78 @@ export class AudioPageController {
     });
 
     const baseName = this.sourceMeasures[0]?.sheetName || "chords";
+    const paintFrame = () => new Promise<void>((resolve) => setTimeout(resolve, 16));
 
     try {
       let bytes: Uint8Array;
       const t0 = performance.now();
 
       if (fmt === "midi") {
-        this.showAudioStatus(t("audio.status.exportingMidi"), "warn");
+        this.setExportProgress(50, true);
+        this.showExportStatus(t("audio.status.exportingMidi"), "warn");
+        await paintFrame();
         bytes = encodeScoreToMidi(exportScore);
+        this.setExportProgress(100, false);
       } else {
-        this.showAudioStatus(t("audio.status.rendering"), "warn");
+        this.setExportProgress(8, true);
+        this.showExportStatus(t("audio.status.rendering"), "warn");
+        await paintFrame();
+
         const pcm = await renderScoreToStereoPcm(
           exportScore,
           a,
           this.sampleLoader,
           (prog) => {
-            this.showAudioStatus(
+            const pct =
+              prog.totalFiles > 0 ? 5 + Math.round((prog.loadedFiles / prog.totalFiles) * 20) : 15;
+            this.setExportProgress(pct, true);
+            this.showExportStatus(
               t("audio.status.loadingSamples", {
                 loaded: prog.loadedFiles,
                 total: prog.totalFiles,
               }),
               "warn"
             );
+          },
+          () => {
+            this.setExportProgress(35, true);
+            this.showExportStatus(t("audio.status.rendering"), "warn");
           }
         );
 
         if (fmt === "wav") {
-          this.showAudioStatus(t("audio.status.encodingWav"), "warn");
+          this.setExportProgress(75, true);
+          this.showExportStatus(t("audio.status.encodingWav"), "warn");
+          await paintFrame();
           bytes = encodeStereoWav(pcm.left, pcm.right, pcm.sampleRate, a.export.wavBitDepth);
+          this.setExportProgress(100, false);
         } else {
-          this.showAudioStatus(t("audio.status.encodingMp3"), "warn");
+          this.setExportProgress(50, false);
+          this.showExportStatus(`${t("audio.status.encodingMp3")} 0%`, "warn");
+          await paintFrame();
           bytes = await encodeStereoMp3(
             pcm.left,
             pcm.right,
             pcm.sampleRate as Mp3SampleRateValue,
-            a.export.mp3Bitrate
+            a.export.mp3Bitrate,
+            (frac) => {
+              const mp3Pct = Math.round(frac * 100);
+              this.setExportProgress(50 + Math.round(frac * 48), false);
+              this.showExportStatus(`${t("audio.status.encodingMp3")} ${mp3Pct}%`, "warn");
+            }
           );
+          this.setExportProgress(100, false);
         }
       }
 
       const saved = await saveAudioBytesToDisk(bytes, baseName, fmt);
       const ms = Math.round(performance.now() - t0);
+      this.setExportProgress(null);
       if (saved.outcome === "cancelled") {
-        this.showAudioStatus(t("audio.status.exportCancelled"), "warn");
+        this.showExportStatus(t("audio.status.exportCancelled"), "warn");
       } else {
         const kb = Math.max(1, Math.round(bytes.byteLength / 1024));
-        this.showAudioStatus(
+        this.showExportStatus(
           t("audio.status.exportDone", {
             file: saved.fileName,
             kb,
@@ -2264,7 +2313,8 @@ export class AudioPageController {
         );
       }
     } catch (err) {
-      this.showAudioStatus(
+      this.setExportProgress(null);
+      this.showExportStatus(
         t("audio.status.exportErr", {
           err: err instanceof Error ? err.message : String(err),
         }),

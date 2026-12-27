@@ -856,6 +856,14 @@
         <button id="aud-btn-export" class="btn btn-primary btn-export-audio" type="button">
           ⬇ <span data-i18n="audio.btnExport">Створити аудіофайл</span>
         </button>
+
+        <div id="aud-exp-progress-wrap" class="export-progress-wrap hidden">
+          <div class="export-progress-track">
+            <div id="aud-exp-progress-fill" class="export-progress-fill"></div>
+          </div>
+          <span id="aud-exp-progress-pct" class="export-progress-pct">0%</span>
+        </div>
+        <div id="aud-exp-status" class="status-banner hidden" role="status" aria-live="polite"></div>
       </section>
     </div><!-- /#page-audio -->
   </div>

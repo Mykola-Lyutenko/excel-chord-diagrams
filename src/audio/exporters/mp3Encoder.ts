@@ -1,45 +1,81 @@
 import type { Mp3BitrateKbps, Mp3SampleRateValue } from "../types";
 
+export type Mp3EncodeProgressCallback = (fraction: number) => void;
+
+type Mp3EncoderInstance = {
+  configure: (params: {
+    channels: 1 | 2;
+    sampleRate: number;
+    bitrate: Mp3BitrateKbps;
+  }) => void;
+  encode: (samples: readonly Float32Array[]) => Uint8Array;
+  finalize: () => Uint8Array;
+};
+
+async function createFastWasmMp3Encoder(): Promise<Mp3EncoderInstance> {
+  const { createMp3Encoder } = await import("wasm-media-encoders");
+  return (await createMp3Encoder()) as unknown as Mp3EncoderInstance;
+}
+
+function yieldToEventLoop(): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, 0));
+}
+
 /**
- * Lazily loads `@breezystack/lamejs` and encodes stereo Float32 PCM (`-1..+1`)
- * into a standard MPEG-1/2 Layer III MP3 binary (`Uint8Array`).
- * Supports sample rates `22050 | 32000 | 44100 | 48000 Hz` and bitrates `128 | 192 | 320 kbps`.
+ * Encodes stereo Float32 PCM (`-1..+1`) into a standard MPEG-1/2 Layer III MP3 binary (`Uint8Array`)
+ * using the WebAssembly-compiled C `libmp3lame` codec (`wasm-media-encoders`, ~130 KB WASM).
+ *
+ * Processes audio in small chunks and yields periodically to the event loop so the UI stays
+ * 100% responsive and reports live progress (`0..1`) even on 5–10 minute songs.
  */
 export async function encodeStereoMp3(
   left: Float32Array,
   right: Float32Array,
   sampleRate: Mp3SampleRateValue,
-  bitrateKbps: Mp3BitrateKbps = 192
+  bitrateKbps: Mp3BitrateKbps = 192,
+  onProgress?: Mp3EncodeProgressCallback
 ): Promise<Uint8Array> {
-  const lameMod = await import("@breezystack/lamejs");
-  const Mp3Encoder =
-    lameMod.Mp3Encoder ??
-    (lameMod as unknown as { default?: { Mp3Encoder?: typeof lameMod.Mp3Encoder } }).default
-      ?.Mp3Encoder;
-
-  if (!Mp3Encoder) {
-    throw new Error("MP3 encoder module failed to initialize.");
+  const numFrames = Math.min(left.length, right.length);
+  if (numFrames <= 0) {
+    return new Uint8Array(0);
   }
 
-  const numFrames = Math.min(left.length, right.length);
-  const leftInt16 = floatToInt16(left, numFrames);
-  const rightInt16 = floatToInt16(right, numFrames);
+  const encoder = await createFastWasmMp3Encoder();
+  encoder.configure({
+    channels: 2,
+    sampleRate,
+    bitrate: bitrateKbps,
+  });
 
-  const encoder = new Mp3Encoder(2, sampleRate, bitrateKbps);
+  // ~0.5 second per chunk (~6–12 ms of WASM work) keeps main thread smooth & responsive
+  const chunkFrames = Math.max(11520, Math.round(sampleRate * 0.5));
   const chunks: Uint8Array[] = [];
-  const blockSize = 1152;
+  let lastYieldAt = typeof performance !== "undefined" ? performance.now() : 0;
 
-  for (let i = 0; i < numFrames; i += blockSize) {
-    const end = Math.min(numFrames, i + blockSize);
-    const lChunk = leftInt16.subarray(i, end);
-    const rChunk = rightInt16.subarray(i, end);
-    const encoded = encoder.encodeBuffer(lChunk, rChunk);
+  onProgress?.(0);
+
+  for (let offset = 0; offset < numFrames; offset += chunkFrames) {
+    const end = Math.min(numFrames, offset + chunkFrames);
+    const lSlice = sanitizePcmSlice(left.subarray(offset, end));
+    const rSlice = sanitizePcmSlice(right.subarray(offset, end));
+
+    const encoded = encoder.encode([lSlice, rSlice]);
     if (encoded && encoded.length > 0) {
+      // Must copy: WASM output buffer is reused across encode() calls!
       chunks.push(new Uint8Array(encoded));
+    }
+
+    const frac = Math.min(0.99, end / numFrames);
+    onProgress?.(frac);
+
+    const now = typeof performance !== "undefined" ? performance.now() : 0;
+    if (end < numFrames && now - lastYieldAt >= 24) {
+      await yieldToEventLoop();
+      lastYieldAt = typeof performance !== "undefined" ? performance.now() : 0;
     }
   }
 
-  const tail = encoder.flush();
+  const tail = encoder.finalize();
   if (tail && tail.length > 0) {
     chunks.push(new Uint8Array(tail));
   }
@@ -47,20 +83,32 @@ export async function encodeStereoMp3(
   let totalBytes = 0;
   for (const c of chunks) totalBytes += c.length;
   const out = new Uint8Array(totalBytes);
-  let offset = 0;
+  let pos = 0;
   for (const c of chunks) {
-    out.set(c, offset);
-    offset += c.length;
+    out.set(c, pos);
+    pos += c.length;
   }
+
+  onProgress?.(1);
   return out;
 }
 
-function floatToInt16(src: Float32Array, len: number): Int16Array {
-  const dst = new Int16Array(len);
-  for (let i = 0; i < len; i++) {
-    const s = src[i];
-    const clamped = !Number.isFinite(s) ? 0 : s < -1 ? -1 : s > 1 ? 1 : s;
-    dst[i] = clamped < 0 ? Math.round(clamped * 0x8000) : Math.round(clamped * 0x7fff);
+function sanitizePcmSlice(slice: Float32Array): Float32Array {
+  // Fast scan: if all samples are already finite & in [-1, 1], return zero-copy subarray
+  let needsClamp = false;
+  for (let i = 0; i < slice.length; i++) {
+    const v = slice[i];
+    if (!Number.isFinite(v) || v < -1 || v > 1) {
+      needsClamp = true;
+      break;
+    }
   }
-  return dst;
+  if (!needsClamp) return slice;
+
+  const clean = new Float32Array(slice.length);
+  for (let i = 0; i < slice.length; i++) {
+    const v = slice[i];
+    clean[i] = !Number.isFinite(v) ? 0 : v < -1 ? -1 : v > 1 ? 1 : v;
+  }
+  return clean;
 }

@@ -1,6 +1,6 @@
 {
   "name": "excel-chord-diagrams",
-  "version": "1.4.1",
+  "version": "1.4.2",
   "private": true,
   "type": "module",
   "description": "Microsoft Excel Office.js Add-in that converts chord notation and progressions into in-cell chord diagrams with 100% Vector PDF export.",
@@ -21,9 +21,9 @@
     "test:watch": "vitest"
   },
   "dependencies": {
-    "@breezystack/lamejs": "^1.2.7",
     "jspdf": "^4.2.1",
-    "jszip": "^3.10.1"
+    "jszip": "^3.10.1",
+    "wasm-media-encoders": "^0.7.0"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

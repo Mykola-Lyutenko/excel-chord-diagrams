@@ -1,7 +1,7 @@
-# Архітектура плагіна Excel «Excel Chord Diagrams» (Office.js) — Версія 1.4.1
+# Архітектура плагіна Excel «Excel Chord Diagrams» (Office.js) — Версія 1.4.2
 
 > [!IMPORTANT]
-> Документ описує актуальну архітектуру релізу **`v1.4.1`**: вбудовування акордових сіток у клітинки Excel (підтверджено емпірично в настільному Excel `ExcelApi 1.20` / `ImageCoercion 1.2`), 100% векторний Майстер PDF (`src/pdf/`), локалізацію на 85 мов (`src/i18n/`) та клієнтську аудіопідсистему відтворення й експорту (`src/audio/`).
+> Документ описує актуальну архітектуру релізу **`v1.4.2`**: вбудовування акордових сіток у клітинки Excel (підтверджено емпірично в настільному Excel `ExcelApi 1.20` / `ImageCoercion 1.2`), 100% векторний Майстер PDF (`src/pdf/`), локалізацію на 85 мов (`src/i18n/`) та клієнтську аудіопідсистему відтворення й експорту (`src/audio/`).
 
 ---
 
@@ -366,7 +366,7 @@ sequenceDiagram
 ```text
 excel-chord-diagrams/
 ├── manifest.xml                       # Dev-маніфест Office Add-in (localhost:3443)
-├── package.json                       # Vite 6 + TypeScript + Vitest + JSZip + lamejs
+├── package.json                       # Vite 6 + TypeScript + Vitest + JSZip + wasm-media-encoders
 ├── tsconfig.json                      # TypeScript strict
 ├── vite.config.ts                     # HTTPS dev server + production build
 ├── scripts/
@@ -416,13 +416,13 @@ excel-chord-diagrams/
 │   │   ├── engine/
 │   │   │   ├── sampleCatalog.ts       # Каталог 10 студійних 48 кГц банків і мапінг на 15 інструментів
 │   │   │   ├── sampleLoader.ts        # Ліниве завантаження, декодування та LRU-кеш AudioBuffer
-│   │   │   ├── webAudioSampler.ts     # Мультисемплер із pitch-shift, ADSR-огинаючими та демпфуванням
+│   │   │   ├── webAudioSampler.ts     # Мультисемплер із pitch-shift, ADSR-огинаючими, пулом StereoPannerNode та демпфуванням
 │   │   │   ├── fallbackSynth.ts       # Нульово-латентний резервний синтезатор (Karplus-Strong / FM)
 │   │   │   ├── livePlayer.ts          # Look-ahead Web Audio планувальник + 3 режими частоти дискретизації
 │   │   │   └── offlineRenderer.ts     # OfflineAudioContext + програмний мікшер для експорту стерео PCM
 │   │   └── exporters/
 │   │       ├── wavEncoder.ts          # Стерео WAV (16-bit / 24-bit PCM)
-│   │       ├── mp3Encoder.ts          # Стерео MP3 CBR (128–320 kbps через lamejs)
+│   │       ├── mp3Encoder.ts          # Стерео MP3 CBR (128–320 kbps через WASM libmp3lame / wasm-media-encoders)
 │   │       ├── midiEncoder.ts         # Standard MIDI File Type 1 (.mid) із темпом і розміром такту
 │   │       └── audioFileSaver.ts      # Збереження файлів у браузері / Excel WebView2
 │   ├── pdf/                           # [100% Vector Multi-Range PDF Studio]
@@ -451,13 +451,13 @@ excel-chord-diagrams/
 │       ├── audioPage.ts               # Контролер вкладки «Аудіо»
 │       └── pdf-studio.html / pdfStudio.ts / pdfStudio.css # Майстер векторного PDF
 └── tests/
-    ├── unit/                          # 14 файлів Vitest (парсер, вольти, оптимізатор, PDF, i18n, аудіо)
+    ├── unit/                          # 15 файлів Vitest (парсер, вольти, оптимізатор, PDF, i18n, аудіо)
     └── integration/                   # Інтеграційні тести Conversion Orchestrator
 ```
 
 ---
 
-## 9. Підсистема аудіовідтворення та експорту (`src/audio/`, v1.3.0–v1.3.1)
+## 9. Підсистема аудіовідтворення та експорту (`src/audio/`, v1.3.0–v1.4.2)
 
 ### 9.1. Конвеєр обробки звуку
 
@@ -472,7 +472,7 @@ flowchart LR
     Live --> Sampler["webAudioSampler.ts<br/>(10 банків 48 кГц / fallbackSynth)"]
     Offline --> Sampler
     Offline --> Wav["wavEncoder.ts<br/>(16 / 24-bit WAV)"]
-    Offline --> Mp3["mp3Encoder.ts<br/>(CBR MP3 / lamejs)"]
+    Offline --> Mp3["mp3Encoder.ts<br/>(CBR MP3 / WASM libmp3lame)"]
     Compile --> Midi["midiEncoder.ts<br/>(SMF Type 1 .mid)"]
 ```
 
@@ -500,3 +500,4 @@ flowchart LR
 - **v1.3.1**: підтримка `D.S. con rep.` / `D.C. con rep.` (парсинг, SVG-бейджі, розгортання форми) та багатоваріантних/вкладених вольт (`[1-2.] / [1.] / [2.] :| / [3.]`).
 - **v1.4.0**: єдина по-клітинкова модель аудіоналаштувань (видалено дублюючу картку «Тривалості в клітинці»; «Темп і розмір такту» та «Спосіб виконання» застосовуються до виділених клітинок із збереженням індивідуальних параметрів кожного такту та MIDI tempo map), а також повторення з обраною тривалістю для струнних режимів «Удар» та «Арпеджіо».
 - **v1.4.1**: нормальна модель пресетів патернів (локальні чернетки `inline*Pattern` без автостворення дублікатів + явні інлайн-дії збереження, оновлення, перейменування та видалення пресетів зі збереженням локальної чернетки на клітинках).
+- **v1.4.2**: перехід із JS-кодека `lamejs` на WebAssembly C `libmp3lame` (`wasm-media-encoders`, ~10× швидше кодування MP3 з асинхронним прогресом), пул спільних стерео-шин `StereoPannerNode` за квантованим панорамуванням без втрати стереокартини, а також анімований прогрес-бар (0–100%) і статус експорту безпосередньо під кнопкою «Створити аудіофайл».

@@ -24,7 +24,8 @@ export async function renderScoreToStereoPcm(
   score: CompiledAudioScore,
   settings: AudioPlaybackSettings,
   sampleLoader: SampleBankLoader,
-  onProgress?: (p: SampleLoadProgress) => void
+  onProgress?: (p: SampleLoadProgress) => void,
+  onRenderStart?: () => void
 ): Promise<RenderedStereoPcm> {
   if (score.measures.length === 0 || score.totalDurationSec <= 0) {
     throw new Error("Cannot export empty audio score.");
@@ -71,6 +72,8 @@ export async function renderScoreToStereoPcm(
     reverbWet: settings.reverbWet,
   });
 
+  onRenderStart?.();
+  await new Promise<void>((resolve) => setTimeout(resolve, 16));
   const rendered = await offlineCtx.startRendering();
   const left = new Float32Array(rendered.getChannelData(0));
   const right = new Float32Array(
