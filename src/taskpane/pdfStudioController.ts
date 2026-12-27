@@ -37,6 +37,7 @@ import {
   type RelativeCrossAlign,
   type RelativeRangeRelation,
 } from "../pdf";
+import { hydrateIcons, syncRangeFill } from "../ui/icons";
 import { createPdfStudioMarkup } from "./pdfStudioTemplate";
 
 export interface PdfStudioHostBridge {
@@ -279,6 +280,7 @@ export class PdfStudioController {
     }
     this.root.dataset.mobileView = "settings";
     this.root.innerHTML = createPdfStudioMarkup();
+    hydrateIcons(this.root);
 
     const q = <T extends HTMLElement>(sel: string): T => {
       const node = this.root.querySelector<T>(sel);
@@ -731,6 +733,7 @@ export class PdfStudioController {
     this.rngBorderMode.value = pl.borderMode;
     this.rngCustomScaleWrap.classList.toggle("hidden", pl.scaleMode !== "custom");
     this.rngScaleRange.value = String(pl.customScalePercent);
+    syncRangeFill(this.rngScaleRange);
     this.rngScaleNum.value = String(pl.customScalePercent);
 
     // Update mobile range pill
@@ -785,6 +788,7 @@ export class PdfStudioController {
     this.stScaleMode.value = this.pdfOptions.scaleMode;
     this.stCustomScaleWrap.classList.toggle("hidden", this.pdfOptions.scaleMode !== "custom");
     this.stScaleRange.value = String(this.pdfOptions.customScalePercent);
+    syncRangeFill(this.stScaleRange);
     this.stScaleNum.value = String(this.pdfOptions.customScalePercent);
 
     this.stBorderMode.value = this.pdfOptions.borderMode;

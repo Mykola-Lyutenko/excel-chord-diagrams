@@ -213,11 +213,11 @@ const excelLandingHtml = `<!DOCTYPE html>
   </style>
 </head>
 <body>
-  <h1>🎸 Excel Chord Diagrams</h1>
+  <h1><svg style="width:28px;height:28px;vertical-align:-5px;color:#1a66f5;margin-right:8px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="2.5" width="18" height="19" rx="3.5" fill="currentColor" fill-opacity="0.1"/><line x1="6.5" y1="6.5" x2="17.5" y2="6.5" stroke-width="2.4"/><line x1="7.5" y1="6.5" x2="7.5" y2="18.5" stroke-width="1.4"/><line x1="12" y1="6.5" x2="12" y2="18.5" stroke-width="1.4"/><line x1="16.5" y1="6.5" x2="16.5" y2="18.5" stroke-width="1.4"/><line x1="7.5" y1="11.5" x2="16.5" y2="11.5" stroke-width="1.3"/><line x1="7.5" y1="16" x2="16.5" y2="16" stroke-width="1.3"/><circle cx="7.5" cy="13.75" r="1.7" fill="currentColor"/><circle cx="12" cy="13.75" r="1.7" fill="currentColor"/><circle cx="16.5" cy="9" r="1.7" fill="currentColor"/></svg>Excel Chord Diagrams</h1>
   <p>Надбудова для Microsoft Excel та автономна Веб-версія / PWA: акордові сітки прямо в клітинках (15 інструментів, довільний стрій, Вітербі, репризи/вольти/коди), аудіоплеєр і експорт у WAV / MP3 / MIDI, Майстер 100% векторного PDF із мультидіапазонами, 85 мов інтерфейсу та автооновлення.</p>
   <p class="meta">Версія v${appVersion} • <a href="https://github.com/Mykola-Lyutenko/excel-chord-diagrams">GitHub (документація 85 мовами)</a></p>
   <p>
-    <a class="btn" href="./">🌐 Відкрити Веб-версію / PWA (без ПК та Excel)</a>
+    <a class="btn" href="./">Відкрити Веб-версію / PWA (без ПК та Excel)</a>
     <a class="btn sec" href="https://github.com/Mykola-Lyutenko/excel-chord-diagrams/releases/latest">Завантажити інсталятори (Windows / macOS)</a>
     <a class="btn sec" href="./manifest.xml" download="manifest.xml">Завантажити manifest.xml</a>
     <a class="btn sec" href="./src/taskpane/taskpane.html">Панель Excel</a>

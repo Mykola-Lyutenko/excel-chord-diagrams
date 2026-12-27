@@ -73,6 +73,7 @@ import {
   type PluginSettings,
 } from "../excel/settingsStore";
 import { t } from "../i18n";
+import { hydrateIcons, initRangeFills, svgIcon, syncRangeFill } from "../ui/icons";
 
 export interface ExternalAudioScoreSource {
   snapshot: ReadRangeSnapshot;
@@ -209,6 +210,7 @@ export class AudioPageController {
   private readonly summaryEl = el<HTMLDivElement>("aud-summary");
   private readonly btnRestart = el<HTMLButtonElement>("aud-btn-restart");
   private readonly btnPlay = el<HTMLButtonElement>("aud-btn-play");
+  private readonly playIconEl = document.getElementById("aud-play-icon") as HTMLSpanElement | null;
   private readonly playLabelEl = el<HTMLSpanElement>("aud-play-label");
   private readonly btnStop = el<HTMLButtonElement>("aud-btn-stop");
   private readonly btnLoop = el<HTMLButtonElement>("aud-btn-loop");
@@ -381,10 +383,12 @@ export class AudioPageController {
   }
 
   async initialize(): Promise<void> {
+    hydrateIcons(document);
     this.overrides = await loadEffectiveAudioOverrides();
     this.migrateLegacyOverrideCustomPatterns();
     this.populateStaticDropdowns();
     this.syncSettingsToUi();
+    initRangeFills(document);
   }
 
   /**
@@ -466,6 +470,7 @@ export class AudioPageController {
   }
 
   onLanguageChanged(): void {
+    hydrateIcons(document);
     this.populateStaticDropdowns();
     this.syncSettingsToUi();
     this.renderTimeline();
@@ -1671,6 +1676,7 @@ export class AudioPageController {
     this.expMetroEl.checked = a.export.includeMetronome;
     this.expCountInEl.checked = a.countIn;
     this.syncExportFilenameUi();
+    initRangeFills(document);
   }
 
   private getAutoExportBaseName(): string {
@@ -1830,7 +1836,11 @@ export class AudioPageController {
       idxSpan.textContent = String(idx + 1);
       const symSpan = document.createElement("span");
       symSpan.className = "step-sym";
-      symSpan.textContent = STRUM_DISPLAY[stroke];
+      if (stroke === "R") {
+        symSpan.innerHTML = svgIcon("mute");
+      } else {
+        symSpan.textContent = STRUM_DISPLAY[stroke];
+      }
       btn.append(idxSpan, symSpan);
 
       btn.addEventListener("click", () => {
@@ -2249,11 +2259,11 @@ export class AudioPageController {
       this.playLabelEl.textContent = t("audio.loading");
     } else if (pos.state === "playing") {
       this.playLabelEl.textContent = t("audio.pause");
-      this.btnPlay.firstChild && (this.btnPlay.firstChild.textContent = "⏸ ");
+      if (this.playIconEl) this.playIconEl.innerHTML = svgIcon("pause");
       this.clearAudioStatus();
     } else {
       this.playLabelEl.textContent = t("audio.play");
-      this.btnPlay.firstChild && (this.btnPlay.firstChild.textContent = "▶ ");
+      if (this.playIconEl) this.playIconEl.innerHTML = svgIcon("play");
     }
 
     this.timeCurEl.textContent = formatTime(pos.currentSec);
@@ -2261,8 +2271,10 @@ export class AudioPageController {
 
     if (!this.scrubbing && pos.totalSec > 0) {
       this.scrubberEl.value = String(Math.round((pos.currentSec / pos.totalSec) * 1000));
+      syncRangeFill(this.scrubberEl);
     } else if (pos.state === "stopped") {
       this.scrubberEl.value = "0";
+      syncRangeFill(this.scrubberEl);
     }
 
     if (pos.activeMeasurePlayIndex !== prevMeasure || pos.activeSlotIndex !== prevSlot) {

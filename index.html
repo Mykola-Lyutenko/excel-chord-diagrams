@@ -16,14 +16,17 @@
   <link rel="stylesheet" href="./src/taskpane/styles.css" />
   <link rel="stylesheet" href="./src/taskpane/pdfStudio.css" />
   <link rel="stylesheet" href="./src/web/web.css" />
+  <link rel="stylesheet" href="./src/ui/designSystem.css" />
 </head>
 <body class="web-studio-body">
   <div id="web-app" class="web-app" data-view="sheet">
     <!-- ==================== TOP APP BAR ==================== -->
     <header class="web-topbar">
       <div class="web-topbar-left">
-        <button id="web-btn-drawer" class="web-icon-btn" type="button" data-i18n-title="web.menuTitle" aria-label="Меню проєктів">☰</button>
-        <span class="web-logo-icon" aria-hidden="true">🎸</span>
+        <button id="web-btn-drawer" class="web-icon-btn" type="button" data-i18n-title="web.menuTitle" aria-label="Меню проєктів">
+          <span class="ui-ico ui-ico-md" data-icon="menu"></span>
+        </button>
+        <span class="ui-ico ui-ico-brand web-logo-icon" data-icon="chord-logo"></span>
         <div class="web-song-title-wrap">
           <input id="web-project-name" class="web-project-name" type="text" maxlength="80" spellcheck="false" data-i18n-title="web.renameSongTitle" />
           <div class="web-meta-line">
@@ -36,25 +39,31 @@
       <!-- Desktop Mode Tabs -->
       <nav class="web-desktop-nav" role="tablist">
         <button id="web-nav-sheet" class="web-nav-btn active" type="button" role="tab" aria-selected="true">
-          🎸 <span data-i18n="web.nav.sheet">Аркуш</span>
+          <span class="ui-ico" data-icon="grid"></span>
+          <span data-i18n="web.nav.sheet">Аркуш</span>
         </button>
         <button id="web-nav-audio" class="web-nav-btn" type="button" role="tab" aria-selected="false">
-          🔊 <span data-i18n="tab.audio">Аудіо</span>
+          <span class="ui-ico" data-icon="audio"></span>
+          <span data-i18n="tab.audio">Аудіо</span>
         </button>
         <button id="web-nav-pdf" class="web-nav-btn" type="button" role="tab" aria-selected="false">
-          📄 <span data-i18n="web.nav.pdf">Векторний PDF</span>
+          <span class="ui-ico" data-icon="file-pdf"></span>
+          <span data-i18n="web.nav.pdf">Векторний PDF</span>
         </button>
       </nav>
 
       <div class="web-topbar-right">
         <button id="web-btn-install" class="web-pill-btn web-pill-install hidden" type="button" data-i18n-title="web.installPwaTitle">
-          📲 <span class="web-hide-xs" data-i18n="web.installPwa">Встановити</span>
+          <span class="ui-ico" data-icon="install"></span>
+          <span class="web-hide-xs" data-i18n="web.installPwa">Встановити</span>
         </button>
         <button id="web-btn-export-menu" class="web-pill-btn web-pill-primary" type="button" data-i18n-title="web.exportMenuTitle">
-          ⬇ <span class="web-hide-xs" data-i18n="web.export">Експорт</span>
+          <span class="ui-ico" data-icon="download"></span>
+          <span class="web-hide-xs" data-i18n="web.export">Експорт</span>
         </button>
         <button id="web-btn-excel-info" class="web-pill-btn web-hide-sm" type="button" data-i18n-title="web.excelAddinTitle">
-          📊 <span data-i18n="web.excelAddin">Для Excel</span>
+          <span class="ui-ico" data-icon="spreadsheet"></span>
+          <span data-i18n="web.excelAddin">Для Excel</span>
         </button>
       </div>
     </header>
@@ -87,19 +96,32 @@
           <div class="web-sheet-toolbar">
             <div class="web-tb-group">
               <div class="mini-seg" role="group">
-                <button id="web-mode-diagrams" class="mini-seg-btn active" type="button">🎸 <span data-i18n="web.viewDiagrams">Сітки</span></button>
-                <button id="web-mode-text" class="mini-seg-btn" type="button">Aa <span data-i18n="web.viewText">Текст</span></button>
+                <button id="web-mode-diagrams" class="mini-seg-btn active" type="button">
+                  <span class="ui-ico ui-ico-xs" data-icon="chord-logo"></span>
+                  <span data-i18n="web.viewDiagrams">Сітки</span>
+                </button>
+                <button id="web-mode-text" class="mini-seg-btn" type="button">
+                  <span class="ui-ico ui-ico-xs" data-icon="text-edit"></span>
+                  <span data-i18n="web.viewText">Текст</span>
+                </button>
               </div>
               <button id="web-btn-quicktext" class="btn btn-mini" type="button" data-i18n-title="web.quickTextTitle">
-                📝 <span data-i18n="web.quickText">Швидкий текст</span>
+                <span class="ui-ico" data-icon="edit"></span>
+                <span data-i18n="web.quickText">Швидкий текст</span>
               </button>
             </div>
 
             <div class="web-tb-group">
-              <button id="web-btn-undo" class="btn btn-mini" type="button" disabled data-i18n-title="btn.undo">↩ <span id="web-undo-count" class="pill">0</span></button>
-              <button id="web-btn-redo" class="btn btn-mini" type="button" disabled data-i18n-title="web.redo">↪</button>
+              <button id="web-btn-undo" class="btn btn-mini" type="button" disabled data-i18n-title="btn.undo">
+                <span class="ui-ico" data-icon="undo"></span>
+                <span id="web-undo-count" class="pill">0</span>
+              </button>
+              <button id="web-btn-redo" class="btn btn-mini" type="button" disabled data-i18n-title="web.redo">
+                <span class="ui-ico" data-icon="redo"></span>
+              </button>
               <button id="web-btn-range-select" class="btn btn-mini btn-toggle" type="button" aria-pressed="false" data-i18n-title="web.rangeSelectTitle">
-                ☐ <span data-i18n="web.rangeSelect">Вибір</span>
+                <span class="ui-ico" data-icon="select-box"></span>
+                <span data-i18n="web.rangeSelect">Вибір</span>
               </button>
             </div>
 
@@ -134,8 +156,12 @@
             <div class="web-mob-dock-row">
               <span id="web-mob-addr" class="addr-pill">A1</span>
               <input id="web-mob-cell-input" class="web-cell-text-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-i18n-placeholder="web.cellPlaceholder" placeholder="Am7, D/F#, |: C G :|..." />
-              <button id="web-mob-btn-next" class="btn btn-mini btn-primary-inline" type="button" data-i18n-title="web.nextCellTitle">→</button>
-              <button id="web-mob-btn-inspector" class="btn btn-mini" type="button" data-i18n-title="web.openInspectorTitle">🎸</button>
+              <button id="web-mob-btn-next" class="btn btn-mini btn-primary-inline" type="button" data-i18n-title="web.nextCellTitle">
+                <span class="ui-ico" data-icon="arrow-right"></span>
+              </button>
+              <button id="web-mob-btn-inspector" class="btn btn-mini" type="button" data-i18n-title="web.openInspectorTitle">
+                <span class="ui-ico" data-icon="chord-logo"></span>
+              </button>
             </div>
             <div id="web-mob-symbol-chips" class="web-symbol-chips"></div>
           </div>
@@ -155,14 +181,18 @@
               <span class="card-title" data-i18n="section.inspector">Інспектор клітинки</span>
               <div class="web-insp-header-right">
                 <span id="web-insp-addr" class="addr-pill">A1</span>
-                <button id="web-insp-close-mob" class="btn btn-icon-sm web-mob-only" type="button" aria-label="Close">✕</button>
+                <button id="web-insp-close-mob" class="btn btn-icon-sm web-mob-only" type="button" aria-label="Close">
+                  <span class="ui-ico" data-icon="close"></span>
+                </button>
               </div>
             </div>
 
             <div class="web-cell-editor-row">
               <input id="web-cell-input" class="web-cell-text-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-i18n-placeholder="web.cellPlaceholder" placeholder="Am7, D/F#, |: C G :|..." />
               <button id="web-btn-toggle-header" class="btn btn-icon-sm btn-toggle" type="button" data-i18n-title="web.toggleHeaderTitle">H</button>
-              <button id="web-btn-clear-cell" class="btn btn-icon-sm btn-danger-ghost" type="button" data-i18n-title="web.clearCellTitle">✕</button>
+              <button id="web-btn-clear-cell" class="btn btn-icon-sm btn-danger-ghost" type="button" data-i18n-title="web.clearCellTitle">
+                <span class="ui-ico" data-icon="close"></span>
+              </button>
             </div>
 
             <!-- Quick Music Symbol Bar -->
@@ -176,13 +206,20 @@
               <div id="web-insp-svg" class="svg-stage"></div>
               <div id="web-insp-chips" class="chord-chips"></div>
               <div class="voicing-switcher">
-                <button id="web-btn-v-prev" class="btn btn-icon" type="button" data-i18n-title="inspector.prevVoicing">◀</button>
+                <button id="web-btn-v-prev" class="btn btn-icon" type="button" data-i18n-title="inspector.prevVoicing">
+                  <span class="ui-ico" data-icon="chevron-left"></span>
+                </button>
                 <div id="web-v-label" class="voicing-label">—</div>
-                <button id="web-btn-v-next" class="btn btn-icon" type="button" data-i18n-title="inspector.nextVoicing">▶</button>
+                <button id="web-btn-v-next" class="btn btn-icon" type="button" data-i18n-title="inspector.nextVoicing">
+                  <span class="ui-ico" data-icon="chevron-right"></span>
+                </button>
               </div>
               <div class="web-insp-actions-row">
                 <button id="web-btn-unpin" class="btn btn-mini hidden" type="button" data-i18n="web.unpinVoicing">Авто (Вітербі)</button>
-                <button id="web-btn-save-cell-svg" class="btn btn-mini" type="button" data-i18n="web.downloadCellSvg">⬇ SVG</button>
+                <button id="web-btn-save-cell-svg" class="btn btn-mini" type="button">
+                  <span class="ui-ico" data-icon="download"></span>
+                  <span>SVG</span>
+                </button>
               </div>
             </div>
           </section>
@@ -312,7 +349,8 @@
                   <div class="group-label" data-i18n="web.offlineGroup">Офлайн-режим (PWA)</div>
                   <div id="web-offline-status" class="field-hint">—</div>
                   <button id="web-btn-download-offline" class="btn btn-secondary" type="button">
-                    📥 <span data-i18n="web.downloadOfflineBtn">Зберегти семпли й шрифти офлайн (~8 МБ)</span>
+                    <span class="ui-ico" data-icon="download"></span>
+                    <span data-i18n="web.downloadOfflineBtn">Зберегти семпли й шрифти офлайн (~8 МБ)</span>
                   </button>
                   <div id="web-offline-progress-wrap" class="export-progress-wrap hidden">
                     <div class="export-progress-track">
@@ -321,7 +359,7 @@
                     <span id="web-offline-progress-pct" class="export-progress-pct">0%</span>
                   </div>
                   <div class="field-hint">
-                    <span id="web-version-label">v1.5.0</span> • <span data-i18n="web.pwaHint">Працює повністю локально у браузері без сервера.</span>
+                    <span id="web-version-label">v1.5.1</span> • <span data-i18n="web.pwaHint">Працює повністю локально у браузері без сервера.</span>
                   </div>
                 </div>
               </div>
@@ -344,19 +382,19 @@
     <!-- ==================== MOBILE BOTTOM NAVIGATION ==================== -->
     <nav class="web-bottom-nav" role="tablist">
       <button id="web-bnav-sheet" class="web-bnav-btn active" type="button" role="tab" aria-selected="true">
-        <span class="web-bnav-ico">🎸</span>
+        <span class="web-bnav-ico"><span class="ui-ico" data-icon="grid"></span></span>
         <span data-i18n="web.nav.sheet">Аркуш</span>
       </button>
       <button id="web-bnav-tools" class="web-bnav-btn" type="button" role="tab" aria-selected="false">
-        <span class="web-bnav-ico">🎛</span>
+        <span class="web-bnav-ico"><span class="ui-ico" data-icon="sliders"></span></span>
         <span data-i18n="web.nav.tools">Інструмент</span>
       </button>
       <button id="web-bnav-audio" class="web-bnav-btn" type="button" role="tab" aria-selected="false">
-        <span class="web-bnav-ico">🔊</span>
+        <span class="web-bnav-ico"><span class="ui-ico" data-icon="audio"></span></span>
         <span data-i18n="tab.audio">Аудіо</span>
       </button>
       <button id="web-bnav-pdf" class="web-bnav-btn" type="button" role="tab" aria-selected="false">
-        <span class="web-bnav-ico">📄</span>
+        <span class="web-bnav-ico"><span class="ui-ico" data-icon="file-pdf"></span></span>
         <span data-i18n="web.nav.pdfShort">PDF</span>
       </button>
     </nav>
@@ -367,10 +405,12 @@
   <aside id="web-drawer" class="web-drawer hidden" aria-label="Меню">
     <div class="web-drawer-head">
       <div class="web-drawer-brand">
-        <span>🎸</span>
+        <span class="ui-ico ui-ico-brand" data-icon="chord-logo"></span>
         <strong>Chord Diagrams Studio</strong>
       </div>
-      <button id="web-drawer-close" class="web-icon-btn" type="button" aria-label="Close">✕</button>
+      <button id="web-drawer-close" class="web-icon-btn" type="button" aria-label="Close">
+        <span class="ui-ico" data-icon="close"></span>
+      </button>
     </div>
 
     <div class="web-drawer-body">
@@ -388,7 +428,8 @@
         <div class="group-label" data-i18n="web.importTitle">Імпорт файлу</div>
         <input id="web-import-file-input" type="file" accept=".xlsx,.json,.csv,.tsv,.txt" class="hidden" />
         <button id="web-btn-import-file" class="btn btn-secondary" type="button">
-          📂 <span data-i18n="web.importBtn">Відкрити .xlsx / .json / .csv / .txt</span>
+          <span class="ui-ico" data-icon="upload"></span>
+          <span data-i18n="web.importBtn">Відкрити .xlsx / .json / .csv / .txt</span>
         </button>
         <div class="field-hint" data-i18n="web.importHint">
           Підтримує таблиці Excel (.xlsx), зокрема вже перетворені сітки плагіна зі збереженими аплікатурами.
@@ -399,12 +440,30 @@
       <div class="web-drawer-sec">
         <div class="group-label" data-i18n="web.exportTitle">Експорт та обмін</div>
         <div class="web-drawer-actions">
-          <button id="web-exp-xlsx" class="btn btn-secondary" type="button">📊 <span data-i18n="web.expXlsx">Excel (.xlsx із сітками в клітинках)</span></button>
-          <button id="web-exp-pdf" class="btn btn-secondary" type="button">📄 <span data-i18n="web.expQuickPdf">Швидкий векторний PDF</span></button>
-          <button id="web-exp-png" class="btn btn-secondary" type="button">🖼 <span data-i18n="web.expPng">Зображення PNG</span></button>
-          <button id="web-exp-svg" class="btn btn-secondary" type="button">📐 <span data-i18n="web.expSvg">Векторний SVG</span></button>
-          <button id="web-exp-json" class="btn btn-secondary" type="button">💾 <span data-i18n="web.expJson">Резервна копія (.xcd.json)</span></button>
-          <button id="web-exp-share" class="btn btn-secondary" type="button">🔗 <span data-i18n="web.shareLink">Скопіювати посилання на пісню</span></button>
+          <button id="web-exp-xlsx" class="btn btn-secondary" type="button">
+            <span class="ui-ico" data-icon="spreadsheet"></span>
+            <span data-i18n="web.expXlsx">Excel (.xlsx із сітками в клітинках)</span>
+          </button>
+          <button id="web-exp-pdf" class="btn btn-secondary" type="button">
+            <span class="ui-ico" data-icon="file-pdf"></span>
+            <span data-i18n="web.expQuickPdf">Швидкий векторний PDF</span>
+          </button>
+          <button id="web-exp-png" class="btn btn-secondary" type="button">
+            <span class="ui-ico" data-icon="image"></span>
+            <span data-i18n="web.expPng">Зображення PNG</span>
+          </button>
+          <button id="web-exp-svg" class="btn btn-secondary" type="button">
+            <span class="ui-ico" data-icon="vector"></span>
+            <span data-i18n="web.expSvg">Векторний SVG</span>
+          </button>
+          <button id="web-exp-json" class="btn btn-secondary" type="button">
+            <span class="ui-ico" data-icon="backup"></span>
+            <span data-i18n="web.expJson">Резервна копія (.xcd.json)</span>
+          </button>
+          <button id="web-exp-share" class="btn btn-secondary" type="button">
+            <span class="ui-ico" data-icon="link"></span>
+            <span data-i18n="web.shareLink">Скопіювати посилання на пісню</span>
+          </button>
         </div>
       </div>
 
@@ -415,9 +474,18 @@
           Працюєте на ПК у Microsoft Excel? Встановіть нативну надбудову з кнопкою прямо на стрічці Excel:
         </p>
         <div class="web-drawer-actions">
-          <a class="btn btn-secondary" href="https://github.com/Mykola-Lyutenko/excel-chord-diagrams/releases/latest/download/ExcelChordDiagrams-Setup-win.exe" target="_blank" rel="noopener">🪟 Windows (.exe)</a>
-          <a class="btn btn-secondary" href="https://github.com/Mykola-Lyutenko/excel-chord-diagrams/releases/latest/download/ExcelChordDiagrams-Installer-macos.dmg" target="_blank" rel="noopener">🍎 macOS (.dmg)</a>
-          <a class="btn btn-secondary" href="./manifest.xml" download="manifest.xml">🌐 Excel Web (manifest.xml)</a>
+          <a class="btn btn-secondary" href="https://github.com/Mykola-Lyutenko/excel-chord-diagrams/releases/latest/download/ExcelChordDiagrams-Setup-win.exe" target="_blank" rel="noopener">
+            <span class="ui-ico" data-icon="windows"></span>
+            <span>Windows (.exe)</span>
+          </a>
+          <a class="btn btn-secondary" href="https://github.com/Mykola-Lyutenko/excel-chord-diagrams/releases/latest/download/ExcelChordDiagrams-Installer-macos.dmg" target="_blank" rel="noopener">
+            <span class="ui-ico" data-icon="apple"></span>
+            <span>macOS (.dmg)</span>
+          </a>
+          <a class="btn btn-secondary" href="./manifest.xml" download="manifest.xml">
+            <span class="ui-ico" data-icon="globe"></span>
+            <span>Excel Web (manifest.xml)</span>
+          </a>
           <a class="btn btn-mini" href="https://github.com/Mykola-Lyutenko/excel-chord-diagrams" target="_blank" rel="noopener">GitHub (85 мов)</a>
         </div>
       </div>
@@ -429,7 +497,9 @@
     <div class="web-modal-card">
       <div class="web-modal-head">
         <strong data-i18n="web.quickTextModalTitle">Швидке введення або вставка пісні</strong>
-        <button id="web-qt-close" class="web-icon-btn" type="button">✕</button>
+        <button id="web-qt-close" class="web-icon-btn" type="button">
+          <span class="ui-ico" data-icon="close"></span>
+        </button>
       </div>
       <p class="field-hint" data-i18n="web.quickTextModalDesc">
         Вставте текст із буфера (Excel, Telegram, нотатки) або введіть акорди через «|» чи табуляцію. Заголовки на кшталт «ВСТУП» або «ПРИСПІВ» розпізнаються автоматично.
@@ -447,15 +517,35 @@
     <div class="web-modal-card web-modal-sm">
       <div class="web-modal-head">
         <strong data-i18n="web.exportTitle">Експорт та обмін</strong>
-        <button id="web-exp-modal-close" class="web-icon-btn" type="button">✕</button>
+        <button id="web-exp-modal-close" class="web-icon-btn" type="button">
+          <span class="ui-ico" data-icon="close"></span>
+        </button>
       </div>
       <div class="web-drawer-actions">
-        <button id="web-mexp-xlsx" class="btn btn-primary" type="button">📊 <span data-i18n="web.expXlsx">Excel (.xlsx із сітками в клітинках)</span></button>
-        <button id="web-mexp-pdf" class="btn btn-secondary" type="button">📄 <span data-i18n="web.expQuickPdf">Швидкий векторний PDF</span></button>
-        <button id="web-mexp-png" class="btn btn-secondary" type="button">🖼 <span data-i18n="web.expPng">Зображення PNG</span></button>
-        <button id="web-mexp-svg" class="btn btn-secondary" type="button">📐 <span data-i18n="web.expSvg">Векторний SVG</span></button>
-        <button id="web-mexp-json" class="btn btn-secondary" type="button">💾 <span data-i18n="web.expJson">Резервна копія (.xcd.json)</span></button>
-        <button id="web-mexp-share" class="btn btn-secondary" type="button">🔗 <span data-i18n="web.shareLink">Скопіювати посилання на пісню</span></button>
+        <button id="web-mexp-xlsx" class="btn btn-primary" type="button">
+          <span class="ui-ico" data-icon="spreadsheet"></span>
+          <span data-i18n="web.expXlsx">Excel (.xlsx із сітками в клітинках)</span>
+        </button>
+        <button id="web-mexp-pdf" class="btn btn-secondary" type="button">
+          <span class="ui-ico" data-icon="file-pdf"></span>
+          <span data-i18n="web.expQuickPdf">Швидкий векторний PDF</span>
+        </button>
+        <button id="web-mexp-png" class="btn btn-secondary" type="button">
+          <span class="ui-ico" data-icon="image"></span>
+          <span data-i18n="web.expPng">Зображення PNG</span>
+        </button>
+        <button id="web-mexp-svg" class="btn btn-secondary" type="button">
+          <span class="ui-ico" data-icon="vector"></span>
+          <span data-i18n="web.expSvg">Векторний SVG</span>
+        </button>
+        <button id="web-mexp-json" class="btn btn-secondary" type="button">
+          <span class="ui-ico" data-icon="backup"></span>
+          <span data-i18n="web.expJson">Резервна копія (.xcd.json)</span>
+        </button>
+        <button id="web-mexp-share" class="btn btn-secondary" type="button">
+          <span class="ui-ico" data-icon="link"></span>
+          <span data-i18n="web.shareLink">Скопіювати посилання на пісню</span>
+        </button>
       </div>
     </div>
   </div>
@@ -465,7 +555,9 @@
     <div class="web-modal-card web-modal-sm">
       <div class="web-modal-head">
         <strong id="web-info-modal-title">Info</strong>
-        <button id="web-info-modal-close" class="web-icon-btn" type="button">✕</button>
+        <button id="web-info-modal-close" class="web-icon-btn" type="button">
+          <span class="ui-ico" data-icon="close"></span>
+        </button>
       </div>
       <div id="web-info-modal-body" class="web-info-modal-body"></div>
     </div>

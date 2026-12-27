@@ -9,7 +9,7 @@ export function createPdfStudioMarkup(): string {
     <header class="topbar">
       <div class="topbar-main">
         <div class="topbar-brand">
-          <span class="topbar-icon" aria-hidden="true">📄</span>
+          <span class="ui-ico ui-ico-lg topbar-icon" data-icon="file-pdf"></span>
           <div class="topbar-brand-text">
             <div class="topbar-title" data-i18n="studio.title">Майстер векторного PDF</div>
             <div id="studio-stats" class="topbar-sub" data-i18n="studio.loading">Завантаження...</div>
@@ -35,10 +35,10 @@ export function createPdfStudioMarkup(): string {
 
           <div class="topbar-actions">
             <button id="btn-studio-print" class="btn btn-sec" type="button" data-i18n-title="studio.print">
-              <span aria-hidden="true">🖨</span> <span class="btn-print-label" data-i18n="studio.print">Друк</span>
+              <span class="ui-ico" data-icon="printer"></span> <span class="btn-print-label" data-i18n="studio.print">Друк</span>
             </button>
             <button id="btn-studio-save" class="btn btn-primary" type="button" data-i18n-title="studio.savePdf">
-              <span aria-hidden="true">⬇</span> <span class="btn-save-full" data-i18n="studio.savePdf">Зберегти векторний PDF</span><span class="btn-save-short">PDF</span>
+              <span class="ui-ico" data-icon="download"></span> <span class="btn-save-full" data-i18n="studio.savePdf">Зберегти векторний PDF</span><span class="btn-save-short">PDF</span>
             </button>
           </div>
         </div>
@@ -47,10 +47,10 @@ export function createPdfStudioMarkup(): string {
       <!-- Mobile View Switcher (visible on <= 860px) -->
       <div class="mobile-view-tabs" role="tablist">
         <button id="btn-mobile-tab-settings" class="mobile-view-tab active" type="button" role="tab" aria-selected="true">
-          ⚙ <span data-i18n="studio.mobileSettings">Налаштування</span>
+          <span class="ui-ico" data-icon="settings"></span> <span data-i18n="studio.mobileSettings">Налаштування</span>
         </button>
         <button id="btn-mobile-tab-preview" class="mobile-view-tab" type="button" role="tab" aria-selected="false">
-          👁 <span data-i18n="studio.mobilePreview">Прев’ю</span>
+          <span class="ui-ico" data-icon="eye"></span> <span data-i18n="studio.mobilePreview">Прев’ю</span>
           <span id="studio-pages-badge" class="mobile-tab-badge">1</span>
         </button>
       </div>
@@ -236,8 +236,8 @@ export function createPdfStudioMarkup(): string {
               <select id="st-std-format" class="full-select"></select>
             </label>
             <div class="orient-row">
-              <button type="button" class="orient-btn active" id="st-orient-p" data-orient="portrait">▯ <span data-i18n="studio.portrait">Книжкова</span></button>
-              <button type="button" class="orient-btn" id="st-orient-l" data-orient="landscape">▭ <span data-i18n="studio.landscape">Альбомна</span></button>
+              <button type="button" class="orient-btn active" id="st-orient-p" data-orient="portrait"><span class="ui-ico ui-ico-sm" data-icon="portrait"></span> <span data-i18n="studio.portrait">Книжкова</span></button>
+              <button type="button" class="orient-btn" id="st-orient-l" data-orient="landscape"><span class="ui-ico ui-ico-sm" data-icon="landscape"></span> <span data-i18n="studio.landscape">Альбомна</span></button>
             </div>
           </div>
 
@@ -247,7 +247,7 @@ export function createPdfStudioMarkup(): string {
                 <span data-i18n="studio.width">Ширина</span>
                 <input id="st-custom-w" type="number" min="10" max="5000" step="1" value="210" />
               </label>
-              <button id="btn-swap-custom" class="btn-swap" type="button">⇄</button>
+              <button id="btn-swap-custom" class="btn-swap" type="button"><span class="ui-ico ui-ico-sm" data-icon="swap"></span></button>
               <label class="mini-field">
                 <span data-i18n="studio.height">Висота</span>
                 <input id="st-custom-h" type="number" min="10" max="5000" step="1" value="297" />

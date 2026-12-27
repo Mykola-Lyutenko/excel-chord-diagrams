@@ -32,6 +32,7 @@ import { generateVectorPdf, savePdfBlobToDisk } from "../pdf";
 import { AudioPageController } from "../taskpane/audioPage";
 import { createAudioPanelMarkup } from "../taskpane/audioPanelTemplate";
 import { PdfStudioController } from "../taskpane/pdfStudioController";
+import { hydrateIcons, svgIcon } from "../ui/icons";
 import {
   buildCompositeSheetSvg,
   exportProjectToXlsx,
@@ -615,7 +616,7 @@ function renderGridTable(sheet: WebSheet, layout: ResolvedWebSheetLayout): void 
 
   const cornerTh = document.createElement("th");
   cornerTh.className = "row-num-col";
-  cornerTh.textContent = "⊞";
+  cornerTh.innerHTML = `<span class="ui-ico ui-ico-xs">${svgIcon("select-all")}</span>`;
   cornerTh.title = t("audio.selectAll");
   cornerTh.addEventListener("click", () => {
     selection = {
@@ -771,7 +772,7 @@ function renderGridTable(sheet: WebSheet, layout: ResolvedWebSheetLayout): void 
         if (rawCell.pinned && Object.keys(rawCell.pinned).length > 0) {
           const pin = document.createElement("span");
           pin.className = "grid-cell-pin-dot";
-          pin.textContent = "📌";
+          pin.innerHTML = svgIcon("pin");
           td.appendChild(pin);
         }
       } else if (rawCell.text.trim()) {
@@ -946,7 +947,13 @@ function renderInspector(sheet: WebSheet, layout: ResolvedWebSheetLayout): void 
       const chip = document.createElement("button");
       chip.type = "button";
       chip.className = `chord-chip${idx === inspectorChordIdx ? " active" : ""}`;
-      chip.textContent = ch.chord.displayName + (ch.isPinned ? " 📌" : "");
+      chip.textContent = ch.chord.displayName;
+      if (ch.isPinned) {
+        const pinSpan = document.createElement("span");
+        pinSpan.className = "ui-ico ui-ico-pin";
+        pinSpan.innerHTML = svgIcon("pin");
+        chip.appendChild(pinSpan);
+      }
       chip.addEventListener("click", () => {
         inspectorChordIdx = idx;
         renderInspector(sheet, layout);
@@ -1513,9 +1520,9 @@ function bindEvents(): void {
     showInfoModal(
       t("web.excelAddinSec"),
       `<p>${t("web.excelAddinDesc")}</p>
-       <a class="btn btn-primary" href="https://github.com/Mykola-Lyutenko/excel-chord-diagrams/releases/latest/download/ExcelChordDiagrams-Setup-win.exe" target="_blank" rel="noopener">🪟 Windows Installer (.exe)</a>
-       <a class="btn btn-secondary" href="https://github.com/Mykola-Lyutenko/excel-chord-diagrams/releases/latest/download/ExcelChordDiagrams-Installer-macos.dmg" target="_blank" rel="noopener">🍎 macOS Installer (.dmg)</a>
-       <a class="btn btn-secondary" href="./manifest.xml" download="manifest.xml">🌐 Excel for the Web (manifest.xml)</a>
+       <a class="btn btn-primary" href="https://github.com/Mykola-Lyutenko/excel-chord-diagrams/releases/latest/download/ExcelChordDiagrams-Setup-win.exe" target="_blank" rel="noopener"><span class="ui-ico">${svgIcon("windows")}</span> Windows Installer (.exe)</a>
+       <a class="btn btn-secondary" href="https://github.com/Mykola-Lyutenko/excel-chord-diagrams/releases/latest/download/ExcelChordDiagrams-Installer-macos.dmg" target="_blank" rel="noopener"><span class="ui-ico">${svgIcon("apple")}</span> macOS Installer (.dmg)</a>
+       <a class="btn btn-secondary" href="./manifest.xml" download="manifest.xml"><span class="ui-ico">${svgIcon("globe")}</span> Excel for the Web (manifest.xml)</a>
        <a class="btn btn-mini" href="https://github.com/Mykola-Lyutenko/excel-chord-diagrams" target="_blank" rel="noopener">GitHub</a>`
     );
   });
@@ -1872,6 +1879,7 @@ async function bootstrapWebStudio(): Promise<void> {
   // Mount shared Audio panel BEFORE creating AudioPageController
   const audioMount = $("web-audio-mount");
   audioMount.innerHTML = createAudioPanelMarkup();
+  hydrateIcons(document);
 
   audioPage = new AudioPageController({
     getSettings: () => settings,

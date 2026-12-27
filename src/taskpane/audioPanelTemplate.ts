@@ -13,7 +13,7 @@ export function createAudioPanelMarkup(): string {
             <option value="sheet" data-i18n="audio.scope.sheet">Весь аркуш</option>
           </select>
           <button id="aud-btn-refresh" class="btn btn-mini" type="button" data-i18n-title="audio.refreshTitle">
-            ↻ <span data-i18n="audio.refresh">Зчитати</span>
+            <span class="ui-ico" data-icon="refresh"></span> <span data-i18n="audio.refresh">Зчитати</span>
           </button>
         </div>
         <div id="aud-summary" class="audio-summary" data-i18n="audio.empty">
@@ -22,13 +22,13 @@ export function createAudioPanelMarkup(): string {
 
         <!-- Transport Bar -->
         <div class="transport-row">
-          <button id="aud-btn-restart" class="btn btn-icon" type="button" data-i18n-title="audio.restartTitle">⏮</button>
+          <button id="aud-btn-restart" class="btn btn-icon" type="button" data-i18n-title="audio.restartTitle"><span class="ui-ico" data-icon="skip-back"></span></button>
           <button id="aud-btn-play" class="btn btn-primary transport-play" type="button">
-            ▶ <span id="aud-play-label" data-i18n="audio.play">Грати</span>
+            <span id="aud-play-icon" class="ui-ico" data-icon="play"></span> <span id="aud-play-label" data-i18n="audio.play">Грати</span>
           </button>
-          <button id="aud-btn-stop" class="btn btn-icon" type="button" data-i18n-title="audio.stopTitle">⏹</button>
-          <button id="aud-btn-loop" class="btn btn-icon btn-toggle" type="button" data-i18n-title="audio.loopTitle">🔁</button>
-          <button id="aud-btn-metro" class="btn btn-icon btn-toggle" type="button" data-i18n-title="audio.metroTitle">🔔</button>
+          <button id="aud-btn-stop" class="btn btn-icon" type="button" data-i18n-title="audio.stopTitle"><span class="ui-ico" data-icon="stop"></span></button>
+          <button id="aud-btn-loop" class="btn btn-icon btn-toggle" type="button" data-i18n-title="audio.loopTitle"><span class="ui-ico" data-icon="repeat"></span></button>
+          <button id="aud-btn-metro" class="btn btn-icon btn-toggle" type="button" data-i18n-title="audio.metroTitle"><span class="ui-ico" data-icon="metronome"></span></button>
           <button id="aud-btn-countin" class="btn btn-icon btn-toggle" type="button" data-i18n-title="audio.countInTitle">123</button>
         </div>
 
@@ -45,9 +45,9 @@ export function createAudioPanelMarkup(): string {
         <div id="aud-tl-toolbar" class="tl-toolbar hidden">
           <span id="aud-tl-target" class="scope-pill">—</span>
           <div class="tl-toolbar-actions">
-            <button id="aud-tl-multi" class="btn btn-mini btn-toggle" type="button" data-i18n-title="audio.multiSelectTitle" aria-pressed="false">☑ <span data-i18n="audio.multiSelect">Кілька</span></button>
+            <button id="aud-tl-multi" class="btn btn-mini btn-toggle" type="button" data-i18n-title="audio.multiSelectTitle" aria-pressed="false"><span class="ui-ico" data-icon="check-square"></span> <span data-i18n="audio.multiSelect">Кілька</span></button>
             <button id="aud-tl-select-all" class="btn btn-mini hidden" type="button" data-i18n="audio.selectAll">Усі</button>
-            <button id="aud-tl-reset-sel" class="btn btn-mini hidden" type="button" data-i18n-title="audio.measReset">↺</button>
+            <button id="aud-tl-reset-sel" class="btn btn-mini hidden" type="button" data-i18n-title="audio.measReset"><span class="ui-ico" data-icon="reset"></span></button>
           </div>
         </div>
 
@@ -254,9 +254,9 @@ export function createAudioPanelMarkup(): string {
                 <label for="aud-strum-preset" data-i18n="audio.presetLabel">Пресет бою</label>
                 <div class="preset-select-wrap">
                   <select id="aud-strum-preset"></select>
-                  <button id="aud-strum-save" class="btn btn-icon-sm" type="button" data-i18n-title="audio.preset.saveTitle">💾</button>
-                  <button id="aud-strum-rename" class="btn btn-icon-sm hidden" type="button" data-i18n-title="audio.preset.renameTitle">✎</button>
-                  <button id="aud-strum-delete" class="btn btn-icon-sm btn-danger-ghost hidden" type="button" data-i18n-title="audio.preset.deleteTitle">🗑</button>
+                  <button id="aud-strum-save" class="btn btn-icon-sm" type="button" data-i18n-title="audio.preset.saveTitle"><span class="ui-ico" data-icon="save"></span></button>
+                  <button id="aud-strum-rename" class="btn btn-icon-sm hidden" type="button" data-i18n-title="audio.preset.renameTitle"><span class="ui-ico" data-icon="edit"></span></button>
+                  <button id="aud-strum-delete" class="btn btn-icon-sm btn-danger-ghost hidden" type="button" data-i18n-title="audio.preset.deleteTitle"><span class="ui-ico" data-icon="trash"></span></button>
                 </div>
               </div>
               <div id="aud-strum-inline" class="preset-inline-bar hidden"></div>
@@ -284,9 +284,9 @@ export function createAudioPanelMarkup(): string {
                 <label for="aud-pick-preset" data-i18n="audio.pickPresetLabel">Пресет перебору</label>
                 <div class="preset-select-wrap">
                   <select id="aud-pick-preset"></select>
-                  <button id="aud-pick-save" class="btn btn-icon-sm" type="button" data-i18n-title="audio.preset.saveTitle">💾</button>
-                  <button id="aud-pick-rename" class="btn btn-icon-sm hidden" type="button" data-i18n-title="audio.preset.renameTitle">✎</button>
-                  <button id="aud-pick-delete" class="btn btn-icon-sm btn-danger-ghost hidden" type="button" data-i18n-title="audio.preset.deleteTitle">🗑</button>
+                  <button id="aud-pick-save" class="btn btn-icon-sm" type="button" data-i18n-title="audio.preset.saveTitle"><span class="ui-ico" data-icon="save"></span></button>
+                  <button id="aud-pick-rename" class="btn btn-icon-sm hidden" type="button" data-i18n-title="audio.preset.renameTitle"><span class="ui-ico" data-icon="edit"></span></button>
+                  <button id="aud-pick-delete" class="btn btn-icon-sm btn-danger-ghost hidden" type="button" data-i18n-title="audio.preset.deleteTitle"><span class="ui-ico" data-icon="trash"></span></button>
                 </div>
               </div>
               <div id="aud-pick-inline" class="preset-inline-bar hidden"></div>
@@ -393,9 +393,9 @@ export function createAudioPanelMarkup(): string {
                 <label for="aud-pn-broken-preset" data-i18n="audio.piano.brokenPreset">Пресет перебору</label>
                 <div class="preset-select-wrap">
                   <select id="aud-pn-broken-preset"></select>
-                  <button id="aud-pn-broken-save" class="btn btn-icon-sm" type="button" data-i18n-title="audio.preset.saveTitle">💾</button>
-                  <button id="aud-pn-broken-rename" class="btn btn-icon-sm hidden" type="button" data-i18n-title="audio.preset.renameTitle">✎</button>
-                  <button id="aud-pn-broken-delete" class="btn btn-icon-sm btn-danger-ghost hidden" type="button" data-i18n-title="audio.preset.deleteTitle">🗑</button>
+                  <button id="aud-pn-broken-save" class="btn btn-icon-sm" type="button" data-i18n-title="audio.preset.saveTitle"><span class="ui-ico" data-icon="save"></span></button>
+                  <button id="aud-pn-broken-rename" class="btn btn-icon-sm hidden" type="button" data-i18n-title="audio.preset.renameTitle"><span class="ui-ico" data-icon="edit"></span></button>
+                  <button id="aud-pn-broken-delete" class="btn btn-icon-sm btn-danger-ghost hidden" type="button" data-i18n-title="audio.preset.deleteTitle"><span class="ui-ico" data-icon="trash"></span></button>
                 </div>
               </div>
               <div id="aud-pn-broken-inline" class="preset-inline-bar hidden"></div>
@@ -546,12 +546,12 @@ export function createAudioPanelMarkup(): string {
           <div class="export-filename-row">
             <input id="aud-exp-filename" class="export-filename-input" type="text" maxlength="120" spellcheck="false" />
             <span id="aud-exp-ext" class="export-ext-badge">.wav</span>
-            <button id="aud-exp-filename-reset" class="btn btn-mini hidden" type="button" data-i18n-title="audio.exportFileNameReset">↺</button>
+            <button id="aud-exp-filename-reset" class="btn btn-mini hidden" type="button" data-i18n-title="audio.exportFileNameReset"><span class="ui-ico" data-icon="reset"></span></button>
           </div>
         </div>
 
         <button id="aud-btn-export" class="btn btn-primary btn-export-audio" type="button">
-          ⬇ <span data-i18n="audio.btnExport">Створити аудіофайл</span>
+          <span class="ui-ico" data-icon="download"></span> <span data-i18n="audio.btnExport">Створити аудіофайл</span>
         </button>
 
         <div id="aud-exp-progress-wrap" class="export-progress-wrap hidden">

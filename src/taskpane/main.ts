@@ -1,3 +1,4 @@
+import { hydrateIcons, svgIcon } from "../ui/icons";
 import { AudioPageController } from "./audioPage";
 import {
   checkForPluginUpdate,
@@ -675,8 +676,13 @@ function renderInspectorView(): void {
       const chip = document.createElement("button");
       chip.type = "button";
       chip.className = `chord-chip${idx === inspectorChordIdx ? " active" : ""}`;
-      chip.textContent =
-        item.chord.displayName + (inspectorDraftPins[idx] !== undefined ? " 📌" : "");
+      chip.textContent = item.chord.displayName;
+      if (inspectorDraftPins[idx] !== undefined) {
+        const pinSpan = document.createElement("span");
+        pinSpan.className = "ui-ico ui-ico-pin";
+        pinSpan.innerHTML = svgIcon("pin");
+        chip.appendChild(pinSpan);
+      }
       chip.addEventListener("click", () => {
         inspectorChordIdx = idx;
         renderInspectorView();
@@ -1166,6 +1172,7 @@ function initStandaloneBrowserPreview(): void {
 }
 
 // Initialize static widgets immediately
+hydrateIcons(document);
 const verStr = `v${getAppVersion()}`;
 versionPillEl.textContent = verStr;
 settingsVersionEl.textContent = verStr;

@@ -435,7 +435,7 @@ body {
   border: 1px solid var(--border);
   border-radius: 5px;
   font-size: 12px;
-  background: #fff;
+  background-color: #fff;
   color: var(--text);
   max-width: 175px;
 }
@@ -613,7 +613,7 @@ body {
   border: 1px solid var(--border);
   border-radius: 5px;
   font-size: 12px;
-  background: #fff;
+  background-color: #fff;
   color: var(--text);
 }
 
