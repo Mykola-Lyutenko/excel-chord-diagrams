@@ -383,5 +383,18 @@
   "audio.targetCells": "{count} sel",
   "audio.selectAll": "Semua",
   "audio.mixed": "Campuran",
-  "audio.timelineSelHint": "Klik — birama • Shift — rentang • Ctrl — banyak • Judul — bagian"
+  "audio.timelineSelHint": "Klik — birama • Shift — rentang • Ctrl — banyak • Judul — bagian",
+  "audio.preset.groupBuiltin": "Bawaan",
+  "audio.preset.groupCustom": "Preset saya",
+  "audio.preset.unsaved": "✎ Kustom (belum disimpan)",
+  "audio.preset.saveTitle": "Simpan sebagai preset",
+  "audio.preset.renameTitle": "Ubah nama preset",
+  "audio.preset.deleteTitle": "Hapus preset",
+  "audio.preset.namePlaceholder": "Nama preset...",
+  "audio.preset.saveBtn": "Simpan",
+  "audio.preset.updateBtn": "Perbarui",
+  "audio.preset.saveAsNewBtn": "Sebagai baru",
+  "audio.preset.deleteConfirm": "Hapus “{name}”?",
+  "audio.preset.deleteBtn": "Hapus",
+  "audio.preset.cancelBtn": "Batal"
 }

@@ -383,5 +383,18 @@
   "audio.targetCells": "{count} buniek",
   "audio.selectAll": "Všetky",
   "audio.mixed": "Rôzne",
-  "audio.timelineSelHint": "Klik — takt • Shift — rozsah • Ctrl — viac • Nadpis — sekcia"
+  "audio.timelineSelHint": "Klik — takt • Shift — rozsah • Ctrl — viac • Nadpis — sekcia",
+  "audio.preset.groupBuiltin": "Vstavané",
+  "audio.preset.groupCustom": "Moje presety",
+  "audio.preset.unsaved": "✎ Vlastný (neuložený)",
+  "audio.preset.saveTitle": "Uložiť ako preset",
+  "audio.preset.renameTitle": "Premenovať preset",
+  "audio.preset.deleteTitle": "Odstrániť preset",
+  "audio.preset.namePlaceholder": "Názov presetu...",
+  "audio.preset.saveBtn": "Uložiť",
+  "audio.preset.updateBtn": "Aktualizovať",
+  "audio.preset.saveAsNewBtn": "Ako nový",
+  "audio.preset.deleteConfirm": "Odstrániť „{name}“?",
+  "audio.preset.deleteBtn": "Odstrániť",
+  "audio.preset.cancelBtn": "Zrušiť"
 }

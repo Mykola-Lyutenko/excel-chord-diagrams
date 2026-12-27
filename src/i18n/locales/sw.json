@@ -383,5 +383,18 @@
   "audio.targetCells": "seli {count}",
   "audio.selectAll": "Zote",
   "audio.mixed": "Mchanganyiko",
-  "audio.timelineSelHint": "Bofya — baa • Shift — masafa • Ctrl — nyingi • Kichwa — sehemu"
+  "audio.timelineSelHint": "Bofya — baa • Shift — masafa • Ctrl — nyingi • Kichwa — sehemu",
+  "audio.preset.groupBuiltin": "Zilizojengwa",
+  "audio.preset.groupCustom": "Mipangilio yangu",
+  "audio.preset.unsaved": "✎ Maalum (haijahifadhiwa)",
+  "audio.preset.saveTitle": "Hifadhi kama mpangilio",
+  "audio.preset.renameTitle": "Badili jina la mpangilio",
+  "audio.preset.deleteTitle": "Futa mpangilio",
+  "audio.preset.namePlaceholder": "Jina la mpangilio...",
+  "audio.preset.saveBtn": "Hifadhi",
+  "audio.preset.updateBtn": "Sasisha",
+  "audio.preset.saveAsNewBtn": "Kama mpya",
+  "audio.preset.deleteConfirm": "Futa “{name}”?",
+  "audio.preset.deleteBtn": "Futa",
+  "audio.preset.cancelBtn": "Ghairi"
 }

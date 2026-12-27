@@ -383,5 +383,18 @@
   "audio.targetCells": "{count} gelaxka",
   "audio.selectAll": "Guztiak",
   "audio.mixed": "Nahasia",
-  "audio.timelineSelHint": "Klik — konpasa • Shift — barrutia • Ctrl — anitza • Izenburua — atala"
+  "audio.timelineSelHint": "Klik — konpasa • Shift — barrutia • Ctrl — anitza • Izenburua — atala",
+  "audio.preset.groupBuiltin": "Integratuak",
+  "audio.preset.groupCustom": "Nire aurrezarpenak",
+  "audio.preset.unsaved": "✎ Pertsonalizatua (gorde gabe)",
+  "audio.preset.saveTitle": "Gorde aurrezarpen gisa",
+  "audio.preset.renameTitle": "Aldatu aurrezarpenaren izena",
+  "audio.preset.deleteTitle": "Ezabatu aurrezarpena",
+  "audio.preset.namePlaceholder": "Aurrezarpenaren izena...",
+  "audio.preset.saveBtn": "Gorde",
+  "audio.preset.updateBtn": "Eguneratu",
+  "audio.preset.saveAsNewBtn": "Berri gisa",
+  "audio.preset.deleteConfirm": "«{name}» ezabatu?",
+  "audio.preset.deleteBtn": "Ezabatu",
+  "audio.preset.cancelBtn": "Utzi"
 }

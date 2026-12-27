@@ -383,5 +383,18 @@
   "audio.targetCells": "{count} cell",
   "audio.selectAll": "Popeth",
   "audio.mixed": "Cymysg",
-  "audio.timelineSelHint": "Clic — bar • Shift — amrediad • Ctrl — lluosog • Pennawd — adran"
+  "audio.timelineSelHint": "Clic — bar • Shift — amrediad • Ctrl — lluosog • Pennawd — adran",
+  "audio.preset.groupBuiltin": "Adeiledig",
+  "audio.preset.groupCustom": "Fy rhagosodiadau",
+  "audio.preset.unsaved": "✎ Arferol (heb ei gadw)",
+  "audio.preset.saveTitle": "Cadw fel rhagosodiad",
+  "audio.preset.renameTitle": "Ailenwi rhagosodiad",
+  "audio.preset.deleteTitle": "Dileu rhagosodiad",
+  "audio.preset.namePlaceholder": "Enw'r rhagosodiad...",
+  "audio.preset.saveBtn": "Cadw",
+  "audio.preset.updateBtn": "Diweddaru",
+  "audio.preset.saveAsNewBtn": "Fel newydd",
+  "audio.preset.deleteConfirm": "Dileu “{name}”?",
+  "audio.preset.deleteBtn": "Dileu",
+  "audio.preset.cancelBtn": "Canslo"
 }

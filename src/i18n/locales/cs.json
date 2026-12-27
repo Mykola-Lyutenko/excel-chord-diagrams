@@ -383,5 +383,18 @@
   "audio.targetCells": "{count} buněk",
   "audio.selectAll": "Vše",
   "audio.mixed": "Různé",
-  "audio.timelineSelHint": "Klik — takt • Shift — rozsah • Ctrl — více • Nadpis — sekce"
+  "audio.timelineSelHint": "Klik — takt • Shift — rozsah • Ctrl — více • Nadpis — sekce",
+  "audio.preset.groupBuiltin": "Vestavěné",
+  "audio.preset.groupCustom": "Moje presety",
+  "audio.preset.unsaved": "✎ Vlastní (neuloženo)",
+  "audio.preset.saveTitle": "Uložit jako preset",
+  "audio.preset.renameTitle": "Přejmenovat preset",
+  "audio.preset.deleteTitle": "Smazat preset",
+  "audio.preset.namePlaceholder": "Název presetu...",
+  "audio.preset.saveBtn": "Uložit",
+  "audio.preset.updateBtn": "Aktualizovat",
+  "audio.preset.saveAsNewBtn": "Jako nový",
+  "audio.preset.deleteConfirm": "Smazat „{name}“?",
+  "audio.preset.deleteBtn": "Smazat",
+  "audio.preset.cancelBtn": "Zrušit"
 }

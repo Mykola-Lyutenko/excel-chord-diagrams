@@ -383,5 +383,18 @@
   "audio.targetCells": "{count} solua",
   "audio.selectAll": "Kaikki",
   "audio.mixed": "Eri",
-  "audio.timelineSelHint": "Klikkaus — tahti • Shift — alue • Ctrl — useita • Otsikko — osio"
+  "audio.timelineSelHint": "Klikkaus — tahti • Shift — alue • Ctrl — useita • Otsikko — osio",
+  "audio.preset.groupBuiltin": "Sisäänrakennetut",
+  "audio.preset.groupCustom": "Omat esiasetukset",
+  "audio.preset.unsaved": "✎ Mukautettu (tallentamaton)",
+  "audio.preset.saveTitle": "Tallenna esiasetuksena",
+  "audio.preset.renameTitle": "Nimeä esiasetus uudelleen",
+  "audio.preset.deleteTitle": "Poista esiasetus",
+  "audio.preset.namePlaceholder": "Esiasetuksen nimi...",
+  "audio.preset.saveBtn": "Tallenna",
+  "audio.preset.updateBtn": "Päivitä",
+  "audio.preset.saveAsNewBtn": "Uutena",
+  "audio.preset.deleteConfirm": "Poistetaanko ”{name}”?",
+  "audio.preset.deleteBtn": "Poista",
+  "audio.preset.cancelBtn": "Peruuta"
 }

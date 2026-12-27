@@ -383,5 +383,18 @@
   "audio.targetCells": "amaseli angu-{count}",
   "audio.selectAll": "Konke",
   "audio.mixed": "Kuxubile",
-  "audio.timelineSelHint": "Chofoza — ibha • Shift — ububanzi • Ctrl — okuningi • Isihloko — isigaba"
+  "audio.timelineSelHint": "Chofoza — ibha • Shift — ububanzi • Ctrl — okuningi • Isihloko — isigaba",
+  "audio.preset.groupBuiltin": "Ezakhelwe ngaphakathi",
+  "audio.preset.groupCustom": "Amasethingi ami",
+  "audio.preset.unsaved": "✎ Ngokwezifiso (akulondoloziwe)",
+  "audio.preset.saveTitle": "Londoloza njengesethingi",
+  "audio.preset.renameTitle": "Qamba kabusha isethingi",
+  "audio.preset.deleteTitle": "Susa isethingi",
+  "audio.preset.namePlaceholder": "Igama lesethingi...",
+  "audio.preset.saveBtn": "Londoloza",
+  "audio.preset.updateBtn": "Buyekeza",
+  "audio.preset.saveAsNewBtn": "Njengokusha",
+  "audio.preset.deleteConfirm": "Susa “{name}”?",
+  "audio.preset.deleteBtn": "Susa",
+  "audio.preset.cancelBtn": "Khansela"
 }

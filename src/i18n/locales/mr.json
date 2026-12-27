@@ -383,5 +383,18 @@
   "audio.targetCells": "{count} सेल",
   "audio.selectAll": "सर्व",
   "audio.mixed": "मिश्र",
-  "audio.timelineSelHint": "क्लिक — बार • Shift — श्रेणी • Ctrl — अनेक • शीर्षक — विभाग"
+  "audio.timelineSelHint": "क्लिक — बार • Shift — श्रेणी • Ctrl — अनेक • शीर्षक — विभाग",
+  "audio.preset.groupBuiltin": "अंगभूत",
+  "audio.preset.groupCustom": "माझे प्रीसेट",
+  "audio.preset.unsaved": "✎ सानुकूल (जतन केलेले नाही)",
+  "audio.preset.saveTitle": "प्रीसेट म्हणून जतन करा",
+  "audio.preset.renameTitle": "प्रीसेटचे नाव बदला",
+  "audio.preset.deleteTitle": "प्रीसेट हटवा",
+  "audio.preset.namePlaceholder": "प्रीसेटचे नाव...",
+  "audio.preset.saveBtn": "जतन करा",
+  "audio.preset.updateBtn": "अद्यतनित करा",
+  "audio.preset.saveAsNewBtn": "नवीन म्हणून",
+  "audio.preset.deleteConfirm": "“{name}” हटवायचे?",
+  "audio.preset.deleteBtn": "हटवा",
+  "audio.preset.cancelBtn": "रद्द करा"
 }

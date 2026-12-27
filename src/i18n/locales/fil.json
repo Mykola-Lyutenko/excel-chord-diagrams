@@ -383,5 +383,18 @@
   "audio.targetCells": "{count} cell",
   "audio.selectAll": "Lahat",
   "audio.mixed": "Halo-halo",
-  "audio.timelineSelHint": "I-click — bar • Shift — saklaw • Ctrl — marami • Pamagat — seksyon"
+  "audio.timelineSelHint": "I-click — bar • Shift — saklaw • Ctrl — marami • Pamagat — seksyon",
+  "audio.preset.groupBuiltin": "Built-in",
+  "audio.preset.groupCustom": "Mga preset ko",
+  "audio.preset.unsaved": "✎ Custom (hindi na-save)",
+  "audio.preset.saveTitle": "I-save bilang preset",
+  "audio.preset.renameTitle": "Palitan ang pangalan ng preset",
+  "audio.preset.deleteTitle": "Tanggalin ang preset",
+  "audio.preset.namePlaceholder": "Pangalan ng preset...",
+  "audio.preset.saveBtn": "I-save",
+  "audio.preset.updateBtn": "I-update",
+  "audio.preset.saveAsNewBtn": "Bilang bago",
+  "audio.preset.deleteConfirm": "Tanggalin ang “{name}”?",
+  "audio.preset.deleteBtn": "Tanggalin",
+  "audio.preset.cancelBtn": "Kanselahin"
 }

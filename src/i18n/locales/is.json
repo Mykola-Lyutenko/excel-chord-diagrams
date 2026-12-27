@@ -383,5 +383,18 @@
   "audio.targetCells": "{count} reitir",
   "audio.selectAll": "Allt",
   "audio.mixed": "Blandað",
-  "audio.timelineSelHint": "Smelltu — taktur • Shift — svið • Ctrl — fleiri • Fyrirsögn — hluti"
+  "audio.timelineSelHint": "Smelltu — taktur • Shift — svið • Ctrl — fleiri • Fyrirsögn — hluti",
+  "audio.preset.groupBuiltin": "Innbyggð",
+  "audio.preset.groupCustom": "Mínar forstillingar",
+  "audio.preset.unsaved": "✎ Sérsniðið (óvistað)",
+  "audio.preset.saveTitle": "Vista sem forstillingu",
+  "audio.preset.renameTitle": "Endurnefna forstillingu",
+  "audio.preset.deleteTitle": "Eyða forstillingu",
+  "audio.preset.namePlaceholder": "Heiti forstillingar...",
+  "audio.preset.saveBtn": "Vista",
+  "audio.preset.updateBtn": "Uppfæra",
+  "audio.preset.saveAsNewBtn": "Sem nýja",
+  "audio.preset.deleteConfirm": "Eyða „{name}“?",
+  "audio.preset.deleteBtn": "Eyða",
+  "audio.preset.cancelBtn": "Hætta við"
 }

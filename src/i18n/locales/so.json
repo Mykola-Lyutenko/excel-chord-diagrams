@@ -383,5 +383,18 @@
   "audio.targetCells": "{count} unug",
   "audio.selectAll": "Dhammaan",
   "audio.mixed": "Isku-dhafan",
-  "audio.timelineSelHint": "Guji — baar • Shift — kala duwan • Ctrl — badan • Cinwaan — qayb"
+  "audio.timelineSelHint": "Guji — baar • Shift — kala duwan • Ctrl — badan • Cinwaan — qayb",
+  "audio.preset.groupBuiltin": "Ku-dhisan",
+  "audio.preset.groupCustom": "Dejimahayga",
+  "audio.preset.unsaved": "✎ Gaar ah (aan la kaydin)",
+  "audio.preset.saveTitle": "Kaydi sida dejin",
+  "audio.preset.renameTitle": "Magac beddel dejin",
+  "audio.preset.deleteTitle": "Tirtir dejin",
+  "audio.preset.namePlaceholder": "Magaca dejinta...",
+  "audio.preset.saveBtn": "Kaydi",
+  "audio.preset.updateBtn": "Cusboonaysii",
+  "audio.preset.saveAsNewBtn": "Sida cusub",
+  "audio.preset.deleteConfirm": "Tirtir “{name}”?",
+  "audio.preset.deleteBtn": "Tirtir",
+  "audio.preset.cancelBtn": "Jooji"
 }

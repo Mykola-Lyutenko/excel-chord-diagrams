@@ -383,5 +383,18 @@
   "audio.targetCells": "{count} нүд",
   "audio.selectAll": "Бүгд",
   "audio.mixed": "Холимог",
-  "audio.timelineSelHint": "Товших — такт • Shift — муж • Ctrl — олон • Гарчиг — хэсэг"
+  "audio.timelineSelHint": "Товших — такт • Shift — муж • Ctrl — олон • Гарчиг — хэсэг",
+  "audio.preset.groupBuiltin": "Суурилуулсан",
+  "audio.preset.groupCustom": "Миний пресетүүд",
+  "audio.preset.unsaved": "✎ Тусгай (хадгалаагүй)",
+  "audio.preset.saveTitle": "Пресетээр хадгалах",
+  "audio.preset.renameTitle": "Пресетийн нэр солих",
+  "audio.preset.deleteTitle": "Пресет устгах",
+  "audio.preset.namePlaceholder": "Пресетийн нэр...",
+  "audio.preset.saveBtn": "Хадгалах",
+  "audio.preset.updateBtn": "Шинэчлэх",
+  "audio.preset.saveAsNewBtn": "Шинээр",
+  "audio.preset.deleteConfirm": "«{name}»-г устгах уу?",
+  "audio.preset.deleteBtn": "Устгах",
+  "audio.preset.cancelBtn": "Цуцлах"
 }

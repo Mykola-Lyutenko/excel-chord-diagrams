@@ -383,5 +383,18 @@
   "audio.targetCells": "{count} ਸੈੱਲ",
   "audio.selectAll": "ਸਭ",
   "audio.mixed": "ਮਿਸ਼ਰਤ",
-  "audio.timelineSelHint": "ਕਲਿੱਕ — ਬਾਰ • Shift — ਸੀਮਾ • Ctrl — ਕਈ • ਸਿਰਲੇਖ — ਭਾਗ"
+  "audio.timelineSelHint": "ਕਲਿੱਕ — ਬਾਰ • Shift — ਸੀਮਾ • Ctrl — ਕਈ • ਸਿਰਲੇਖ — ਭਾਗ",
+  "audio.preset.groupBuiltin": "ਬਿਲਟ-ਇਨ",
+  "audio.preset.groupCustom": "ਮੇਰੇ ਪ੍ਰੀਸੈੱਟ",
+  "audio.preset.unsaved": "✎ ਕਸਟਮ (ਅਣ-ਸੁਰੱਖਿਅਤ)",
+  "audio.preset.saveTitle": "ਪ੍ਰੀਸੈੱਟ ਵਜੋਂ ਸੰਭਾਲੋ",
+  "audio.preset.renameTitle": "ਪ੍ਰੀਸੈੱਟ ਦਾ ਨਾਮ ਬਦਲੋ",
+  "audio.preset.deleteTitle": "ਪ੍ਰੀਸੈੱਟ ਮਿਟਾਓ",
+  "audio.preset.namePlaceholder": "ਪ੍ਰੀਸੈੱਟ ਦਾ ਨਾਮ...",
+  "audio.preset.saveBtn": "ਸੰਭਾਲੋ",
+  "audio.preset.updateBtn": "ਅੱਪਡੇਟ",
+  "audio.preset.saveAsNewBtn": "ਨਵੇਂ ਵਜੋਂ",
+  "audio.preset.deleteConfirm": "“{name}” ਮਿਟਾਉਣਾ?",
+  "audio.preset.deleteBtn": "ਮਿਟਾਓ",
+  "audio.preset.cancelBtn": "ਰੱਦ ਕਰੋ"
 }

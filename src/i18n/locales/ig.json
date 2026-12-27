@@ -383,5 +383,18 @@
   "audio.targetCells": "selụ {count}",
   "audio.selectAll": "Niile",
   "audio.mixed": "Agwakọtara",
-  "audio.timelineSelHint": "Pịa — baa • Shift — nso • Ctrl — ọtụtụ • Isiokwu — ngalaba"
+  "audio.timelineSelHint": "Pịa — baa • Shift — nso • Ctrl — ọtụtụ • Isiokwu — ngalaba",
+  "audio.preset.groupBuiltin": "Etinyere",
+  "audio.preset.groupCustom": "Ntọala m",
+  "audio.preset.unsaved": "✎ Nhazi nke onwe (echekwaghị)",
+  "audio.preset.saveTitle": "Chekwaa dị ka ntọala",
+  "audio.preset.renameTitle": "Gbanwee aha ntọala",
+  "audio.preset.deleteTitle": "Hichapụ ntọala",
+  "audio.preset.namePlaceholder": "Aha ntọala...",
+  "audio.preset.saveBtn": "Chekwaa",
+  "audio.preset.updateBtn": "Melite",
+  "audio.preset.saveAsNewBtn": "Dị ka ọhụrụ",
+  "audio.preset.deleteConfirm": "Hichapụ “{name}”?",
+  "audio.preset.deleteBtn": "Hichapụ",
+  "audio.preset.cancelBtn": "Kagbuo"
 }

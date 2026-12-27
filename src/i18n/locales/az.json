@@ -383,5 +383,18 @@
   "audio.targetCells": "{count} xana",
   "audio.selectAll": "Hamısı",
   "audio.mixed": "Qarışıq",
-  "audio.timelineSelHint": "Klik — takt • Shift — diapazon • Ctrl — bir neçə • Başlıq — bölmə"
+  "audio.timelineSelHint": "Klik — takt • Shift — diapazon • Ctrl — bir neçə • Başlıq — bölmə",
+  "audio.preset.groupBuiltin": "Daxili",
+  "audio.preset.groupCustom": "Mənim presetlərim",
+  "audio.preset.unsaved": "✎ Fərdi (saxlanmayıb)",
+  "audio.preset.saveTitle": "Preset kimi saxla",
+  "audio.preset.renameTitle": "Presetin adını dəyiş",
+  "audio.preset.deleteTitle": "Preseti sil",
+  "audio.preset.namePlaceholder": "Presetin adı...",
+  "audio.preset.saveBtn": "Saxla",
+  "audio.preset.updateBtn": "Yenilə",
+  "audio.preset.saveAsNewBtn": "Yeni kimi",
+  "audio.preset.deleteConfirm": "«{name}» silinsin?",
+  "audio.preset.deleteBtn": "Sil",
+  "audio.preset.cancelBtn": "Ləğv et"
 }

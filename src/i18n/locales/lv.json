@@ -383,5 +383,18 @@
   "audio.targetCells": "{count} šūnas",
   "audio.selectAll": "Visi",
   "audio.mixed": "Dažādi",
-  "audio.timelineSelHint": "Klikšķis — takts • Shift — diapazons • Ctrl — vairāki • Virsraksts — sadaļa"
+  "audio.timelineSelHint": "Klikšķis — takts • Shift — diapazons • Ctrl — vairāki • Virsraksts — sadaļa",
+  "audio.preset.groupBuiltin": "Iebūvētie",
+  "audio.preset.groupCustom": "Mani šabloni",
+  "audio.preset.unsaved": "✎ Pielāgots (nesaglabāts)",
+  "audio.preset.saveTitle": "Saglabāt kā šablonu",
+  "audio.preset.renameTitle": "Pārdēvēt šablonu",
+  "audio.preset.deleteTitle": "Dzēst šablonu",
+  "audio.preset.namePlaceholder": "Šablona nosaukums...",
+  "audio.preset.saveBtn": "Saglabāt",
+  "audio.preset.updateBtn": "Atjaunināt",
+  "audio.preset.saveAsNewBtn": "Kā jaunu",
+  "audio.preset.deleteConfirm": "Dzēst “{name}”?",
+  "audio.preset.deleteBtn": "Dzēst",
+  "audio.preset.cancelBtn": "Atcelt"
 }

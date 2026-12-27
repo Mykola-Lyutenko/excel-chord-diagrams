@@ -383,5 +383,18 @@
   "audio.targetCells": "{count} բջիջ",
   "audio.selectAll": "Բոլորը",
   "audio.mixed": "Խառը",
-  "audio.timelineSelHint": "Սեղմել — տակտ • Shift — միջակայք • Ctrl — մի քանիսը • Վերնագիր — բաժին"
+  "audio.timelineSelHint": "Սեղմել — տակտ • Shift — միջակայք • Ctrl — մի քանիսը • Վերնագիր — բաժին",
+  "audio.preset.groupBuiltin": "Ներկառուցված",
+  "audio.preset.groupCustom": "Իմ նախադրումները",
+  "audio.preset.unsaved": "✎ Իմը (չպահպանված)",
+  "audio.preset.saveTitle": "Պահպանել որպես նախադրում",
+  "audio.preset.renameTitle": "Վերանվանել նախադրումը",
+  "audio.preset.deleteTitle": "Ջնջել նախադրումը",
+  "audio.preset.namePlaceholder": "Նախադրման անունը...",
+  "audio.preset.saveBtn": "Պահպանել",
+  "audio.preset.updateBtn": "Թարմացնել",
+  "audio.preset.saveAsNewBtn": "Որպես նոր",
+  "audio.preset.deleteConfirm": "Ջնջե՞լ «{name}»-ը:",
+  "audio.preset.deleteBtn": "Ջնջել",
+  "audio.preset.cancelBtn": "Չեղարկել"
 }

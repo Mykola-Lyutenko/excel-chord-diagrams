@@ -383,5 +383,18 @@
   "audio.targetCells": "{count} ሕዋሶች",
   "audio.selectAll": "ሁሉም",
   "audio.mixed": "የተቀላቀለ",
-  "audio.timelineSelHint": "ጠቅ — ባር • Shift — ክልል • Ctrl — ብዙ • ርዕስ — ክፍል"
+  "audio.timelineSelHint": "ጠቅ — ባር • Shift — ክልል • Ctrl — ብዙ • ርዕስ — ክፍል",
+  "audio.preset.groupBuiltin": "አብሮ የተሰራ",
+  "audio.preset.groupCustom": "የእኔ ቅድመ-ቅምጦች",
+  "audio.preset.unsaved": "✎ ብጁ (ያልተቀመጠ)",
+  "audio.preset.saveTitle": "እንደ ቅድመ-ቅምጥ አስቀምጥ",
+  "audio.preset.renameTitle": "ቅድመ-ቅምጥ እንደገና ሰይም",
+  "audio.preset.deleteTitle": "ቅድመ-ቅምጥ ሰርዝ",
+  "audio.preset.namePlaceholder": "የቅድመ-ቅምጥ ስም...",
+  "audio.preset.saveBtn": "አስቀምጥ",
+  "audio.preset.updateBtn": "አዘምን",
+  "audio.preset.saveAsNewBtn": "እንደ አዲስ አስቀምጥ",
+  "audio.preset.deleteConfirm": "“{name}” ይሰረዝ?",
+  "audio.preset.deleteBtn": "ሰርዝ",
+  "audio.preset.cancelBtn": "ሰርዝ"
 }

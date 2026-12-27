@@ -383,5 +383,18 @@
   "audio.targetCells": "sel {count}",
   "audio.selectAll": "Duka",
   "audio.mixed": "Gauraye",
-  "audio.timelineSelHint": "Danna — bari • Shift — kewayon • Ctrl — da yawa • Take — sashe"
+  "audio.timelineSelHint": "Danna — bari • Shift — kewayon • Ctrl — da yawa • Take — sashe",
+  "audio.preset.groupBuiltin": "Na asali",
+  "audio.preset.groupCustom": "Saituna na",
+  "audio.preset.unsaved": "✎ Na musamman (ba a ajiye ba)",
+  "audio.preset.saveTitle": "Ajiye a matsayin saiti",
+  "audio.preset.renameTitle": "Sake sunan saiti",
+  "audio.preset.deleteTitle": "Goge saiti",
+  "audio.preset.namePlaceholder": "Sunan saiti...",
+  "audio.preset.saveBtn": "Ajiye",
+  "audio.preset.updateBtn": "Sabunta",
+  "audio.preset.saveAsNewBtn": "A matsayin sabo",
+  "audio.preset.deleteConfirm": "Goge “{name}”?",
+  "audio.preset.deleteBtn": "Goge",
+  "audio.preset.cancelBtn": "Soke"
 }

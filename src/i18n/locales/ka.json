@@ -383,5 +383,18 @@
   "audio.targetCells": "{count} უჯრ.",
   "audio.selectAll": "ყველა",
   "audio.mixed": "შერეული",
-  "audio.timelineSelHint": "დაწკაპუნება — ტაქტი • Shift — დიაპაზონი • Ctrl — რამდენიმე • სათაური — სექცია"
+  "audio.timelineSelHint": "დაწკაპუნება — ტაქტი • Shift — დიაპაზონი • Ctrl — რამდენიმე • სათაური — სექცია",
+  "audio.preset.groupBuiltin": "ჩაშენებული",
+  "audio.preset.groupCustom": "ჩემი პრესეტები",
+  "audio.preset.unsaved": "✎ მორგებული (შეუნახავი)",
+  "audio.preset.saveTitle": "შენახვა პრესეტად",
+  "audio.preset.renameTitle": "პრესეტის გადარქმევა",
+  "audio.preset.deleteTitle": "პრესეტის წაშლა",
+  "audio.preset.namePlaceholder": "პრესეტის სახელი...",
+  "audio.preset.saveBtn": "შენახვა",
+  "audio.preset.updateBtn": "განახლება",
+  "audio.preset.saveAsNewBtn": "როგორც ახალი",
+  "audio.preset.deleteConfirm": "წავშალოთ „{name}“?",
+  "audio.preset.deleteBtn": "წაშლა",
+  "audio.preset.cancelBtn": "გაუქმება"
 }

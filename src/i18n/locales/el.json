@@ -383,5 +383,18 @@
   "audio.targetCells": "{count} κελιά",
   "audio.selectAll": "Όλα",
   "audio.mixed": "Μικτά",
-  "audio.timelineSelHint": "Κλικ — μέτρο • Shift — εύρος • Ctrl — πολλαπλά • Τίτλος — ενότητα"
+  "audio.timelineSelHint": "Κλικ — μέτρο • Shift — εύρος • Ctrl — πολλαπλά • Τίτλος — ενότητα",
+  "audio.preset.groupBuiltin": "Ενσωματωμένα",
+  "audio.preset.groupCustom": "Οι προεπιλογές μου",
+  "audio.preset.unsaved": "✎ Προσαρμοσμένο (μη αποθηκευμένο)",
+  "audio.preset.saveTitle": "Αποθήκευση ως προεπιλογή",
+  "audio.preset.renameTitle": "Μετονομασία προεπιλογής",
+  "audio.preset.deleteTitle": "Διαγραφή προεπιλογής",
+  "audio.preset.namePlaceholder": "Όνομα προεπιλογής...",
+  "audio.preset.saveBtn": "Αποθήκευση",
+  "audio.preset.updateBtn": "Ενημέρωση",
+  "audio.preset.saveAsNewBtn": "Ως νέο",
+  "audio.preset.deleteConfirm": "Διαγραφή «{name}»;",
+  "audio.preset.deleteBtn": "Διαγραφή",
+  "audio.preset.cancelBtn": "Ακύρωση"
 }

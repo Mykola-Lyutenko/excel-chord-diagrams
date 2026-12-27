@@ -383,5 +383,18 @@
   "audio.targetCells": "{count} lahtrit",
   "audio.selectAll": "Kõik",
   "audio.mixed": "Erinevad",
-  "audio.timelineSelHint": "Klõps — takt • Shift — vahemik • Ctrl — mitu • Pealkiri — lõik"
+  "audio.timelineSelHint": "Klõps — takt • Shift — vahemik • Ctrl — mitu • Pealkiri — lõik",
+  "audio.preset.groupBuiltin": "Sisseehitatud",
+  "audio.preset.groupCustom": "Minu eelseaded",
+  "audio.preset.unsaved": "✎ Kohandatud (salvestamata)",
+  "audio.preset.saveTitle": "Salvesta eelseadena",
+  "audio.preset.renameTitle": "Nimeta eelseade ümber",
+  "audio.preset.deleteTitle": "Kustuta eelseade",
+  "audio.preset.namePlaceholder": "Eelseade nimi...",
+  "audio.preset.saveBtn": "Salvesta",
+  "audio.preset.updateBtn": "Uuenda",
+  "audio.preset.saveAsNewBtn": "Uueks",
+  "audio.preset.deleteConfirm": "Kustutada „{name}“?",
+  "audio.preset.deleteBtn": "Kustuta",
+  "audio.preset.cancelBtn": "Tühista"
 }

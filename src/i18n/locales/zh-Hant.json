@@ -383,5 +383,18 @@
   "audio.targetCells": "{count} 個儲存格",
   "audio.selectAll": "全部",
   "audio.mixed": "混合",
-  "audio.timelineSelHint": "點擊 — 小節 • Shift — 範圍 • Ctrl — 多選 • 標題 — 段落"
+  "audio.timelineSelHint": "點擊 — 小節 • Shift — 範圍 • Ctrl — 多選 • 標題 — 段落",
+  "audio.preset.groupBuiltin": "內建",
+  "audio.preset.groupCustom": "我的預設",
+  "audio.preset.unsaved": "✎ 自訂（未儲存）",
+  "audio.preset.saveTitle": "儲存為預設",
+  "audio.preset.renameTitle": "重新命名預設",
+  "audio.preset.deleteTitle": "刪除預設",
+  "audio.preset.namePlaceholder": "預設名稱...",
+  "audio.preset.saveBtn": "儲存",
+  "audio.preset.updateBtn": "更新",
+  "audio.preset.saveAsNewBtn": "另存為新預設",
+  "audio.preset.deleteConfirm": "刪除「{name}」？",
+  "audio.preset.deleteBtn": "刪除",
+  "audio.preset.cancelBtn": "取消"
 }

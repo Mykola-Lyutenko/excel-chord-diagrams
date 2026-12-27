@@ -276,6 +276,10 @@ export interface FrettedAudioConfig {
   activeFingerpickPatternId: string;
   customStrumPatterns: StrumPattern[];
   customFingerpickPatterns: FingerpickPattern[];
+  /** Unsaved working strum grid edited on the cell/selection without auto-creating a preset */
+  inlineStrumPattern?: StrumPattern;
+  /** Unsaved working fingerpicking grid edited on the cell/selection without auto-creating a preset */
+  inlineFingerpickPattern?: FingerpickPattern;
 }
 
 export interface PianoAudioConfig {
@@ -291,6 +295,8 @@ export interface PianoAudioConfig {
   addBassOctave: boolean;
   activeBrokenPatternId: string;
   customBrokenPatterns: PianoBrokenPattern[];
+  /** Unsaved working broken-chord grid edited on the cell/selection without auto-creating a preset */
+  inlineBrokenPattern?: PianoBrokenPattern;
 }
 
 export type AudioExportFormat = "wav" | "mp3" | "midi";
@@ -567,6 +573,13 @@ export function resolveEffectiveMeasureSettings(
     : settings.timeSignature;
 
   const ovFr = override?.fretted;
+  const hasCellStrumChoice =
+    ovFr !== undefined &&
+    (ovFr.inlineStrumPattern !== undefined || ovFr.activeStrumPatternId !== undefined);
+  const hasCellPickChoice =
+    ovFr !== undefined &&
+    (ovFr.inlineFingerpickPattern !== undefined || ovFr.activeFingerpickPatternId !== undefined);
+
   const fretted: FrettedAudioConfig = {
     ...settings.fretted,
     ...(ovFr ?? {}),
@@ -578,9 +591,19 @@ export function resolveEffectiveMeasureSettings(
       ovFr?.customFingerpickPatterns,
       settings.fretted.customFingerpickPatterns
     ),
+    inlineStrumPattern: hasCellStrumChoice
+      ? ovFr?.inlineStrumPattern
+      : settings.fretted.inlineStrumPattern,
+    inlineFingerpickPattern: hasCellPickChoice
+      ? ovFr?.inlineFingerpickPattern
+      : settings.fretted.inlineFingerpickPattern,
   };
 
   const ovPn = override?.piano;
+  const hasCellBrokenChoice =
+    ovPn !== undefined &&
+    (ovPn.inlineBrokenPattern !== undefined || ovPn.activeBrokenPatternId !== undefined);
+
   const piano: PianoAudioConfig = {
     ...settings.piano,
     ...(ovPn ?? {}),
@@ -588,6 +611,9 @@ export function resolveEffectiveMeasureSettings(
       ovPn?.customBrokenPatterns,
       settings.piano.customBrokenPatterns
     ),
+    inlineBrokenPattern: hasCellBrokenChoice
+      ? ovPn?.inlineBrokenPattern
+      : settings.piano.inlineBrokenPattern,
   };
 
   // Backwards compatibility with v1.3.0 `singleHitOnly` flag when no explicit mode override is set

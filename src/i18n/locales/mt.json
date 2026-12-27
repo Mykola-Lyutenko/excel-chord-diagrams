@@ -383,5 +383,18 @@
   "audio.targetCells": "{count} ċelloli",
   "audio.selectAll": "Kollha",
   "audio.mixed": "Imħallat",
-  "audio.timelineSelHint": "Ikklikkja — battuta • Shift — medda • Ctrl — diversi • Titlu — sezzjoni"
+  "audio.timelineSelHint": "Ikklikkja — battuta • Shift — medda • Ctrl — diversi • Titlu — sezzjoni",
+  "audio.preset.groupBuiltin": "Integrati",
+  "audio.preset.groupCustom": "Il-presets tiegħi",
+  "audio.preset.unsaved": "✎ Personalizzat (mhux salvat)",
+  "audio.preset.saveTitle": "Issejvja bħala preset",
+  "audio.preset.renameTitle": "Semmi mill-ġdid preset",
+  "audio.preset.deleteTitle": "Ħassar preset",
+  "audio.preset.namePlaceholder": "Isem il-preset...",
+  "audio.preset.saveBtn": "Issejvja",
+  "audio.preset.updateBtn": "Aġġorna",
+  "audio.preset.saveAsNewBtn": "Bħala ġdid",
+  "audio.preset.deleteConfirm": "Ħassar “{name}”?",
+  "audio.preset.deleteBtn": "Ħassar",
+  "audio.preset.cancelBtn": "Ikkanċella"
 }

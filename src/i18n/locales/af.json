@@ -383,5 +383,18 @@
   "audio.targetCells": "{count} selle",
   "audio.selectAll": "Almal",
   "audio.mixed": "Gemeng",
-  "audio.timelineSelHint": "Klik — maat • Shift — reeks • Ctrl — veelvoudig • Opskrif — afdeling"
+  "audio.timelineSelHint": "Klik — maat • Shift — reeks • Ctrl — veelvoudig • Opskrif — afdeling",
+  "audio.preset.groupBuiltin": "Ingebou",
+  "audio.preset.groupCustom": "My voorinstellings",
+  "audio.preset.unsaved": "✎ Pasgemaak (ongestoord)",
+  "audio.preset.saveTitle": "Stoor as voorinstelling",
+  "audio.preset.renameTitle": "Hernoem voorinstelling",
+  "audio.preset.deleteTitle": "Skrap voorinstelling",
+  "audio.preset.namePlaceholder": "Voorinstellingnaam...",
+  "audio.preset.saveBtn": "Stoor",
+  "audio.preset.updateBtn": "Werk by",
+  "audio.preset.saveAsNewBtn": "Stoor as nuut",
+  "audio.preset.deleteConfirm": "Skrap “{name}”?",
+  "audio.preset.deleteBtn": "Skrap",
+  "audio.preset.cancelBtn": "Kanselleer"
 }

@@ -383,5 +383,18 @@
   "audio.targetCells": "{count} кл.",
   "audio.selectAll": "Усі",
   "audio.mixed": "Різні",
-  "audio.timelineSelHint": "Клік — такт • Shift — діапазон • Ctrl — кілька • Заголовок — секція"
+  "audio.timelineSelHint": "Клік — такт • Shift — діапазон • Ctrl — кілька • Заголовок — секція",
+  "audio.preset.groupBuiltin": "Вбудовані",
+  "audio.preset.groupCustom": "Мої пресети",
+  "audio.preset.unsaved": "✎ Власний (не збережено)",
+  "audio.preset.saveTitle": "Зберегти як пресет",
+  "audio.preset.renameTitle": "Перейменувати пресет",
+  "audio.preset.deleteTitle": "Видалити пресет",
+  "audio.preset.namePlaceholder": "Назва пресету...",
+  "audio.preset.saveBtn": "Зберегти",
+  "audio.preset.updateBtn": "Оновити",
+  "audio.preset.saveAsNewBtn": "Як новий",
+  "audio.preset.deleteConfirm": "Видалити «{name}»?",
+  "audio.preset.deleteBtn": "Видалити",
+  "audio.preset.cancelBtn": "Скасувати"
 }

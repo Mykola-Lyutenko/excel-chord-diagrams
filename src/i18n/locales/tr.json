@@ -383,5 +383,18 @@
   "audio.targetCells": "{count} hücre",
   "audio.selectAll": "Tümü",
   "audio.mixed": "Karışık",
-  "audio.timelineSelHint": "Tıkla — ölçü • Shift — aralık • Ctrl — çoklu • Başlık — bölüm"
+  "audio.timelineSelHint": "Tıkla — ölçü • Shift — aralık • Ctrl — çoklu • Başlık — bölüm",
+  "audio.preset.groupBuiltin": "Yerleşik",
+  "audio.preset.groupCustom": "Ön ayarlarım",
+  "audio.preset.unsaved": "✎ Özel (kaydedilmedi)",
+  "audio.preset.saveTitle": "Ön ayar olarak kaydet",
+  "audio.preset.renameTitle": "Ön ayarı yeniden adlandır",
+  "audio.preset.deleteTitle": "Ön ayarı sil",
+  "audio.preset.namePlaceholder": "Ön ayar adı...",
+  "audio.preset.saveBtn": "Kaydet",
+  "audio.preset.updateBtn": "Güncelle",
+  "audio.preset.saveAsNewBtn": "Yeni olarak",
+  "audio.preset.deleteConfirm": "“{name}” silinsin mi?",
+  "audio.preset.deleteBtn": "Sil",
+  "audio.preset.cancelBtn": "İptal"
 }

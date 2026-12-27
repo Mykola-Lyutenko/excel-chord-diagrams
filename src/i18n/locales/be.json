@@ -383,5 +383,18 @@
   "audio.targetCells": "{count} яч.",
   "audio.selectAll": "Усе",
   "audio.mixed": "Розныя",
-  "audio.timelineSelHint": "Клік — такт • Shift — дыяпазон • Ctrl — некалькі • Загаловак — секцыя"
+  "audio.timelineSelHint": "Клік — такт • Shift — дыяпазон • Ctrl — некалькі • Загаловак — секцыя",
+  "audio.preset.groupBuiltin": "Убудаваныя",
+  "audio.preset.groupCustom": "Мае прэсеты",
+  "audio.preset.unsaved": "✎ Уласны (не захавана)",
+  "audio.preset.saveTitle": "Захаваць як прэсет",
+  "audio.preset.renameTitle": "Перайменаваць прэсет",
+  "audio.preset.deleteTitle": "Выдаліць прэсет",
+  "audio.preset.namePlaceholder": "Назва прэсета...",
+  "audio.preset.saveBtn": "Захаваць",
+  "audio.preset.updateBtn": "Абнавіць",
+  "audio.preset.saveAsNewBtn": "Як новы",
+  "audio.preset.deleteConfirm": "Выдаліць «{name}»?",
+  "audio.preset.deleteBtn": "Выдаліць",
+  "audio.preset.cancelBtn": "Скасаваць"
 }

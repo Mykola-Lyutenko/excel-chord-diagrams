@@ -383,5 +383,18 @@
   "audio.targetCells": "{count} เซลล์",
   "audio.selectAll": "ทั้งหมด",
   "audio.mixed": "ผสม",
-  "audio.timelineSelHint": "คลิก — ห้อง • Shift — ช่วง • Ctrl — หลายช่อง • หัวข้อ — ท่อน"
+  "audio.timelineSelHint": "คลิก — ห้อง • Shift — ช่วง • Ctrl — หลายช่อง • หัวข้อ — ท่อน",
+  "audio.preset.groupBuiltin": "ในตัว",
+  "audio.preset.groupCustom": "พรีเซ็ตของฉัน",
+  "audio.preset.unsaved": "✎ กำหนดเอง (ยังไม่บันทึก)",
+  "audio.preset.saveTitle": "บันทึกเป็นพรีเซ็ต",
+  "audio.preset.renameTitle": "เปลี่ยนชื่อพรีเซ็ต",
+  "audio.preset.deleteTitle": "ลบพรีเซ็ต",
+  "audio.preset.namePlaceholder": "ชื่อพรีเซ็ต...",
+  "audio.preset.saveBtn": "บันทึก",
+  "audio.preset.updateBtn": "อัปเดต",
+  "audio.preset.saveAsNewBtn": "เป็นอันใหม่",
+  "audio.preset.deleteConfirm": "ลบ “{name}” หรือไม่?",
+  "audio.preset.deleteBtn": "ลบ",
+  "audio.preset.cancelBtn": "ยกเลิก"
 }

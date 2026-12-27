@@ -383,5 +383,18 @@
   "audio.targetCells": "{count} ಸೆಲ್‌ಗಳು",
   "audio.selectAll": "ಎಲ್ಲಾ",
   "audio.mixed": "ಮಿಶ್ರ",
-  "audio.timelineSelHint": "ಕ್ಲಿಕ್ — ಬಾರ್ • Shift — ಶ್ರೇಣಿ • Ctrl — ಬಹು • ಶೀರ್ಷಿಕೆ — ವಿಭಾಗ"
+  "audio.timelineSelHint": "ಕ್ಲಿಕ್ — ಬಾರ್ • Shift — ಶ್ರೇಣಿ • Ctrl — ಬಹು • ಶೀರ್ಷಿಕೆ — ವಿಭಾಗ",
+  "audio.preset.groupBuiltin": "ಅಂತರ್ನಿರ್ಮಿತ",
+  "audio.preset.groupCustom": "ನನ್ನ ಪ್ರೀಸೆಟ್‌ಗಳು",
+  "audio.preset.unsaved": "✎ ಕಸ್ಟಮ್ (ಉಳಿಸಿಲ್ಲ)",
+  "audio.preset.saveTitle": "ಪ್ರೀಸೆಟ್ ಆಗಿ ಉಳಿಸಿ",
+  "audio.preset.renameTitle": "ಪ್ರೀಸೆಟ್ ಹೆಸರು ಬದಲಿಸಿ",
+  "audio.preset.deleteTitle": "ಪ್ರೀಸೆಟ್ ಅಳಿಸಿ",
+  "audio.preset.namePlaceholder": "ಪ್ರೀಸೆಟ್ ಹೆಸರು...",
+  "audio.preset.saveBtn": "ಉಳಿಸಿ",
+  "audio.preset.updateBtn": "ನವೀಕರಿಸಿ",
+  "audio.preset.saveAsNewBtn": "ಹೊಸದಾಗಿ",
+  "audio.preset.deleteConfirm": "“{name}” ಅಳಿಸಬೇಕೆ?",
+  "audio.preset.deleteBtn": "ಅಳಿಸಿ",
+  "audio.preset.cancelBtn": "ರದ್ದು"
 }

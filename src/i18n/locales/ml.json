@@ -383,5 +383,18 @@
   "audio.targetCells": "{count} സെല്ലുകൾ",
   "audio.selectAll": "എല്ലാം",
   "audio.mixed": "മിശ്രിതം",
-  "audio.timelineSelHint": "ക്ലിക്ക് — ബാർ • Shift — പരിധി • Ctrl — ഒന്നിലധികം • തലക്കെട്ട് — വിഭാഗം"
+  "audio.timelineSelHint": "ക്ലിക്ക് — ബാർ • Shift — പരിധി • Ctrl — ഒന്നിലധികം • തലക്കെട്ട് — വിഭാഗം",
+  "audio.preset.groupBuiltin": "ബിൽറ്റ്-ഇൻ",
+  "audio.preset.groupCustom": "എന്റെ പ്രീസെറ്റുകൾ",
+  "audio.preset.unsaved": "✎ കസ്റ്റം (സേവ് ചെയ്തിട്ടില്ല)",
+  "audio.preset.saveTitle": "പ്രീസെറ്റായി സേവ് ചെയ്യുക",
+  "audio.preset.renameTitle": "പ്രീസെറ്റ് പേര് മാറ്റുക",
+  "audio.preset.deleteTitle": "പ്രീസെറ്റ് നീക്കം ചെയ്യുക",
+  "audio.preset.namePlaceholder": "പ്രീസെറ്റ് പേര്...",
+  "audio.preset.saveBtn": "സേവ്",
+  "audio.preset.updateBtn": "അപ്ഡേറ്റ്",
+  "audio.preset.saveAsNewBtn": "പുതിയതായി",
+  "audio.preset.deleteConfirm": "“{name}” നീക്കം ചെയ്യണോ?",
+  "audio.preset.deleteBtn": "നീക്കം ചെയ്യുക",
+  "audio.preset.cancelBtn": "റദ്ദാക്കുക"
 }

@@ -383,5 +383,18 @@
   "audio.targetCells": "{count} selil",
   "audio.selectAll": "Tout",
   "audio.mixed": "Melanje",
-  "audio.timelineSelHint": "Klike — mezi • Shift — seri • Ctrl — plizyè • Tit — seksyon"
+  "audio.timelineSelHint": "Klike — mezi • Shift — seri • Ctrl — plizyè • Tit — seksyon",
+  "audio.preset.groupBuiltin": "Entegre",
+  "audio.preset.groupCustom": "Prereglaj mwen yo",
+  "audio.preset.unsaved": "✎ Pèsonalize (pa anrejistre)",
+  "audio.preset.saveTitle": "Anrejistre kòm prereglaj",
+  "audio.preset.renameTitle": "Chanje non prereglaj",
+  "audio.preset.deleteTitle": "Efase prereglaj",
+  "audio.preset.namePlaceholder": "Non prereglaj...",
+  "audio.preset.saveBtn": "Anrejistre",
+  "audio.preset.updateBtn": "Mete ajou",
+  "audio.preset.saveAsNewBtn": "Kòm nouvo",
+  "audio.preset.deleteConfirm": "Efase «{name}»?",
+  "audio.preset.deleteBtn": "Efase",
+  "audio.preset.cancelBtn": "Anile"
 }

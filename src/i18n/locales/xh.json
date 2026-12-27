@@ -383,5 +383,18 @@
   "audio.targetCells": "iiseli ezi-{count}",
   "audio.selectAll": "Zonke",
   "audio.mixed": "Ixubeneyo",
-  "audio.timelineSelHint": "Cofa — ibha • Shift — uluhlu • Ctrl — ezininzi • Isihloko — icandelo"
+  "audio.timelineSelHint": "Cofa — ibha • Shift — uluhlu • Ctrl — ezininzi • Isihloko — icandelo",
+  "audio.preset.groupBuiltin": "Ezakhelwe ngaphakathi",
+  "audio.preset.groupCustom": "Iiseto zam",
+  "audio.preset.unsaved": "✎ Ezenzelweyo (azingcinwanga)",
+  "audio.preset.saveTitle": "Gcina njengeseto",
+  "audio.preset.renameTitle": "Thiya ngokutsha iseto",
+  "audio.preset.deleteTitle": "Cima iseto",
+  "audio.preset.namePlaceholder": "Igama leseto...",
+  "audio.preset.saveBtn": "Gcina",
+  "audio.preset.updateBtn": "Hlaziya",
+  "audio.preset.saveAsNewBtn": "Njengentsha",
+  "audio.preset.deleteConfirm": "Cima “{name}”?",
+  "audio.preset.deleteBtn": "Cima",
+  "audio.preset.cancelBtn": "Rhoxisa"
 }

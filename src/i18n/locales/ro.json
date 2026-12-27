@@ -383,5 +383,18 @@
   "audio.targetCells": "{count} celule",
   "audio.selectAll": "Toate",
   "audio.mixed": "Mixt",
-  "audio.timelineSelHint": "Clic — măsură • Shift — interval • Ctrl — multiplu • Titlu — secțiune"
+  "audio.timelineSelHint": "Clic — măsură • Shift — interval • Ctrl — multiplu • Titlu — secțiune",
+  "audio.preset.groupBuiltin": "Integrate",
+  "audio.preset.groupCustom": "Presetările mele",
+  "audio.preset.unsaved": "✎ Personalizat (nesalvat)",
+  "audio.preset.saveTitle": "Salvează ca presetare",
+  "audio.preset.renameTitle": "Redenumește presetarea",
+  "audio.preset.deleteTitle": "Șterge presetarea",
+  "audio.preset.namePlaceholder": "Nume presetare...",
+  "audio.preset.saveBtn": "Salvează",
+  "audio.preset.updateBtn": "Actualizează",
+  "audio.preset.saveAsNewBtn": "Ca nou",
+  "audio.preset.deleteConfirm": "Ștergeți „{name}”?",
+  "audio.preset.deleteBtn": "Șterge",
+  "audio.preset.cancelBtn": "Anulează"
 }

@@ -383,5 +383,18 @@
   "audio.targetCells": "sẹẹli {count}",
   "audio.selectAll": "Gbogbo",
   "audio.mixed": "Àdàpọ̀",
-  "audio.timelineSelHint": "Tẹ — baa • Shift — ibiti • Ctrl — pupọ • Akọle — apakan"
+  "audio.timelineSelHint": "Tẹ — baa • Shift — ibiti • Ctrl — pupọ • Akọle — apakan",
+  "audio.preset.groupBuiltin": "Aṣefisinu",
+  "audio.preset.groupCustom": "Awọn eto mi",
+  "audio.preset.unsaved": "✎ Aṣa (ko ti fipamọ)",
+  "audio.preset.saveTitle": "Fipamọ bi eto",
+  "audio.preset.renameTitle": "Tun orukọ eto sọ",
+  "audio.preset.deleteTitle": "Pa eto rẹ",
+  "audio.preset.namePlaceholder": "Orukọ eto...",
+  "audio.preset.saveBtn": "Fipamọ",
+  "audio.preset.updateBtn": "Ṣe imudojuiwọn",
+  "audio.preset.saveAsNewBtn": "Bi tuntun",
+  "audio.preset.deleteConfirm": "Pa “{name}” rẹ?",
+  "audio.preset.deleteBtn": "Pa rẹ",
+  "audio.preset.cancelBtn": "Fagilee"
 }

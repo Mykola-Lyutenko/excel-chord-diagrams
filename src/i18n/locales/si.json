@@ -383,5 +383,18 @@
   "audio.targetCells": "සෛල {count}",
   "audio.selectAll": "සියල්ල",
   "audio.mixed": "මිශ්‍ර",
-  "audio.timelineSelHint": "ක්ලික් — බාර් • Shift — පරාසය • Ctrl — බහු • මාතෘකාව — කොටස"
+  "audio.timelineSelHint": "ක්ලික් — බාර් • Shift — පරාසය • Ctrl — බහු • මාතෘකාව — කොටස",
+  "audio.preset.groupBuiltin": "බිල්ට්-ඉන්",
+  "audio.preset.groupCustom": "මගේ පෙරසිටුවම්",
+  "audio.preset.unsaved": "✎ අභිරුචි (සුරැකී නැත)",
+  "audio.preset.saveTitle": "පෙරසිටුවමක් ලෙස සුරකින්න",
+  "audio.preset.renameTitle": "පෙරසිටුවම නැවත නම් කරන්න",
+  "audio.preset.deleteTitle": "පෙරසිටුවම මකන්න",
+  "audio.preset.namePlaceholder": "පෙරසිටුවමේ නම...",
+  "audio.preset.saveBtn": "සුරකින්න",
+  "audio.preset.updateBtn": "යාවත්කාලීන",
+  "audio.preset.saveAsNewBtn": "නව ලෙස",
+  "audio.preset.deleteConfirm": "“{name}” මකන්නද?",
+  "audio.preset.deleteBtn": "මකන්න",
+  "audio.preset.cancelBtn": "අවලංගු"
 }

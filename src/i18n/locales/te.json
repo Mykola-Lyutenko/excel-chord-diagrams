@@ -383,5 +383,18 @@
   "audio.targetCells": "{count} సెల్స్",
   "audio.selectAll": "అన్నీ",
   "audio.mixed": "మిశ్రమం",
-  "audio.timelineSelHint": "క్లిక్ — బార్ • Shift — పరిధి • Ctrl — బహుళ • శీర్షిక — విభాగం"
+  "audio.timelineSelHint": "క్లిక్ — బార్ • Shift — పరిధి • Ctrl — బహుళ • శీర్షిక — విభాగం",
+  "audio.preset.groupBuiltin": "అంతర్నిర్మిత",
+  "audio.preset.groupCustom": "నా ప్రీసెట్‌లు",
+  "audio.preset.unsaved": "✎ కస్టమ్ (సేవ్ చేయనిది)",
+  "audio.preset.saveTitle": "ప్రీసెట్‌గా సేవ్ చేయండి",
+  "audio.preset.renameTitle": "ప్రీసెట్ పేరు మార్చండి",
+  "audio.preset.deleteTitle": "ప్రీసెట్ తొలగించండి",
+  "audio.preset.namePlaceholder": "ప్రీసెట్ పేరు...",
+  "audio.preset.saveBtn": "సేవ్",
+  "audio.preset.updateBtn": "అప్‌డేట్",
+  "audio.preset.saveAsNewBtn": "కొత్తగా",
+  "audio.preset.deleteConfirm": "“{name}” తొలగించాలా?",
+  "audio.preset.deleteBtn": "తొలగించు",
+  "audio.preset.cancelBtn": "రద్దు"
 }

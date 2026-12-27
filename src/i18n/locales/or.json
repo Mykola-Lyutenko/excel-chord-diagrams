@@ -383,5 +383,18 @@
   "audio.targetCells": "{count} ସେଲ୍",
   "audio.selectAll": "ସବୁ",
   "audio.mixed": "ମିଶ୍ରିତ",
-  "audio.timelineSelHint": "କ୍ଲିକ୍ — ବାର୍ • Shift — ପରିସର • Ctrl — ଏକାଧିକ • ଶୀର୍ଷକ — ବିଭାଗ"
+  "audio.timelineSelHint": "କ୍ଲିକ୍ — ବାର୍ • Shift — ପରିସର • Ctrl — ଏକାଧିକ • ଶୀର୍ଷକ — ବିଭାଗ",
+  "audio.preset.groupBuiltin": "ଅନ୍ତର୍ନିର୍ମିତ",
+  "audio.preset.groupCustom": "ମୋର ପ୍ରିସେଟ୍",
+  "audio.preset.unsaved": "✎ କଷ୍ଟମ୍ (ସଂରକ୍ଷିତ ନୁହେଁ)",
+  "audio.preset.saveTitle": "ପ୍ରିସେଟ୍ ଭାବେ ସଂରକ୍ଷଣ",
+  "audio.preset.renameTitle": "ପ୍ରିସେଟ୍ ନାମ ବଦଳାନ୍ତୁ",
+  "audio.preset.deleteTitle": "ପ୍ରିସେଟ୍ ବିଲୋପ କରନ୍ତୁ",
+  "audio.preset.namePlaceholder": "ପ୍ରିସେଟ୍ ନାମ...",
+  "audio.preset.saveBtn": "ସଂରକ୍ଷଣ",
+  "audio.preset.updateBtn": "ଅପଡେଟ୍",
+  "audio.preset.saveAsNewBtn": "ନୂଆ ଭାବେ",
+  "audio.preset.deleteConfirm": "“{name}” ବିଲୋପ କରିବେ?",
+  "audio.preset.deleteBtn": "ବିଲୋପ",
+  "audio.preset.cancelBtn": "ବାତିଲ୍"
 }

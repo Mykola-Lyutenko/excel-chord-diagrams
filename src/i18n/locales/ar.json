@@ -383,5 +383,18 @@
   "audio.targetCells": "{count} خلايا",
   "audio.selectAll": "الكل",
   "audio.mixed": "مختلط",
-  "audio.timelineSelHint": "نقر — مازورة • Shift — نطاق • Ctrl — متعدد • العنوان — قسم"
+  "audio.timelineSelHint": "نقر — مازورة • Shift — نطاق • Ctrl — متعدد • العنوان — قسم",
+  "audio.preset.groupBuiltin": "مضمنة",
+  "audio.preset.groupCustom": "إعداداتي المسبقة",
+  "audio.preset.unsaved": "✎ مخصص (غير محفوظ)",
+  "audio.preset.saveTitle": "حفظ كإعداد مسبق",
+  "audio.preset.renameTitle": "إعادة تسمية الإعداد",
+  "audio.preset.deleteTitle": "حذف الإعداد",
+  "audio.preset.namePlaceholder": "اسم الإعداد المسبق...",
+  "audio.preset.saveBtn": "حفظ",
+  "audio.preset.updateBtn": "تحديث",
+  "audio.preset.saveAsNewBtn": "حفظ كجديد",
+  "audio.preset.deleteConfirm": "حذف «{name}»؟",
+  "audio.preset.deleteBtn": "حذف",
+  "audio.preset.cancelBtn": "إلغاء"
 }

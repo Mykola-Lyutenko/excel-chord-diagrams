@@ -383,5 +383,18 @@
   "audio.targetCells": "{count} qeliza",
   "audio.selectAll": "Të gjitha",
   "audio.mixed": "Përzier",
-  "audio.timelineSelHint": "Kliko — masë • Shift — varg • Ctrl — shumë • Titulli — seksion"
+  "audio.timelineSelHint": "Kliko — masë • Shift — varg • Ctrl — shumë • Titulli — seksion",
+  "audio.preset.groupBuiltin": "Të integruara",
+  "audio.preset.groupCustom": "Parazgjedhjet e mia",
+  "audio.preset.unsaved": "✎ I personalizuar (i paruajtur)",
+  "audio.preset.saveTitle": "Ruaj si parazgjedhje",
+  "audio.preset.renameTitle": "Riemërto parazgjedhjen",
+  "audio.preset.deleteTitle": "Fshi parazgjedhjen",
+  "audio.preset.namePlaceholder": "Emri i parazgjedhjes...",
+  "audio.preset.saveBtn": "Ruaj",
+  "audio.preset.updateBtn": "Përditëso",
+  "audio.preset.saveAsNewBtn": "Si i ri",
+  "audio.preset.deleteConfirm": "Të fshihet «{name}»?",
+  "audio.preset.deleteBtn": "Fshi",
+  "audio.preset.cancelBtn": "Anulo"
 }

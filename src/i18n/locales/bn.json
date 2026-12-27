@@ -383,5 +383,18 @@
   "audio.targetCells": "{count} সেল",
   "audio.selectAll": "সব",
   "audio.mixed": "মিশ্র",
-  "audio.timelineSelHint": "ক্লিক — বার • Shift — পরিসর • Ctrl — একাধিক • শিরোনাম — অংশ"
+  "audio.timelineSelHint": "ক্লিক — বার • Shift — পরিসর • Ctrl — একাধিক • শিরোনাম — অংশ",
+  "audio.preset.groupBuiltin": "অন্তর্নির্মিত",
+  "audio.preset.groupCustom": "আমার প্রিসেট",
+  "audio.preset.unsaved": "✎ কাস্টম (অসংরক্ষিত)",
+  "audio.preset.saveTitle": "প্রিসেট হিসেবে সংরক্ষণ",
+  "audio.preset.renameTitle": "প্রিসেটের নাম পরিবর্তন",
+  "audio.preset.deleteTitle": "প্রিসেট মুছুন",
+  "audio.preset.namePlaceholder": "প্রিসেটের নাম...",
+  "audio.preset.saveBtn": "সংরক্ষণ",
+  "audio.preset.updateBtn": "আপডেট",
+  "audio.preset.saveAsNewBtn": "নতুন হিসেবে",
+  "audio.preset.deleteConfirm": "“{name}” মুছবেন?",
+  "audio.preset.deleteBtn": "মুছুন",
+  "audio.preset.cancelBtn": "বাতিল"
 }

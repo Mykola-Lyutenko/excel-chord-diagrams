@@ -383,5 +383,18 @@
   "audio.targetCells": "{count} תאים",
   "audio.selectAll": "הכול",
   "audio.mixed": "מעורב",
-  "audio.timelineSelHint": "לחיצה — תיבה • Shift — טווח • Ctrl — מרובה • כותרת — חלק"
+  "audio.timelineSelHint": "לחיצה — תיבה • Shift — טווח • Ctrl — מרובה • כותרת — חלק",
+  "audio.preset.groupBuiltin": "מובנים",
+  "audio.preset.groupCustom": "ההגדרות שלי",
+  "audio.preset.unsaved": "✎ מותאם אישית (לא נשמר)",
+  "audio.preset.saveTitle": "שמירה כפריסט",
+  "audio.preset.renameTitle": "שינוי שם פריסט",
+  "audio.preset.deleteTitle": "מחיקת פריסט",
+  "audio.preset.namePlaceholder": "שם הפריסט...",
+  "audio.preset.saveBtn": "שמור",
+  "audio.preset.updateBtn": "עדכן",
+  "audio.preset.saveAsNewBtn": "כחדש",
+  "audio.preset.deleteConfirm": "למחוק את «{name}»?",
+  "audio.preset.deleteBtn": "מחק",
+  "audio.preset.cancelBtn": "ביטול"
 }

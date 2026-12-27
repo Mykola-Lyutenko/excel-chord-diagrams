@@ -383,5 +383,18 @@
   "audio.targetCells": "{count} pūtau",
   "audio.selectAll": "Katoa",
   "audio.mixed": "Hanu",
-  "audio.timelineSelHint": "Pāwhiri — pā • Shift — awhe • Ctrl — maha • Upoko — wāhanga"
+  "audio.timelineSelHint": "Pāwhiri — pā • Shift — awhe • Ctrl — maha • Upoko — wāhanga",
+  "audio.preset.groupBuiltin": "Hanga-roto",
+  "audio.preset.groupCustom": "Aku tautuhinga",
+  "audio.preset.unsaved": "✎ Ritenga (kāore i tiakina)",
+  "audio.preset.saveTitle": "Tiaki hei tautuhinga",
+  "audio.preset.renameTitle": "Whakaingoa anō",
+  "audio.preset.deleteTitle": "Muku tautuhinga",
+  "audio.preset.namePlaceholder": "Ingoa tautuhinga...",
+  "audio.preset.saveBtn": "Tiaki",
+  "audio.preset.updateBtn": "Whakahōu",
+  "audio.preset.saveAsNewBtn": "Hei hōu",
+  "audio.preset.deleteConfirm": "Muku “{name}”?",
+  "audio.preset.deleteBtn": "Muku",
+  "audio.preset.cancelBtn": "Whakakore"
 }

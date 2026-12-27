@@ -383,5 +383,18 @@
   "audio.targetCells": "{count} セル",
   "audio.selectAll": "すべて",
   "audio.mixed": "混在",
-  "audio.timelineSelHint": "クリック — 小節 • Shift — 範囲 • Ctrl — 複数 • 見出し — セクション"
+  "audio.timelineSelHint": "クリック — 小節 • Shift — 範囲 • Ctrl — 複数 • 見出し — セクション",
+  "audio.preset.groupBuiltin": "内蔵",
+  "audio.preset.groupCustom": "マイプリセット",
+  "audio.preset.unsaved": "✎ カスタム（未保存）",
+  "audio.preset.saveTitle": "プリセットとして保存",
+  "audio.preset.renameTitle": "プリセット名を変更",
+  "audio.preset.deleteTitle": "プリセットを削除",
+  "audio.preset.namePlaceholder": "プリセット名...",
+  "audio.preset.saveBtn": "保存",
+  "audio.preset.updateBtn": "上書き更新",
+  "audio.preset.saveAsNewBtn": "新規保存",
+  "audio.preset.deleteConfirm": "「{name}」を削除しますか？",
+  "audio.preset.deleteBtn": "削除",
+  "audio.preset.cancelBtn": "キャンセル"
 }

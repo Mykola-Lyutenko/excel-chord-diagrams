@@ -383,5 +383,18 @@
   "audio.targetCells": "{count} cellen",
   "audio.selectAll": "Alle",
   "audio.mixed": "Gemengd",
-  "audio.timelineSelHint": "Klik — maat • Shift — bereik • Ctrl — meerdere • Kop — sectie"
+  "audio.timelineSelHint": "Klik — maat • Shift — bereik • Ctrl — meerdere • Kop — sectie",
+  "audio.preset.groupBuiltin": "Ingebouwd",
+  "audio.preset.groupCustom": "Mijn presets",
+  "audio.preset.unsaved": "✎ Aangepast (niet opgeslagen)",
+  "audio.preset.saveTitle": "Opslaan als preset",
+  "audio.preset.renameTitle": "Preset hernoemen",
+  "audio.preset.deleteTitle": "Preset verwijderen",
+  "audio.preset.namePlaceholder": "Presetnaam...",
+  "audio.preset.saveBtn": "Opslaan",
+  "audio.preset.updateBtn": "Bijwerken",
+  "audio.preset.saveAsNewBtn": "Als nieuw",
+  "audio.preset.deleteConfirm": "“{name}” verwijderen?",
+  "audio.preset.deleteBtn": "Verwijderen",
+  "audio.preset.cancelBtn": "Annuleren"
 }

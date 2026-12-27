@@ -383,5 +383,18 @@
   "audio.targetCells": "sela {count}",
   "audio.selectAll": "Rehetra",
   "audio.mixed": "Mifangaro",
-  "audio.timelineSelHint": "Tsindrio — fepetra • Shift — elanelana • Ctrl — maromaro • Lohateny — fizarana"
+  "audio.timelineSelHint": "Tsindrio — fepetra • Shift — elanelana • Ctrl — maromaro • Lohateny — fizarana",
+  "audio.preset.groupBuiltin": "Efa tafiditra",
+  "audio.preset.groupCustom": "Ny preset-ko",
+  "audio.preset.unsaved": "✎ Manokana (tsy voatahiry)",
+  "audio.preset.saveTitle": "Tehirizo ho preset",
+  "audio.preset.renameTitle": "Ovay anarana ny preset",
+  "audio.preset.deleteTitle": "Fafao ny preset",
+  "audio.preset.namePlaceholder": "Anaran'ny preset...",
+  "audio.preset.saveBtn": "Tehirizo",
+  "audio.preset.updateBtn": "Havaozy",
+  "audio.preset.saveAsNewBtn": "Ho vaovao",
+  "audio.preset.deleteConfirm": "Hamafa “{name}”?",
+  "audio.preset.deleteBtn": "Fafao",
+  "audio.preset.cancelBtn": "Aoka"
 }

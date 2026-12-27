@@ -143,13 +143,14 @@ function formatKhz(rate: number): string {
   return Number.isInteger(khz) ? `${khz}` : khz.toFixed(2).replace(/0$/, "");
 }
 
-function shortPatternHash(sig: string): string {
-  let h = 2166136261;
-  for (let i = 0; i < sig.length; i++) {
-    h ^= sig.charCodeAt(i);
-    h = Math.imul(h, 16777619);
-  }
-  return (h >>> 0).toString(36).slice(0, 6);
+type PatternKind = "strum" | "pick" | "piano_broken";
+type PresetInlineAction = "save" | "rename" | "delete";
+
+const DRAFT_OPTION_VALUE = "__draft__";
+
+function makeUserPresetId(kind: PatternKind): string {
+  const rand = Math.random().toString(36).slice(2, 6);
+  return `user_${kind}_${Date.now().toString(36)}_${rand}`;
 }
 
 function el<T extends HTMLElement>(id: string): T {
@@ -179,6 +180,7 @@ export class AudioPageController {
   private tapTimes: number[] = [];
   private scrubbing = false;
   private busyExport = false;
+  private openInlineEditor: { kind: PatternKind; action: PresetInlineAction } | null = null;
 
   // DOM Elements — Source, Transport & Timeline
   private readonly scopeEl = el<HTMLSelectElement>("aud-scope");
@@ -253,11 +255,19 @@ export class AudioPageController {
   private readonly frArpRhythm = el<HTMLSelectElement>("aud-fr-arp-rhythm");
   private readonly frStrumOpts = el<HTMLDivElement>("aud-fr-strum-opts");
   private readonly strumPresetEl = el<HTMLSelectElement>("aud-strum-preset");
+  private readonly btnStrumSave = el<HTMLButtonElement>("aud-strum-save");
+  private readonly btnStrumRename = el<HTMLButtonElement>("aud-strum-rename");
+  private readonly btnStrumDelete = el<HTMLButtonElement>("aud-strum-delete");
+  private readonly strumInlineEl = el<HTMLDivElement>("aud-strum-inline");
   private readonly strumSubdivEl = el<HTMLSelectElement>("aud-strum-subdiv");
   private readonly btnStrumReset = el<HTMLButtonElement>("aud-strum-reset");
   private readonly strumGridEl = el<HTMLDivElement>("aud-strum-grid");
   private readonly frPickOpts = el<HTMLDivElement>("aud-fr-pick-opts");
   private readonly pickPresetEl = el<HTMLSelectElement>("aud-pick-preset");
+  private readonly btnPickSave = el<HTMLButtonElement>("aud-pick-save");
+  private readonly btnPickRename = el<HTMLButtonElement>("aud-pick-rename");
+  private readonly btnPickDelete = el<HTMLButtonElement>("aud-pick-delete");
+  private readonly pickInlineEl = el<HTMLDivElement>("aud-pick-inline");
   private readonly pickSubdivEl = el<HTMLSelectElement>("aud-pick-subdiv");
   private readonly btnPickReset = el<HTMLButtonElement>("aud-pick-reset");
   private readonly pickMatrixEl = el<HTMLDivElement>("aud-pick-matrix");
@@ -280,6 +290,10 @@ export class AudioPageController {
   private readonly pnArpRhythm = el<HTMLSelectElement>("aud-pn-arp-rhythm");
   private readonly pnBrokenOpts = el<HTMLDivElement>("aud-pn-broken-opts");
   private readonly pnBrokenPreset = el<HTMLSelectElement>("aud-pn-broken-preset");
+  private readonly btnPnBrokenSave = el<HTMLButtonElement>("aud-pn-broken-save");
+  private readonly btnPnBrokenRename = el<HTMLButtonElement>("aud-pn-broken-rename");
+  private readonly btnPnBrokenDelete = el<HTMLButtonElement>("aud-pn-broken-delete");
+  private readonly pnBrokenInlineEl = el<HTMLDivElement>("aud-pn-broken-inline");
   private readonly pnBrokenSubdiv = el<HTMLSelectElement>("aud-pn-broken-subdiv");
   private readonly btnPnBrokenReset = el<HTMLButtonElement>("aud-pn-broken-reset");
   private readonly pnBrokenMatrix = el<HTMLDivElement>("aud-pn-broken-matrix");
@@ -338,8 +352,61 @@ export class AudioPageController {
 
   async initialize(): Promise<void> {
     this.overrides = await loadEffectiveAudioOverrides();
+    this.migrateLegacyOverrideCustomPatterns();
     this.populateStaticDropdowns();
     this.syncSettingsToUi();
+  }
+
+  /**
+   * Migrates any v1.4.0 cell-embedded `custom*Patterns` arrays cleanly into `inline*Pattern` drafts
+   * if the pattern isn't in the user's saved preset library, or strips redundant copies if it is.
+   */
+  private migrateLegacyOverrideCustomPatterns(): void {
+    const a = this.getAudio();
+    const savedStrumIds = new Set(a.fretted.customStrumPatterns.map((p) => p.id));
+    const savedPickIds = new Set(a.fretted.customFingerpickPatterns.map((p) => p.id));
+    const savedBrokenIds = new Set(a.piano.customBrokenPatterns.map((p) => p.id));
+    let changed = false;
+
+    for (const ov of Object.values(this.overrides)) {
+      if (ov.fretted?.customStrumPatterns?.length) {
+        const legacy = ov.fretted.customStrumPatterns.find(
+          (p) => p.id === ov.fretted?.activeStrumPatternId
+        );
+        if (legacy && !savedStrumIds.has(legacy.id) && !ov.fretted.inlineStrumPattern) {
+          ov.fretted.inlineStrumPattern = { ...legacy, id: DRAFT_OPTION_VALUE };
+          ov.fretted.activeStrumPatternId = "";
+        }
+        delete ov.fretted.customStrumPatterns;
+        changed = true;
+      }
+      if (ov.fretted?.customFingerpickPatterns?.length) {
+        const legacy = ov.fretted.customFingerpickPatterns.find(
+          (p) => p.id === ov.fretted?.activeFingerpickPatternId
+        );
+        if (legacy && !savedPickIds.has(legacy.id) && !ov.fretted.inlineFingerpickPattern) {
+          ov.fretted.inlineFingerpickPattern = { ...legacy, id: DRAFT_OPTION_VALUE };
+          ov.fretted.activeFingerpickPatternId = "";
+        }
+        delete ov.fretted.customFingerpickPatterns;
+        changed = true;
+      }
+      if (ov.piano?.customBrokenPatterns?.length) {
+        const legacy = ov.piano.customBrokenPatterns.find(
+          (p) => p.id === ov.piano?.activeBrokenPatternId
+        );
+        if (legacy && !savedBrokenIds.has(legacy.id) && !ov.piano.inlineBrokenPattern) {
+          ov.piano.inlineBrokenPattern = { ...legacy, id: DRAFT_OPTION_VALUE };
+          ov.piano.activeBrokenPatternId = "";
+        }
+        delete ov.piano.customBrokenPatterns;
+        changed = true;
+      }
+    }
+
+    if (changed) {
+      void persistAudioOverrides(this.overrides);
+    }
   }
 
   async onTabActivated(): Promise<void> {
@@ -515,6 +582,7 @@ export class AudioPageController {
     const bestPick = pickBestFingerpickPresetForMeter(nextTs).id;
     const bestBroken = pickBestPianoBrokenPresetForMeter(nextTs).id;
     const base = this.getAudio();
+    const isCustomId = (id: string) => id.startsWith("custom_") || id.startsWith("user_");
 
     this.applyToTargetMeasures(
       (ov) => {
@@ -523,17 +591,23 @@ export class AudioPageController {
         if (!isCompoundMeter(nextTs)) {
           ov.tempoUnit = "quarter";
         }
-        if (!effBefore.fretted.activeStrumPatternId.startsWith("custom_")) {
+        if (!effBefore.fretted.inlineStrumPattern && !isCustomId(effBefore.fretted.activeStrumPatternId)) {
           if (!ov.fretted) ov.fretted = {};
           ov.fretted.activeStrumPatternId = bestStrum;
+          delete ov.fretted.inlineStrumPattern;
         }
-        if (!effBefore.fretted.activeFingerpickPatternId.startsWith("custom_")) {
+        if (
+          !effBefore.fretted.inlineFingerpickPattern &&
+          !isCustomId(effBefore.fretted.activeFingerpickPatternId)
+        ) {
           if (!ov.fretted) ov.fretted = {};
           ov.fretted.activeFingerpickPatternId = bestPick;
+          delete ov.fretted.inlineFingerpickPattern;
         }
-        if (!effBefore.piano.activeBrokenPatternId.startsWith("custom_")) {
+        if (!effBefore.piano.inlineBrokenPattern && !isCustomId(effBefore.piano.activeBrokenPatternId)) {
           if (!ov.piano) ov.piano = {};
           ov.piano.activeBrokenPatternId = bestBroken;
+          delete ov.piano.inlineBrokenPattern;
         }
       },
       (d) => {
@@ -541,44 +615,558 @@ export class AudioPageController {
         if (!isCompoundMeter(nextTs)) {
           d.tempoUnit = "quarter";
         }
-        if (!d.fretted.activeStrumPatternId.startsWith("custom_")) {
+        if (!d.fretted.inlineStrumPattern && !isCustomId(d.fretted.activeStrumPatternId)) {
           d.fretted.activeStrumPatternId = bestStrum;
         }
-        if (!d.fretted.activeFingerpickPatternId.startsWith("custom_")) {
+        if (!d.fretted.inlineFingerpickPattern && !isCustomId(d.fretted.activeFingerpickPatternId)) {
           d.fretted.activeFingerpickPatternId = bestPick;
         }
-        if (!d.piano.activeBrokenPatternId.startsWith("custom_")) {
+        if (!d.piano.inlineBrokenPattern && !isCustomId(d.piano.activeBrokenPatternId)) {
           d.piano.activeBrokenPatternId = bestBroken;
         }
       }
     );
   }
 
-  private collectAllCustomPatterns(): {
-    strum: StrumPattern[];
-    pick: FingerpickPattern[];
-    broken: PianoBrokenPattern[];
-  } {
+  private getSavedPatternsForKind(
+    kind: PatternKind
+  ): Array<StrumPattern | FingerpickPattern | PianoBrokenPattern> {
     const a = this.getAudio();
-    const strumMap = new Map<string, StrumPattern>();
-    const pickMap = new Map<string, FingerpickPattern>();
-    const brokenMap = new Map<string, PianoBrokenPattern>();
+    if (kind === "strum") return a.fretted.customStrumPatterns;
+    if (kind === "pick") return a.fretted.customFingerpickPatterns;
+    return a.piano.customBrokenPatterns;
+  }
 
-    for (const p of a.fretted.customStrumPatterns) strumMap.set(p.id, p);
-    for (const p of a.fretted.customFingerpickPatterns) pickMap.set(p.id, p);
-    for (const p of a.piano.customBrokenPatterns) brokenMap.set(p.id, p);
+  private getPresetControlElements(kind: PatternKind): {
+    selectEl: HTMLSelectElement;
+    btnSave: HTMLButtonElement;
+    btnRename: HTMLButtonElement;
+    btnDelete: HTMLButtonElement;
+    inlineEl: HTMLDivElement;
+  } {
+    if (kind === "strum") {
+      return {
+        selectEl: this.strumPresetEl,
+        btnSave: this.btnStrumSave,
+        btnRename: this.btnStrumRename,
+        btnDelete: this.btnStrumDelete,
+        inlineEl: this.strumInlineEl,
+      };
+    }
+    if (kind === "pick") {
+      return {
+        selectEl: this.pickPresetEl,
+        btnSave: this.btnPickSave,
+        btnRename: this.btnPickRename,
+        btnDelete: this.btnPickDelete,
+        inlineEl: this.pickInlineEl,
+      };
+    }
+    return {
+      selectEl: this.pnBrokenPreset,
+      btnSave: this.btnPnBrokenSave,
+      btnRename: this.btnPnBrokenRename,
+      btnDelete: this.btnPnBrokenDelete,
+      inlineEl: this.pnBrokenInlineEl,
+    };
+  }
 
-    for (const ov of Object.values(this.overrides)) {
-      for (const p of ov.fretted?.customStrumPatterns ?? []) strumMap.set(p.id, p);
-      for (const p of ov.fretted?.customFingerpickPatterns ?? []) pickMap.set(p.id, p);
-      for (const p of ov.piano?.customBrokenPatterns ?? []) brokenMap.set(p.id, p);
+  private getLeadPatternState(kind: PatternKind): {
+    activeId: string;
+    isDraft: boolean;
+    activeCustom: StrumPattern | FingerpickPattern | PianoBrokenPattern | null;
+    workingPattern: StrumPattern | FingerpickPattern | PianoBrokenPattern;
+    timeSignature: TimeSignature;
+  } {
+    const lead = this.getLeadEffective();
+    const saved = this.getSavedPatternsForKind(kind);
+
+    if (kind === "strum") {
+      const activeId = lead.fretted.activeStrumPatternId;
+      const activeCustom = (saved as StrumPattern[]).find((p) => p.id === activeId) ?? null;
+      const isDraft = Boolean(lead.fretted.inlineStrumPattern);
+      const workingPattern =
+        lead.fretted.inlineStrumPattern ??
+        findStrumPatternById(activeId, saved as StrumPattern[]);
+      return {
+        activeId,
+        isDraft,
+        activeCustom,
+        workingPattern,
+        timeSignature: lead.timeSignature,
+      };
+    }
+    if (kind === "pick") {
+      const activeId = lead.fretted.activeFingerpickPatternId;
+      const activeCustom = (saved as FingerpickPattern[]).find((p) => p.id === activeId) ?? null;
+      const isDraft = Boolean(lead.fretted.inlineFingerpickPattern);
+      const workingPattern =
+        lead.fretted.inlineFingerpickPattern ??
+        findFingerpickPatternById(activeId, saved as FingerpickPattern[]);
+      return {
+        activeId,
+        isDraft,
+        activeCustom,
+        workingPattern,
+        timeSignature: lead.timeSignature,
+      };
+    }
+    const activeId = lead.piano.activeBrokenPatternId;
+    const activeCustom = (saved as PianoBrokenPattern[]).find((p) => p.id === activeId) ?? null;
+    const isDraft = Boolean(lead.piano.inlineBrokenPattern);
+    const workingPattern =
+      lead.piano.inlineBrokenPattern ??
+      findPianoBrokenPatternById(activeId, saved as PianoBrokenPattern[]);
+    return {
+      activeId,
+      isDraft,
+      activeCustom,
+      workingPattern,
+      timeSignature: lead.timeSignature,
+    };
+  }
+
+  private closePresetInline(): void {
+    this.openInlineEditor = null;
+    this.strumInlineEl.classList.add("hidden");
+    this.strumInlineEl.innerHTML = "";
+    this.pickInlineEl.classList.add("hidden");
+    this.pickInlineEl.innerHTML = "";
+    this.pnBrokenInlineEl.classList.add("hidden");
+    this.pnBrokenInlineEl.innerHTML = "";
+  }
+
+  private openPresetInline(kind: PatternKind, action: PresetInlineAction): void {
+    if (
+      this.openInlineEditor &&
+      this.openInlineEditor.kind === kind &&
+      this.openInlineEditor.action === action
+    ) {
+      this.closePresetInline();
+      return;
     }
 
-    return {
-      strum: Array.from(strumMap.values()),
-      pick: Array.from(pickMap.values()),
-      broken: Array.from(brokenMap.values()),
+    const state = this.getLeadPatternState(kind);
+    if ((action === "rename" || action === "delete") && !state.activeCustom) {
+      return;
+    }
+
+    this.closePresetInline();
+    this.openInlineEditor = { kind, action };
+    const { inlineEl } = this.getPresetControlElements(kind);
+    inlineEl.classList.remove("hidden");
+    inlineEl.innerHTML = "";
+
+    if (action === "delete" && state.activeCustom) {
+      const name = state.activeCustom.customName || t("audio.customPattern");
+      const msg = document.createElement("span");
+      msg.className = "preset-inline-msg";
+      msg.textContent = t("audio.preset.deleteConfirm", { name });
+
+      const actions = document.createElement("div");
+      actions.className = "preset-inline-actions";
+
+      const btnYes = document.createElement("button");
+      btnYes.type = "button";
+      btnYes.className = "btn btn-mini btn-danger";
+      btnYes.textContent = t("audio.preset.deleteBtn");
+      btnYes.addEventListener("click", () => {
+        this.deleteSavedPreset(kind, state.activeCustom!.id);
+      });
+
+      const btnNo = document.createElement("button");
+      btnNo.type = "button";
+      btnNo.className = "btn btn-mini";
+      btnNo.textContent = t("audio.preset.cancelBtn");
+      btnNo.addEventListener("click", () => this.closePresetInline());
+
+      actions.append(btnYes, btnNo);
+      inlineEl.append(msg, actions);
+      btnNo.focus();
+      return;
+    }
+
+    // Save or Rename inline form
+    const input = document.createElement("input");
+    input.type = "text";
+    input.className = "preset-inline-input";
+    input.maxLength = 40;
+    input.placeholder = t("audio.preset.namePlaceholder");
+
+    const savedList = this.getSavedPatternsForKind(kind);
+    if (action === "rename" && state.activeCustom) {
+      input.value = state.activeCustom.customName || t("audio.customPattern");
+    } else if (state.activeCustom) {
+      input.value = state.activeCustom.customName || t("audio.customPattern");
+    } else {
+      input.value = `${t("audio.customPattern")} ${savedList.length + 1}`;
+    }
+
+    const actions = document.createElement("div");
+    actions.className = "preset-inline-actions";
+
+    const commitPrimary = () => {
+      const trimmed = input.value.trim();
+      if (!trimmed) {
+        input.focus();
+        return;
+      }
+      if (action === "rename" && state.activeCustom) {
+        this.renameSavedPreset(kind, state.activeCustom.id, trimmed);
+      } else if (action === "save" && state.activeCustom) {
+        this.updateSavedPreset(kind, state.activeCustom.id, trimmed);
+      } else {
+        this.createSavedPreset(kind, trimmed);
+      }
     };
+
+    input.addEventListener("keydown", (ev) => {
+      if (ev.key === "Enter") {
+        ev.preventDefault();
+        commitPrimary();
+      } else if (ev.key === "Escape") {
+        ev.preventDefault();
+        this.closePresetInline();
+      }
+    });
+
+    if (action === "save" && state.activeCustom) {
+      const btnUpdate = document.createElement("button");
+      btnUpdate.type = "button";
+      btnUpdate.className = "btn btn-mini btn-primary";
+      btnUpdate.textContent = t("audio.preset.updateBtn");
+      btnUpdate.addEventListener("click", () => {
+        const trimmed = input.value.trim() || state.activeCustom!.customName || t("audio.customPattern");
+        this.updateSavedPreset(kind, state.activeCustom!.id, trimmed);
+      });
+
+      const btnNew = document.createElement("button");
+      btnNew.type = "button";
+      btnNew.className = "btn btn-mini";
+      btnNew.textContent = t("audio.preset.saveAsNewBtn");
+      btnNew.addEventListener("click", () => {
+        const trimmed = input.value.trim() || `${t("audio.customPattern")} ${savedList.length + 1}`;
+        this.createSavedPreset(kind, trimmed);
+      });
+
+      actions.append(btnUpdate, btnNew);
+    } else {
+      const btnSave = document.createElement("button");
+      btnSave.type = "button";
+      btnSave.className = "btn btn-mini btn-primary";
+      btnSave.textContent = t("audio.preset.saveBtn");
+      btnSave.addEventListener("click", commitPrimary);
+      actions.append(btnSave);
+    }
+
+    const btnCancel = document.createElement("button");
+    btnCancel.type = "button";
+    btnCancel.className = "btn btn-mini";
+    btnCancel.textContent = "✕";
+    btnCancel.title = t("audio.preset.cancelBtn");
+    btnCancel.addEventListener("click", () => this.closePresetInline());
+    actions.append(btnCancel);
+
+    inlineEl.append(input, actions);
+    input.focus();
+    input.select();
+  }
+
+  private buildSnapshotPatternForSave(
+    kind: PatternKind,
+    id: string,
+    customName: string
+  ): StrumPattern | FingerpickPattern | PianoBrokenPattern {
+    const state = this.getLeadPatternState(kind);
+    const ts = { ...state.timeSignature };
+
+    if (kind === "strum") {
+      const src = state.workingPattern as StrumPattern;
+      return {
+        id,
+        customName,
+        timeSignature: ts,
+        subdivision: src.subdivision,
+        steps: fitStrumStepsToMeasure(src, ts),
+        accentSteps: src.accentSteps ? [...src.accentSteps] : [0],
+      };
+    }
+    if (kind === "pick") {
+      const src = state.workingPattern as FingerpickPattern;
+      return {
+        id,
+        customName,
+        timeSignature: ts,
+        subdivision: src.subdivision,
+        steps: fitFingerpickStepsToMeasure(src, ts).map((s) => ({
+          roles: [...s.roles],
+          mute: s.mute,
+          accent: s.accent,
+        })),
+      };
+    }
+    const src = state.workingPattern as PianoBrokenPattern;
+    return {
+      id,
+      customName,
+      timeSignature: ts,
+      subdivision: src.subdivision,
+      steps: fitPianoBrokenStepsToMeasure(src, ts).map((s) => ({
+        targets: [...s.targets],
+        mute: s.mute,
+        accent: s.accent,
+      })),
+    };
+  }
+
+  private createSavedPreset(kind: PatternKind, name: string): void {
+    const newId = makeUserPresetId(kind);
+    const savedPat = this.buildSnapshotPatternForSave(kind, newId, name);
+    this.closePresetInline();
+
+    this.mutateAudio(
+      (draft) => {
+        if (kind === "strum") {
+          draft.fretted.customStrumPatterns = [
+            ...draft.fretted.customStrumPatterns,
+            savedPat as StrumPattern,
+          ];
+        } else if (kind === "pick") {
+          draft.fretted.customFingerpickPatterns = [
+            ...draft.fretted.customFingerpickPatterns,
+            savedPat as FingerpickPattern,
+          ];
+        } else {
+          draft.piano.customBrokenPatterns = [
+            ...draft.piano.customBrokenPatterns,
+            savedPat as PianoBrokenPattern,
+          ];
+        }
+      },
+      false
+    );
+
+    if (kind === "strum") {
+      this.applyFrettedToTargets(
+        (fr) => {
+          fr.mode = "strum_pattern";
+          fr.activeStrumPatternId = newId;
+          delete fr.inlineStrumPattern;
+        },
+        (fr) => {
+          fr.mode = "strum_pattern";
+          fr.activeStrumPatternId = newId;
+          delete fr.inlineStrumPattern;
+        }
+      );
+    } else if (kind === "pick") {
+      this.applyFrettedToTargets(
+        (fr) => {
+          fr.mode = "fingerpick_pattern";
+          fr.activeFingerpickPatternId = newId;
+          delete fr.inlineFingerpickPattern;
+        },
+        (fr) => {
+          fr.mode = "fingerpick_pattern";
+          fr.activeFingerpickPatternId = newId;
+          delete fr.inlineFingerpickPattern;
+        }
+      );
+    } else {
+      this.applyPianoToTargets(
+        (pn) => {
+          pn.mode = "broken_pattern";
+          pn.activeBrokenPatternId = newId;
+          delete pn.inlineBrokenPattern;
+        },
+        (pn) => {
+          pn.mode = "broken_pattern";
+          pn.activeBrokenPatternId = newId;
+          delete pn.inlineBrokenPattern;
+        }
+      );
+    }
+  }
+
+  private updateSavedPreset(kind: PatternKind, presetId: string, name: string): void {
+    const updatedPat = this.buildSnapshotPatternForSave(kind, presetId, name);
+    this.closePresetInline();
+
+    // Clear inline drafts on any cell referencing this preset so they all reflect the updated preset
+    for (const ov of Object.values(this.overrides)) {
+      if (kind === "strum" && ov.fretted?.activeStrumPatternId === presetId) {
+        delete ov.fretted.inlineStrumPattern;
+      } else if (kind === "pick" && ov.fretted?.activeFingerpickPatternId === presetId) {
+        delete ov.fretted.inlineFingerpickPattern;
+      } else if (kind === "piano_broken" && ov.piano?.activeBrokenPatternId === presetId) {
+        delete ov.piano.inlineBrokenPattern;
+      }
+    }
+
+    this.mutateAudio(
+      (draft) => {
+        if (kind === "strum") {
+          draft.fretted.customStrumPatterns = draft.fretted.customStrumPatterns.map((p) =>
+            p.id === presetId ? (updatedPat as StrumPattern) : p
+          );
+          if (draft.fretted.activeStrumPatternId === presetId) {
+            delete draft.fretted.inlineStrumPattern;
+          }
+        } else if (kind === "pick") {
+          draft.fretted.customFingerpickPatterns = draft.fretted.customFingerpickPatterns.map((p) =>
+            p.id === presetId ? (updatedPat as FingerpickPattern) : p
+          );
+          if (draft.fretted.activeFingerpickPatternId === presetId) {
+            delete draft.fretted.inlineFingerpickPattern;
+          }
+        } else {
+          draft.piano.customBrokenPatterns = draft.piano.customBrokenPatterns.map((p) =>
+            p.id === presetId ? (updatedPat as PianoBrokenPattern) : p
+          );
+          if (draft.piano.activeBrokenPatternId === presetId) {
+            delete draft.piano.inlineBrokenPattern;
+          }
+        }
+      },
+      false
+    );
+
+    // Ensure current targets are cleanly bound to the updated preset without stale inline draft
+    if (kind === "strum") {
+      this.applyFrettedToTargets((fr) => {
+        fr.mode = "strum_pattern";
+        fr.activeStrumPatternId = presetId;
+        delete fr.inlineStrumPattern;
+      });
+    } else if (kind === "pick") {
+      this.applyFrettedToTargets((fr) => {
+        fr.mode = "fingerpick_pattern";
+        fr.activeFingerpickPatternId = presetId;
+        delete fr.inlineFingerpickPattern;
+      });
+    } else {
+      this.applyPianoToTargets((pn) => {
+        pn.mode = "broken_pattern";
+        pn.activeBrokenPatternId = presetId;
+        delete pn.inlineBrokenPattern;
+      });
+    }
+  }
+
+  private renameSavedPreset(kind: PatternKind, presetId: string, newName: string): void {
+    this.closePresetInline();
+    this.mutateAudio(
+      (draft) => {
+        if (kind === "strum") {
+          draft.fretted.customStrumPatterns = draft.fretted.customStrumPatterns.map((p) =>
+            p.id === presetId ? { ...p, customName: newName } : p
+          );
+        } else if (kind === "pick") {
+          draft.fretted.customFingerpickPatterns = draft.fretted.customFingerpickPatterns.map((p) =>
+            p.id === presetId ? { ...p, customName: newName } : p
+          );
+        } else {
+          draft.piano.customBrokenPatterns = draft.piano.customBrokenPatterns.map((p) =>
+            p.id === presetId ? { ...p, customName: newName } : p
+          );
+        }
+      },
+      false
+    );
+  }
+
+  /**
+   * Deletes a saved custom preset while preserving its pattern steps as a local inline draft
+   * on every cell (and global config if active) that was using it — so the song continues to play identically.
+   */
+  private deleteSavedPreset(kind: PatternKind, presetId: string): void {
+    const savedList = this.getSavedPatternsForKind(kind);
+    const target = savedList.find((p) => p.id === presetId);
+    this.closePresetInline();
+    if (!target) return;
+
+    const draftCopy = JSON.parse(JSON.stringify(target)) as
+      | StrumPattern
+      | FingerpickPattern
+      | PianoBrokenPattern;
+    draftCopy.id = DRAFT_OPTION_VALUE;
+    delete draftCopy.customName;
+
+    // Preserve local draft on every cell override that referenced this preset
+    for (const [cellId, ov] of Object.entries(this.overrides)) {
+      if (kind === "strum" && ov.fretted?.activeStrumPatternId === presetId) {
+        if (!ov.fretted.inlineStrumPattern) {
+          ov.fretted.inlineStrumPattern = JSON.parse(JSON.stringify(draftCopy)) as StrumPattern;
+        }
+        ov.fretted.activeStrumPatternId = "";
+        delete ov.fretted.customStrumPatterns;
+        this.overrides[cellId] = ov;
+      } else if (kind === "pick" && ov.fretted?.activeFingerpickPatternId === presetId) {
+        if (!ov.fretted.inlineFingerpickPattern) {
+          ov.fretted.inlineFingerpickPattern = JSON.parse(
+            JSON.stringify(draftCopy)
+          ) as FingerpickPattern;
+        }
+        ov.fretted.activeFingerpickPatternId = "";
+        delete ov.fretted.customFingerpickPatterns;
+        this.overrides[cellId] = ov;
+      } else if (kind === "piano_broken" && ov.piano?.activeBrokenPatternId === presetId) {
+        if (!ov.piano.inlineBrokenPattern) {
+          ov.piano.inlineBrokenPattern = JSON.parse(
+            JSON.stringify(draftCopy)
+          ) as PianoBrokenPattern;
+        }
+        ov.piano.activeBrokenPatternId = "";
+        delete ov.piano.customBrokenPatterns;
+        this.overrides[cellId] = ov;
+      }
+    }
+
+    void persistAudioOverrides(this.overrides);
+
+    this.mutateAudio((draft) => {
+      if (kind === "strum") {
+        draft.fretted.customStrumPatterns = draft.fretted.customStrumPatterns.filter(
+          (p) => p.id !== presetId
+        );
+        if (draft.fretted.activeStrumPatternId === presetId) {
+          if (!draft.fretted.inlineStrumPattern) {
+            draft.fretted.inlineStrumPattern = JSON.parse(
+              JSON.stringify(draftCopy)
+            ) as StrumPattern;
+          }
+          draft.fretted.activeStrumPatternId = pickBestStrumPresetForMeter(draft.timeSignature).id;
+        }
+      } else if (kind === "pick") {
+        draft.fretted.customFingerpickPatterns = draft.fretted.customFingerpickPatterns.filter(
+          (p) => p.id !== presetId
+        );
+        if (draft.fretted.activeFingerpickPatternId === presetId) {
+          if (!draft.fretted.inlineFingerpickPattern) {
+            draft.fretted.inlineFingerpickPattern = JSON.parse(
+              JSON.stringify(draftCopy)
+            ) as FingerpickPattern;
+          }
+          draft.fretted.activeFingerpickPatternId = pickBestFingerpickPresetForMeter(
+            draft.timeSignature
+          ).id;
+        }
+      } else {
+        draft.piano.customBrokenPatterns = draft.piano.customBrokenPatterns.filter(
+          (p) => p.id !== presetId
+        );
+        if (draft.piano.activeBrokenPatternId === presetId) {
+          if (!draft.piano.inlineBrokenPattern) {
+            draft.piano.inlineBrokenPattern = JSON.parse(
+              JSON.stringify(draftCopy)
+            ) as PianoBrokenPattern;
+          }
+          draft.piano.activeBrokenPatternId = pickBestPianoBrokenPresetForMeter(
+            draft.timeSignature
+          ).id;
+        }
+      }
+    });
   }
 
   private showAudioStatus(msg: string, kind: "ok" | "warn" | "err"): void {
@@ -591,9 +1179,6 @@ export class AudioPageController {
   }
 
   private populateStaticDropdowns(): void {
-    const lead = this.getLeadEffective();
-    const customs = this.collectAllCustomPatterns();
-
     // 1. Timbre select
     const prevTimbre = this.getAudio().timbreOverride;
     this.timbreEl.innerHTML = "";
@@ -609,62 +1194,70 @@ export class AudioPageController {
     }
     this.timbreEl.value = prevTimbre;
 
-    // 2. Strum presets
-    this.populatePatternSelect(
-      this.strumPresetEl,
-      BUILTIN_STRUM_PATTERNS,
-      customs.strum,
-      lead.fretted.activeStrumPatternId
-    );
-
-    // 3. Fingerpick presets
-    this.populatePatternSelect(
-      this.pickPresetEl,
-      BUILTIN_FINGERPICK_PATTERNS,
-      customs.pick,
-      lead.fretted.activeFingerpickPatternId
-    );
-
-    // 4. Piano broken presets
-    this.populatePatternSelect(
-      this.pnBrokenPreset,
-      BUILTIN_PIANO_BROKEN_PATTERNS,
-      customs.broken,
-      lead.piano.activeBrokenPatternId
-    );
+    // 2. Pattern preset selects (grouped: Built-in + My Presets + optional unsaved draft)
+    this.syncPresetDropdown("strum");
+    this.syncPresetDropdown("pick");
+    this.syncPresetDropdown("piano_broken");
   }
 
-  private populatePatternSelect(
-    selectEl: HTMLSelectElement,
-    builtins: Array<{
-      id: string;
-      nameKey?: string;
-      customName?: string;
-      timeSignature: TimeSignature;
-    }>,
-    customs: Array<{
-      id: string;
-      nameKey?: string;
-      customName?: string;
-      timeSignature: TimeSignature;
-    }>,
-    selectedId: string
-  ): void {
+  private syncPresetDropdown(kind: PatternKind): void {
+    const { selectEl, btnSave, btnRename, btnDelete } = this.getPresetControlElements(kind);
+    const state = this.getLeadPatternState(kind);
+    const builtins =
+      kind === "strum"
+        ? BUILTIN_STRUM_PATTERNS
+        : kind === "pick"
+          ? BUILTIN_FINGERPICK_PATTERNS
+          : BUILTIN_PIANO_BROKEN_PATTERNS;
+    const customs = this.getSavedPatternsForKind(kind);
+
     selectEl.innerHTML = "";
+
+    // Optional single temporary option when current cells have an unsaved working grid
+    if (state.isDraft) {
+      const draftOpt = document.createElement("option");
+      draftOpt.value = DRAFT_OPTION_VALUE;
+      draftOpt.textContent = state.activeCustom
+        ? `✎ ${state.activeCustom.customName || t("audio.customPattern")} *`
+        : t("audio.preset.unsaved");
+      selectEl.appendChild(draftOpt);
+    }
+
+    const builtinGroup = document.createElement("optgroup");
+    builtinGroup.label = t("audio.preset.groupBuiltin");
     for (const p of builtins) {
       const o = document.createElement("option");
       o.value = p.id;
       const baseName = p.nameKey ? t(p.nameKey) : p.customName || p.id;
       o.textContent = `${baseName} (${p.timeSignature.numerator}/${p.timeSignature.denominator})`;
-      selectEl.appendChild(o);
+      builtinGroup.appendChild(o);
     }
-    for (const c of customs) {
-      const o = document.createElement("option");
-      o.value = c.id;
-      o.textContent = `★ ${c.customName || t("audio.customPattern")} (${c.timeSignature.numerator}/${c.timeSignature.denominator})`;
-      selectEl.appendChild(o);
+    selectEl.appendChild(builtinGroup);
+
+    if (customs.length > 0) {
+      const customGroup = document.createElement("optgroup");
+      customGroup.label = t("audio.preset.groupCustom");
+      for (const c of customs) {
+        const o = document.createElement("option");
+        o.value = c.id;
+        o.textContent = `★ ${c.customName || t("audio.customPattern")} (${c.timeSignature.numerator}/${c.timeSignature.denominator})`;
+        customGroup.appendChild(o);
+      }
+      selectEl.appendChild(customGroup);
     }
-    selectEl.value = selectedId;
+
+    if (state.isDraft) {
+      selectEl.value = DRAFT_OPTION_VALUE;
+    } else if (state.activeCustom) {
+      selectEl.value = state.activeCustom.id;
+    } else {
+      selectEl.value = state.workingPattern.id;
+    }
+
+    btnSave.classList.toggle("btn-save-dirty", state.isDraft);
+    const isSavedCustom = state.activeCustom !== null;
+    btnRename.classList.toggle("hidden", !isSavedCustom);
+    btnDelete.classList.toggle("hidden", !isSavedCustom);
   }
 
   async refreshScoreFromSource(): Promise<void> {
@@ -709,6 +1302,7 @@ export class AudioPageController {
       this.selectedMeasureIds.clear();
       this.lastClickedMeasureId = null;
       this.lastSourceKey = newSourceKey;
+      this.closePresetInline();
     } else {
       // Prune any disappeared IDs
       const validIds = new Set(this.sourceMeasures.map((m) => m.id));
@@ -837,12 +1431,25 @@ export class AudioPageController {
     const tempoMixed = bpmSet.size > 1 || tsSet.size > 1 || tempoUnitSet.size > 1;
     this.tempoMixedEl.classList.toggle("hidden", !tempoMixed);
 
+    const strumSig = (e: EffectiveMeasureSettings) =>
+      e.fretted.inlineStrumPattern
+        ? `draft:${e.fretted.inlineStrumPattern.subdivision}:${e.fretted.inlineStrumPattern.steps.join("")}`
+        : `id:${e.fretted.activeStrumPatternId}`;
+    const pickSig = (e: EffectiveMeasureSettings) =>
+      e.fretted.inlineFingerpickPattern
+        ? `draft:${e.fretted.inlineFingerpickPattern.subdivision}:${e.fretted.inlineFingerpickPattern.steps.map((s) => s.roles.join(",")).join("|")}`
+        : `id:${e.fretted.activeFingerpickPatternId}`;
+    const brokenSig = (e: EffectiveMeasureSettings) =>
+      e.piano.inlineBrokenPattern
+        ? `draft:${e.piano.inlineBrokenPattern.subdivision}:${e.piano.inlineBrokenPattern.steps.map((s) => s.targets.join(",")).join("|")}`
+        : `id:${e.piano.activeBrokenPatternId}`;
+
     const frettedModesSet = new Set(effList.map((e) => e.fretted.mode));
     const pianoModesSet = new Set(effList.map((e) => e.piano.mode));
     const frettedDetailMixed =
       frettedModesSet.size > 1 ||
-      new Set(effList.map((e) => e.fretted.activeStrumPatternId)).size > 1 ||
-      new Set(effList.map((e) => e.fretted.activeFingerpickPatternId)).size > 1 ||
+      new Set(effList.map(strumSig)).size > 1 ||
+      new Set(effList.map(pickSig)).size > 1 ||
       new Set(effList.map((e) => e.fretted.singleStrumRepeatMode)).size > 1 ||
       new Set(effList.map((e) => e.fretted.singleStrumRepeatDuration)).size > 1 ||
       new Set(effList.map((e) => e.fretted.arpeggioRepeatMode)).size > 1 ||
@@ -851,7 +1458,7 @@ export class AudioPageController {
       pianoModesSet.size > 1 ||
       new Set(effList.map((e) => e.piano.repeatMode)).size > 1 ||
       new Set(effList.map((e) => e.piano.repeatDuration)).size > 1 ||
-      new Set(effList.map((e) => e.piano.activeBrokenPatternId)).size > 1;
+      new Set(effList.map(brokenSig)).size > 1;
 
     this.updateActiveFamilyVisibility();
     const techMixed =
@@ -918,20 +1525,15 @@ export class AudioPageController {
     this.frArpMsVal.textContent = String(fr.arpeggioStepMs);
     this.frArpRhythm.value = fr.arpeggioRhythm;
 
-    const allCustoms = this.collectAllCustomPatterns();
-    const activeStrum = findStrumPatternById(fr.activeStrumPatternId, [
-      ...fr.customStrumPatterns,
-      ...allCustoms.strum,
-    ]);
-    this.strumPresetEl.value = activeStrum.id;
+    const strumState = this.getLeadPatternState("strum");
+    this.syncPresetDropdown("strum");
+    const activeStrum = strumState.workingPattern as StrumPattern;
     this.strumSubdivEl.value = String(activeStrum.subdivision);
     this.renderStrumStepGrid(activeStrum, lead.timeSignature);
 
-    const activePick = findFingerpickPatternById(fr.activeFingerpickPatternId, [
-      ...fr.customFingerpickPatterns,
-      ...allCustoms.pick,
-    ]);
-    this.pickPresetEl.value = activePick.id;
+    const pickState = this.getLeadPatternState("pick");
+    this.syncPresetDropdown("pick");
+    const activePick = pickState.workingPattern as FingerpickPattern;
     this.pickSubdivEl.value = String(activePick.subdivision);
     this.renderFingerpickMatrix(activePick, lead.timeSignature);
 
@@ -962,11 +1564,9 @@ export class AudioPageController {
     this.pnArpMsVal.textContent = String(pn.arpeggioStepMs);
     this.pnArpRhythm.value = pn.arpeggioRhythm;
 
-    const activeBroken = findPianoBrokenPatternById(pn.activeBrokenPatternId, [
-      ...pn.customBrokenPatterns,
-      ...allCustoms.broken,
-    ]);
-    this.pnBrokenPreset.value = activeBroken.id;
+    const brokenState = this.getLeadPatternState("piano_broken");
+    this.syncPresetDropdown("piano_broken");
+    const activeBroken = brokenState.workingPattern as PianoBrokenPattern;
     this.pnBrokenSubdiv.value = String(activeBroken.subdivision);
     this.renderPianoBrokenMatrix(activeBroken, lead.timeSignature);
 
@@ -1154,45 +1754,30 @@ export class AudioPageController {
     });
   }
 
+  /** Updates the working strum grid as an unsaved local draft on targeted cells (never auto-creates presets). */
   private saveCustomStrumSteps(
     steps: StrumStroke[],
     subdivision: 8 | 16,
     ts: TimeSignature
   ): void {
-    const sig = `${ts.numerator}/${ts.denominator}_${subdivision}_${steps.join("")}`;
-    const customId = `custom_strum_${shortPatternHash(sig)}`;
-    const customPat: StrumPattern = {
-      id: customId,
-      customName: `${t("audio.customPattern")} #${customId.slice(-3).toUpperCase()}`,
+    const draftPat: StrumPattern = {
+      id: DRAFT_OPTION_VALUE,
       timeSignature: { ...ts },
       subdivision,
-      steps,
+      steps: [...steps],
       accentSteps: [0],
     };
-
-    // Keep pattern available in global dropdown registry (capped at 12)
-    this.mutateAudio(
-      (draft) => {
-        const filtered = draft.fretted.customStrumPatterns.filter((p) => p.id !== customId);
-        draft.fretted.customStrumPatterns = [...filtered.slice(-11), customPat];
-      },
-      false
-    );
 
     this.applyFrettedToTargets(
       (fr) => {
         fr.mode = "strum_pattern";
-        fr.activeStrumPatternId = customId;
-        fr.customStrumPatterns = [customPat];
+        fr.inlineStrumPattern = draftPat;
       },
       (fr) => {
         fr.mode = "strum_pattern";
-        fr.activeStrumPatternId = customId;
+        fr.inlineStrumPattern = draftPat;
       }
     );
-
-    this.populateStaticDropdowns();
-    this.strumPresetEl.value = customId;
   }
 
   private renderFingerpickMatrix(pattern: FingerpickPattern, ts: TimeSignature): void {
@@ -1249,43 +1834,29 @@ export class AudioPageController {
     this.pickMatrixEl.appendChild(table);
   }
 
+  /** Updates the working fingerpicking grid as an unsaved local draft on targeted cells (never auto-creates presets). */
   private saveCustomFingerpickSteps(
     steps: FingerpickPattern["steps"],
     subdivision: 8 | 12 | 16,
     ts: TimeSignature
   ): void {
-    const sig = `${ts.numerator}/${ts.denominator}_${subdivision}_${steps.map((s) => s.roles.join(",")).join("|")}`;
-    const customId = `custom_pick_${shortPatternHash(sig)}`;
-    const customPat: FingerpickPattern = {
-      id: customId,
-      customName: `${t("audio.customPattern")} #${customId.slice(-3).toUpperCase()}`,
+    const draftPat: FingerpickPattern = {
+      id: DRAFT_OPTION_VALUE,
       timeSignature: { ...ts },
       subdivision,
-      steps,
+      steps: steps.map((s) => ({ roles: [...s.roles], mute: s.mute, accent: s.accent })),
     };
-
-    this.mutateAudio(
-      (draft) => {
-        const filtered = draft.fretted.customFingerpickPatterns.filter((p) => p.id !== customId);
-        draft.fretted.customFingerpickPatterns = [...filtered.slice(-11), customPat];
-      },
-      false
-    );
 
     this.applyFrettedToTargets(
       (fr) => {
         fr.mode = "fingerpick_pattern";
-        fr.activeFingerpickPatternId = customId;
-        fr.customFingerpickPatterns = [customPat];
+        fr.inlineFingerpickPattern = draftPat;
       },
       (fr) => {
         fr.mode = "fingerpick_pattern";
-        fr.activeFingerpickPatternId = customId;
+        fr.inlineFingerpickPattern = draftPat;
       }
     );
-
-    this.populateStaticDropdowns();
-    this.pickPresetEl.value = customId;
   }
 
   private renderPianoBrokenMatrix(pattern: PianoBrokenPattern, ts: TimeSignature): void {
@@ -1342,43 +1913,29 @@ export class AudioPageController {
     this.pnBrokenMatrix.appendChild(table);
   }
 
+  /** Updates the working piano broken-chord grid as an unsaved local draft on targeted cells (never auto-creates presets). */
   private saveCustomPianoBrokenSteps(
     steps: PianoBrokenPattern["steps"],
     subdivision: 8 | 12 | 16,
     ts: TimeSignature
   ): void {
-    const sig = `${ts.numerator}/${ts.denominator}_${subdivision}_${steps.map((s) => s.targets.join(",")).join("|")}`;
-    const customId = `custom_piano_${shortPatternHash(sig)}`;
-    const customPat: PianoBrokenPattern = {
-      id: customId,
-      customName: `${t("audio.customPattern")} #${customId.slice(-3).toUpperCase()}`,
+    const draftPat: PianoBrokenPattern = {
+      id: DRAFT_OPTION_VALUE,
       timeSignature: { ...ts },
       subdivision,
-      steps,
+      steps: steps.map((s) => ({ targets: [...s.targets], mute: s.mute, accent: s.accent })),
     };
-
-    this.mutateAudio(
-      (draft) => {
-        const filtered = draft.piano.customBrokenPatterns.filter((p) => p.id !== customId);
-        draft.piano.customBrokenPatterns = [...filtered.slice(-11), customPat];
-      },
-      false
-    );
 
     this.applyPianoToTargets(
       (pn) => {
         pn.mode = "broken_pattern";
-        pn.activeBrokenPatternId = customId;
-        pn.customBrokenPatterns = [customPat];
+        pn.inlineBrokenPattern = draftPat;
       },
       (pn) => {
         pn.mode = "broken_pattern";
-        pn.activeBrokenPatternId = customId;
+        pn.inlineBrokenPattern = draftPat;
       }
     );
-
-    this.populateStaticDropdowns();
-    this.pnBrokenPreset.value = customId;
   }
 
   /** Groups `sourceMeasures` by their section heading so clicking a section selects all its bars. */
@@ -1473,6 +2030,7 @@ export class AudioPageController {
           : "tl-section-badge";
         secBtn.textContent = secName;
         secBtn.addEventListener("click", () => {
+          this.closePresetInline();
           if (secSelected) {
             this.selectedMeasureIds.clear();
           } else {
@@ -1544,6 +2102,7 @@ export class AudioPageController {
       btn.append(meta, chordsDiv);
 
       btn.addEventListener("click", (ev: MouseEvent) => {
+        this.closePresetInline();
         const clickedId = exp.measure.id;
         if (ev.shiftKey && this.lastClickedMeasureId) {
           const idxA = this.sourceMeasures.findIndex((m) => m.id === this.lastClickedMeasureId);
@@ -1926,6 +2485,7 @@ export class AudioPageController {
     // Fretted mode buttons & options — Applied per-cell to the current target selection
     for (const btn of this.frettedModesEl.querySelectorAll<HTMLButtonElement>(".mode-pill")) {
       btn.addEventListener("click", () => {
+        this.closePresetInline();
         const mode = btn.dataset.mode as FrettedPlayMode;
         this.applyFrettedToTargets(
           (fr) => {
@@ -2064,85 +2624,95 @@ export class AudioPageController {
 
     this.strumPresetEl.addEventListener("change", () => {
       const id = this.strumPresetEl.value;
-      const customMatch = this.collectAllCustomPatterns().strum.find((p) => p.id === id);
+      if (id === DRAFT_OPTION_VALUE) return;
+      this.closePresetInline();
       this.applyFrettedToTargets(
         (fr) => {
           fr.mode = "strum_pattern";
           fr.activeStrumPatternId = id;
-          if (customMatch) fr.customStrumPatterns = [customMatch];
+          delete fr.inlineStrumPattern;
         },
         (fr) => {
           fr.activeStrumPatternId = id;
+          delete fr.inlineStrumPattern;
         }
       );
     });
+    this.btnStrumSave.addEventListener("click", () => this.openPresetInline("strum", "save"));
+    this.btnStrumRename.addEventListener("click", () => this.openPresetInline("strum", "rename"));
+    this.btnStrumDelete.addEventListener("click", () => this.openPresetInline("strum", "delete"));
     this.strumSubdivEl.addEventListener("change", () => {
-      const lead = this.getLeadEffective();
+      const state = this.getLeadPatternState("strum");
       const subdiv = Number(this.strumSubdivEl.value) === 16 ? 16 : 8;
-      const cur = findStrumPatternById(lead.fretted.activeStrumPatternId, [
-        ...lead.fretted.customStrumPatterns,
-        ...this.collectAllCustomPatterns().strum,
-      ]);
+      const cur = state.workingPattern as StrumPattern;
       const nextSteps = fitStrumStepsToMeasure(
         { ...cur, subdivision: subdiv },
-        lead.timeSignature
+        state.timeSignature
       );
-      this.saveCustomStrumSteps(nextSteps, subdiv, lead.timeSignature);
+      this.saveCustomStrumSteps(nextSteps, subdiv, state.timeSignature);
     });
     this.btnStrumReset.addEventListener("click", () => {
+      this.closePresetInline();
       const lead = this.getLeadEffective();
       const best = pickBestStrumPresetForMeter(lead.timeSignature);
       this.applyFrettedToTargets(
         (fr) => {
           fr.mode = "strum_pattern";
           fr.activeStrumPatternId = best.id;
+          delete fr.inlineStrumPattern;
           delete fr.customStrumPatterns;
         },
         (fr) => {
           fr.activeStrumPatternId = best.id;
+          delete fr.inlineStrumPattern;
         }
       );
     });
 
     this.pickPresetEl.addEventListener("change", () => {
       const id = this.pickPresetEl.value;
-      const customMatch = this.collectAllCustomPatterns().pick.find((p) => p.id === id);
+      if (id === DRAFT_OPTION_VALUE) return;
+      this.closePresetInline();
       this.applyFrettedToTargets(
         (fr) => {
           fr.mode = "fingerpick_pattern";
           fr.activeFingerpickPatternId = id;
-          if (customMatch) fr.customFingerpickPatterns = [customMatch];
+          delete fr.inlineFingerpickPattern;
         },
         (fr) => {
           fr.activeFingerpickPatternId = id;
+          delete fr.inlineFingerpickPattern;
         }
       );
     });
+    this.btnPickSave.addEventListener("click", () => this.openPresetInline("pick", "save"));
+    this.btnPickRename.addEventListener("click", () => this.openPresetInline("pick", "rename"));
+    this.btnPickDelete.addEventListener("click", () => this.openPresetInline("pick", "delete"));
     this.pickSubdivEl.addEventListener("change", () => {
-      const lead = this.getLeadEffective();
+      const state = this.getLeadPatternState("pick");
       const subRaw = Number(this.pickSubdivEl.value);
       const subdiv: 8 | 12 | 16 = subRaw === 16 ? 16 : subRaw === 12 ? 12 : 8;
-      const cur = findFingerpickPatternById(lead.fretted.activeFingerpickPatternId, [
-        ...lead.fretted.customFingerpickPatterns,
-        ...this.collectAllCustomPatterns().pick,
-      ]);
+      const cur = state.workingPattern as FingerpickPattern;
       const nextSteps = fitFingerpickStepsToMeasure(
         { ...cur, subdivision: subdiv },
-        lead.timeSignature
+        state.timeSignature
       );
-      this.saveCustomFingerpickSteps(nextSteps, subdiv, lead.timeSignature);
+      this.saveCustomFingerpickSteps(nextSteps, subdiv, state.timeSignature);
     });
     this.btnPickReset.addEventListener("click", () => {
+      this.closePresetInline();
       const lead = this.getLeadEffective();
       const best = pickBestFingerpickPresetForMeter(lead.timeSignature);
       this.applyFrettedToTargets(
         (fr) => {
           fr.mode = "fingerpick_pattern";
           fr.activeFingerpickPatternId = best.id;
+          delete fr.inlineFingerpickPattern;
           delete fr.customFingerpickPatterns;
         },
         (fr) => {
           fr.activeFingerpickPatternId = best.id;
+          delete fr.inlineFingerpickPattern;
         }
       );
     });
@@ -2173,6 +2743,7 @@ export class AudioPageController {
     // Piano mode buttons & options — Applied per-cell to the current target selection
     for (const btn of this.pianoModesEl.querySelectorAll<HTMLButtonElement>(".mode-pill")) {
       btn.addEventListener("click", () => {
+        this.closePresetInline();
         const mode = btn.dataset.mode as PianoPlayMode;
         this.applyPianoToTargets(
           (pn) => {
@@ -2256,43 +2827,54 @@ export class AudioPageController {
     });
     this.pnBrokenPreset.addEventListener("change", () => {
       const id = this.pnBrokenPreset.value;
-      const customMatch = this.collectAllCustomPatterns().broken.find((p) => p.id === id);
+      if (id === DRAFT_OPTION_VALUE) return;
+      this.closePresetInline();
       this.applyPianoToTargets(
         (pn) => {
           pn.mode = "broken_pattern";
           pn.activeBrokenPatternId = id;
-          if (customMatch) pn.customBrokenPatterns = [customMatch];
+          delete pn.inlineBrokenPattern;
         },
         (pn) => {
           pn.activeBrokenPatternId = id;
+          delete pn.inlineBrokenPattern;
         }
       );
     });
+    this.btnPnBrokenSave.addEventListener("click", () =>
+      this.openPresetInline("piano_broken", "save")
+    );
+    this.btnPnBrokenRename.addEventListener("click", () =>
+      this.openPresetInline("piano_broken", "rename")
+    );
+    this.btnPnBrokenDelete.addEventListener("click", () =>
+      this.openPresetInline("piano_broken", "delete")
+    );
     this.pnBrokenSubdiv.addEventListener("change", () => {
-      const lead = this.getLeadEffective();
+      const state = this.getLeadPatternState("piano_broken");
       const subRaw = Number(this.pnBrokenSubdiv.value);
       const subdiv: 8 | 12 | 16 = subRaw === 16 ? 16 : subRaw === 12 ? 12 : 8;
-      const cur = findPianoBrokenPatternById(lead.piano.activeBrokenPatternId, [
-        ...lead.piano.customBrokenPatterns,
-        ...this.collectAllCustomPatterns().broken,
-      ]);
+      const cur = state.workingPattern as PianoBrokenPattern;
       const nextSteps = fitPianoBrokenStepsToMeasure(
         { ...cur, subdivision: subdiv },
-        lead.timeSignature
+        state.timeSignature
       );
-      this.saveCustomPianoBrokenSteps(nextSteps, subdiv, lead.timeSignature);
+      this.saveCustomPianoBrokenSteps(nextSteps, subdiv, state.timeSignature);
     });
     this.btnPnBrokenReset.addEventListener("click", () => {
+      this.closePresetInline();
       const lead = this.getLeadEffective();
       const best = pickBestPianoBrokenPresetForMeter(lead.timeSignature);
       this.applyPianoToTargets(
         (pn) => {
           pn.mode = "broken_pattern";
           pn.activeBrokenPatternId = best.id;
+          delete pn.inlineBrokenPattern;
           delete pn.customBrokenPatterns;
         },
         (pn) => {
           pn.activeBrokenPatternId = best.id;
+          delete pn.inlineBrokenPattern;
         }
       );
     });

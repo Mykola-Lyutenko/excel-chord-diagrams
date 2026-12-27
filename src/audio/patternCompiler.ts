@@ -678,7 +678,9 @@ function compileFrettedMeasure(
 
   // --- Mode 3: Strumming Pattern (`strum_pattern`) ---
   if (effectiveMode === "strum_pattern") {
-    const pattern = findStrumPatternById(fCfg.activeStrumPatternId, fCfg.customStrumPatterns);
+    const pattern =
+      fCfg.inlineStrumPattern ??
+      findStrumPatternById(fCfg.activeStrumPatternId, fCfg.customStrumPatterns);
     const barSteps = fitStrumStepsToMeasure(pattern, timeSignature);
     const stepTicks = subdivisionStepTicks(pattern.subdivision);
 
@@ -847,10 +849,12 @@ function compileFrettedMeasure(
   }
 
   // --- Mode 4: Fingerpicking Pattern (`fingerpick_pattern`) ---
-  const pickPattern = findFingerpickPatternById(
-    fCfg.activeFingerpickPatternId,
-    fCfg.customFingerpickPatterns
-  );
+  const pickPattern =
+    fCfg.inlineFingerpickPattern ??
+    findFingerpickPatternById(
+      fCfg.activeFingerpickPatternId,
+      fCfg.customFingerpickPatterns
+    );
   const pickSteps = fitFingerpickStepsToMeasure(pickPattern, timeSignature);
   const stepTicks = subdivisionStepTicks(pickPattern.subdivision);
 
@@ -1034,7 +1038,8 @@ function compilePianoMeasure(
 
   const brokenPattern =
     effectiveMode === "broken_pattern"
-      ? findPianoBrokenPatternById(pCfg.activeBrokenPatternId, pCfg.customBrokenPatterns)
+      ? pCfg.inlineBrokenPattern ??
+        findPianoBrokenPatternById(pCfg.activeBrokenPatternId, pCfg.customBrokenPatterns)
       : null;
   const brokenSteps = brokenPattern
     ? fitPianoBrokenStepsToMeasure(brokenPattern, timeSignature)

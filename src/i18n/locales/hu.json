@@ -383,5 +383,18 @@
   "audio.targetCells": "{count} cella",
   "audio.selectAll": "Mind",
   "audio.mixed": "Vegyes",
-  "audio.timelineSelHint": "Kattintás — ütem • Shift — tartomány • Ctrl — több • Cím — szakasz"
+  "audio.timelineSelHint": "Kattintás — ütem • Shift — tartomány • Ctrl — több • Cím — szakasz",
+  "audio.preset.groupBuiltin": "Beépített",
+  "audio.preset.groupCustom": "Saját presetek",
+  "audio.preset.unsaved": "✎ Egyéni (nincs mentve)",
+  "audio.preset.saveTitle": "Mentés presetként",
+  "audio.preset.renameTitle": "Preset átnevezése",
+  "audio.preset.deleteTitle": "Preset törlése",
+  "audio.preset.namePlaceholder": "Preset neve...",
+  "audio.preset.saveBtn": "Mentés",
+  "audio.preset.updateBtn": "Frissítés",
+  "audio.preset.saveAsNewBtn": "Újként",
+  "audio.preset.deleteConfirm": "Törli a(z) „{name}” presetet?",
+  "audio.preset.deleteBtn": "Törlés",
+  "audio.preset.cancelBtn": "Mégse"
 }

@@ -383,5 +383,18 @@
   "audio.targetCells": "{count} kom.",
   "audio.selectAll": "Wszystkie",
   "audio.mixed": "Różne",
-  "audio.timelineSelHint": "Klik — takt • Shift — zakres • Ctrl — wiele • Nagłówek — sekcja"
+  "audio.timelineSelHint": "Klik — takt • Shift — zakres • Ctrl — wiele • Nagłówek — sekcja",
+  "audio.preset.groupBuiltin": "Wbudowane",
+  "audio.preset.groupCustom": "Moje presety",
+  "audio.preset.unsaved": "✎ Własny (niezapisany)",
+  "audio.preset.saveTitle": "Zapisz jako preset",
+  "audio.preset.renameTitle": "Zmień nazwę presetu",
+  "audio.preset.deleteTitle": "Usuń preset",
+  "audio.preset.namePlaceholder": "Nazwa presetu...",
+  "audio.preset.saveBtn": "Zapisz",
+  "audio.preset.updateBtn": "Aktualizuj",
+  "audio.preset.saveAsNewBtn": "Jako nowy",
+  "audio.preset.deleteConfirm": "Usunąć „{name}”?",
+  "audio.preset.deleteBtn": "Usuń",
+  "audio.preset.cancelBtn": "Anuluj"
 }

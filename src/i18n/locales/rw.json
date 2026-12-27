@@ -383,5 +383,18 @@
   "audio.targetCells": "utuzu {count}",
   "audio.selectAll": "Byose",
   "audio.mixed": "Bivanze",
-  "audio.timelineSelHint": "Kanda — umurongo • Shift — igice • Ctrl — byinshi • Umutwe — icyiciro"
+  "audio.timelineSelHint": "Kanda — umurongo • Shift — igice • Ctrl — byinshi • Umutwe — icyiciro",
+  "audio.preset.groupBuiltin": "Bishyizwemo",
+  "audio.preset.groupCustom": "Ibyo nabitse",
+  "audio.preset.unsaved": "✎ Icyihariye (nticyabitswe)",
+  "audio.preset.saveTitle": "Bika nk'icyitegererezo",
+  "audio.preset.renameTitle": "Hindura izina",
+  "audio.preset.deleteTitle": "Siba icyitegererezo",
+  "audio.preset.namePlaceholder": "Izina ry'icyitegererezo...",
+  "audio.preset.saveBtn": "Bika",
+  "audio.preset.updateBtn": "Vugurura",
+  "audio.preset.saveAsNewBtn": "Nk'igishya",
+  "audio.preset.deleteConfirm": "Gusiba “{name}”?",
+  "audio.preset.deleteBtn": "Siba",
+  "audio.preset.cancelBtn": "Hagarika"
 }

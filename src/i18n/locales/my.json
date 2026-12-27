@@ -383,5 +383,18 @@
   "audio.targetCells": "{count} ဆဲလ်",
   "audio.selectAll": "အားလုံး",
   "audio.mixed": "ရောနှော",
-  "audio.timelineSelHint": "နှိပ် — ဘား • Shift — အပိုင်းအခြား • Ctrl — များစွာ • ခေါင်းစဉ် — အပိုင်း"
+  "audio.timelineSelHint": "နှိပ် — ဘား • Shift — အပိုင်းအခြား • Ctrl — များစွာ • ခေါင်းစဉ် — အပိုင်း",
+  "audio.preset.groupBuiltin": "ပါဝင်ပြီး",
+  "audio.preset.groupCustom": "ကျွန်ုပ်၏ Preset များ",
+  "audio.preset.unsaved": "✎ စိတ်ကြိုက် (မသိမ်းရသေး)",
+  "audio.preset.saveTitle": "Preset အဖြစ် သိမ်းမည်",
+  "audio.preset.renameTitle": "Preset အမည်ပြောင်းမည်",
+  "audio.preset.deleteTitle": "Preset ဖျက်မည်",
+  "audio.preset.namePlaceholder": "Preset အမည်...",
+  "audio.preset.saveBtn": "သိမ်းမည်",
+  "audio.preset.updateBtn": "အပ်ဒိတ်",
+  "audio.preset.saveAsNewBtn": "အသစ်အဖြစ်",
+  "audio.preset.deleteConfirm": "“{name}” ကို ဖျက်မလား?",
+  "audio.preset.deleteBtn": "ဖျက်မည်",
+  "audio.preset.cancelBtn": "မလုပ်တော့ပါ"
 }

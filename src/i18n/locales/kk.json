@@ -383,5 +383,18 @@
   "audio.targetCells": "{count} ұяш.",
   "audio.selectAll": "Барлығы",
   "audio.mixed": "Әртүрлі",
-  "audio.timelineSelHint": "Басу — такт • Shift — ауқым • Ctrl — бірнеше • Тақырып — бөлім"
+  "audio.timelineSelHint": "Басу — такт • Shift — ауқым • Ctrl — бірнеше • Тақырып — бөлім",
+  "audio.preset.groupBuiltin": "Кіріктірілген",
+  "audio.preset.groupCustom": "Менің пресеттерім",
+  "audio.preset.unsaved": "✎ Арнайы (сақталмаған)",
+  "audio.preset.saveTitle": "Пресет ретінде сақтау",
+  "audio.preset.renameTitle": "Пресеттің атын өзгерту",
+  "audio.preset.deleteTitle": "Пресетті жою",
+  "audio.preset.namePlaceholder": "Пресет атауы...",
+  "audio.preset.saveBtn": "Сақтау",
+  "audio.preset.updateBtn": "Жаңарту",
+  "audio.preset.saveAsNewBtn": "Жаңа ретінде",
+  "audio.preset.deleteConfirm": "«{name}» жойылсын ба?",
+  "audio.preset.deleteBtn": "Жою",
+  "audio.preset.cancelBtn": "Болдырмау"
 }

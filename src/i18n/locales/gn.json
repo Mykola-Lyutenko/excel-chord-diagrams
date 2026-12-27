@@ -383,5 +383,18 @@
   "audio.targetCells": "{count} koty'i",
   "audio.selectAll": "Opavave",
   "audio.mixed": "Jehe'a",
-  "audio.timelineSelHint": "Klik — takt • Shift — pa'ũ • Ctrl — heta • Téra — vore"
+  "audio.timelineSelHint": "Klik — takt • Shift — pa'ũ • Ctrl — heta • Téra — vore",
+  "audio.preset.groupBuiltin": "Oĩmava",
+  "audio.preset.groupCustom": "Che ñemohendakuéra",
+  "audio.preset.unsaved": "✎ Mba'etee (noñongatúiva)",
+  "audio.preset.saveTitle": "Ñongatu ñemohendáramo",
+  "audio.preset.renameTitle": "Moambue téra",
+  "audio.preset.deleteTitle": "Mbogue ñemohenda",
+  "audio.preset.namePlaceholder": "Ñemohenda réra...",
+  "audio.preset.saveBtn": "Ñongatu",
+  "audio.preset.updateBtn": "Mbopyahu",
+  "audio.preset.saveAsNewBtn": "Ipyahúramo",
+  "audio.preset.deleteConfirm": "Mbogue «{name}»?",
+  "audio.preset.deleteBtn": "Mbogue",
+  "audio.preset.cancelBtn": "Heja"
 }

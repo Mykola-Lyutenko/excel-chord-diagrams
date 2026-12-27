@@ -383,5 +383,18 @@
   "audio.targetCells": "{count} ô",
   "audio.selectAll": "Tất cả",
   "audio.mixed": "Khác nhau",
-  "audio.timelineSelHint": "Nhấp — ô nhịp • Shift — vùng • Ctrl — nhiều • Tiêu đề — đoạn"
+  "audio.timelineSelHint": "Nhấp — ô nhịp • Shift — vùng • Ctrl — nhiều • Tiêu đề — đoạn",
+  "audio.preset.groupBuiltin": "Có sẵn",
+  "audio.preset.groupCustom": "Mẫu của tôi",
+  "audio.preset.unsaved": "✎ Tùy chỉnh (chưa lưu)",
+  "audio.preset.saveTitle": "Lưu thành mẫu",
+  "audio.preset.renameTitle": "Đổi tên mẫu",
+  "audio.preset.deleteTitle": "Xóa mẫu",
+  "audio.preset.namePlaceholder": "Tên mẫu...",
+  "audio.preset.saveBtn": "Lưu",
+  "audio.preset.updateBtn": "Cập nhật",
+  "audio.preset.saveAsNewBtn": "Lưu mới",
+  "audio.preset.deleteConfirm": "Xóa “{name}”?",
+  "audio.preset.deleteBtn": "Xóa",
+  "audio.preset.cancelBtn": "Hủy"
 }

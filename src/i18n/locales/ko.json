@@ -383,5 +383,18 @@
   "audio.targetCells": "{count}셀",
   "audio.selectAll": "전체",
   "audio.mixed": "혼합",
-  "audio.timelineSelHint": "클릭 — 마디 • Shift — 범위 • Ctrl — 다중 • 제목 — 섹션"
+  "audio.timelineSelHint": "클릭 — 마디 • Shift — 범위 • Ctrl — 다중 • 제목 — 섹션",
+  "audio.preset.groupBuiltin": "기본 제공",
+  "audio.preset.groupCustom": "내 프리셋",
+  "audio.preset.unsaved": "✎ 사용자 지정(미저장)",
+  "audio.preset.saveTitle": "프리셋으로 저장",
+  "audio.preset.renameTitle": "프리셋 이름 변경",
+  "audio.preset.deleteTitle": "프리셋 삭제",
+  "audio.preset.namePlaceholder": "프리셋 이름...",
+  "audio.preset.saveBtn": "저장",
+  "audio.preset.updateBtn": "업데이트",
+  "audio.preset.saveAsNewBtn": "새로 저장",
+  "audio.preset.deleteConfirm": "“{name}”을(를) 삭제할까요?",
+  "audio.preset.deleteBtn": "삭제",
+  "audio.preset.cancelBtn": "취소"
 }

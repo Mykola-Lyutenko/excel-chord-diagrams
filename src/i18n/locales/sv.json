@@ -383,5 +383,18 @@
   "audio.targetCells": "{count} celler",
   "audio.selectAll": "Alla",
   "audio.mixed": "Blandat",
-  "audio.timelineSelHint": "Klick — takt • Shift — område • Ctrl — flera • Rubrik — sektion"
+  "audio.timelineSelHint": "Klick — takt • Shift — område • Ctrl — flera • Rubrik — sektion",
+  "audio.preset.groupBuiltin": "Inbyggda",
+  "audio.preset.groupCustom": "Mina förval",
+  "audio.preset.unsaved": "✎ Anpassad (osparad)",
+  "audio.preset.saveTitle": "Spara som förval",
+  "audio.preset.renameTitle": "Byt namn på förval",
+  "audio.preset.deleteTitle": "Ta bort förval",
+  "audio.preset.namePlaceholder": "Namn på förval...",
+  "audio.preset.saveBtn": "Spara",
+  "audio.preset.updateBtn": "Uppdatera",
+  "audio.preset.saveAsNewBtn": "Som ny",
+  "audio.preset.deleteConfirm": "Ta bort ”{name}”?",
+  "audio.preset.deleteBtn": "Ta bort",
+  "audio.preset.cancelBtn": "Avbryt"
 }

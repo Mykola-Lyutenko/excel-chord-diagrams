@@ -383,5 +383,18 @@
   "audio.targetCells": "{count} k'iti",
   "audio.selectAll": "Llapan",
   "audio.mixed": "Chaqrusqa",
-  "audio.timelineSelHint": "Ñit'iy — taktu • Shift — k'iti • Ctrl — achka • Uma — t'aqa"
+  "audio.timelineSelHint": "Ñit'iy — taktu • Shift — k'iti • Ctrl — achka • Uma — t'aqa",
+  "audio.preset.groupBuiltin": "Ukhupi kaq",
+  "audio.preset.groupCustom": "Ñuqap churaykuna",
+  "audio.preset.unsaved": "✎ Sapaq (mana waqaychasqa)",
+  "audio.preset.saveTitle": "Churay hina waqaychay",
+  "audio.preset.renameTitle": "Sutin tikray",
+  "audio.preset.deleteTitle": "Churay qulluy",
+  "audio.preset.namePlaceholder": "Churay suti...",
+  "audio.preset.saveBtn": "Waqaychay",
+  "audio.preset.updateBtn": "Musuqyachiy",
+  "audio.preset.saveAsNewBtn": "Musuq hina",
+  "audio.preset.deleteConfirm": "“{name}” qulluychu?",
+  "audio.preset.deleteBtn": "Qulluy",
+  "audio.preset.cancelBtn": "Saqiy"
 }

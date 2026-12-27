@@ -383,5 +383,18 @@
   "audio.targetCells": "{count} ក្រឡា",
   "audio.selectAll": "ទាំងអស់",
   "audio.mixed": "ចម្រុះ",
-  "audio.timelineSelHint": "ចុច — បារ • Shift — ជួរ • Ctrl — ច្រើន • ចំណងជើង — ផ្នែក"
+  "audio.timelineSelHint": "ចុច — បារ • Shift — ជួរ • Ctrl — ច្រើន • ចំណងជើង — ផ្នែក",
+  "audio.preset.groupBuiltin": "ភ្ជាប់មកស្រាប់",
+  "audio.preset.groupCustom": "ប្រីសេតរបស់ខ្ញុំ",
+  "audio.preset.unsaved": "✎ ផ្ទាល់ខ្លួន (មិនទាន់រក្សាទុក)",
+  "audio.preset.saveTitle": "រក្សាទុកជាប្រីសេត",
+  "audio.preset.renameTitle": "ប្តូរឈ្មោះប្រីសេត",
+  "audio.preset.deleteTitle": "លុបប្រីសេត",
+  "audio.preset.namePlaceholder": "ឈ្មោះប្រីសេត...",
+  "audio.preset.saveBtn": "រក្សាទុក",
+  "audio.preset.updateBtn": "ធ្វើបច្ចុប្បន្នភាព",
+  "audio.preset.saveAsNewBtn": "ជាថ្មី",
+  "audio.preset.deleteConfirm": "លុប “{name}” ឬ?",
+  "audio.preset.deleteBtn": "លុប",
+  "audio.preset.cancelBtn": "បោះបង់"
 }

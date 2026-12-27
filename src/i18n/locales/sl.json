@@ -383,5 +383,18 @@
   "audio.targetCells": "{count} celic",
   "audio.selectAll": "Vse",
   "audio.mixed": "Različno",
-  "audio.timelineSelHint": "Klik — takt • Shift — obseg • Ctrl — več • Naslov — odsek"
+  "audio.timelineSelHint": "Klik — takt • Shift — obseg • Ctrl — več • Naslov — odsek",
+  "audio.preset.groupBuiltin": "Vgrajeni",
+  "audio.preset.groupCustom": "Moje prednastavitve",
+  "audio.preset.unsaved": "✎ Po meri (neshranjeno)",
+  "audio.preset.saveTitle": "Shrani kot prednastavitev",
+  "audio.preset.renameTitle": "Preimenuj prednastavitev",
+  "audio.preset.deleteTitle": "Izbriši prednastavitev",
+  "audio.preset.namePlaceholder": "Ime prednastavitve...",
+  "audio.preset.saveBtn": "Shrani",
+  "audio.preset.updateBtn": "Posodobi",
+  "audio.preset.saveAsNewBtn": "Kot novo",
+  "audio.preset.deleteConfirm": "Izbrišem »{name}«?",
+  "audio.preset.deleteBtn": "Izbriši",
+  "audio.preset.cancelBtn": "Prekliči"
 }

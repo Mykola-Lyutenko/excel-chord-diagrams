@@ -383,5 +383,18 @@
   "audio.targetCells": "{count} celas",
   "audio.selectAll": "Todos",
   "audio.mixed": "Mixto",
-  "audio.timelineSelHint": "Clic — compás • Shift — rango • Ctrl — varios • Título — sección"
+  "audio.timelineSelHint": "Clic — compás • Shift — rango • Ctrl — varios • Título — sección",
+  "audio.preset.groupBuiltin": "Integrados",
+  "audio.preset.groupCustom": "Os meus preaxustes",
+  "audio.preset.unsaved": "✎ Personalizado (sen gardar)",
+  "audio.preset.saveTitle": "Gardar como preaxuste",
+  "audio.preset.renameTitle": "Renomear preaxuste",
+  "audio.preset.deleteTitle": "Eliminar preaxuste",
+  "audio.preset.namePlaceholder": "Nome do preaxuste...",
+  "audio.preset.saveBtn": "Gardar",
+  "audio.preset.updateBtn": "Actualizar",
+  "audio.preset.saveAsNewBtn": "Como novo",
+  "audio.preset.deleteConfirm": "Eliminar «{name}»?",
+  "audio.preset.deleteBtn": "Eliminar",
+  "audio.preset.cancelBtn": "Cancelar"
 }

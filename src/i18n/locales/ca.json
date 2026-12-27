@@ -383,5 +383,18 @@
   "audio.targetCells": "{count} cel·les",
   "audio.selectAll": "Tots",
   "audio.mixed": "Mixt",
-  "audio.timelineSelHint": "Clic — compàs • Shift — rang • Ctrl — múltiple • Títol — secció"
+  "audio.timelineSelHint": "Clic — compàs • Shift — rang • Ctrl — múltiple • Títol — secció",
+  "audio.preset.groupBuiltin": "Integrats",
+  "audio.preset.groupCustom": "Els meus preajustos",
+  "audio.preset.unsaved": "✎ Personalitzat (sense desar)",
+  "audio.preset.saveTitle": "Desa com a preajust",
+  "audio.preset.renameTitle": "Canvia el nom del preajust",
+  "audio.preset.deleteTitle": "Suprimeix el preajust",
+  "audio.preset.namePlaceholder": "Nom del preajust...",
+  "audio.preset.saveBtn": "Desa",
+  "audio.preset.updateBtn": "Actualitza",
+  "audio.preset.saveAsNewBtn": "Com a nou",
+  "audio.preset.deleteConfirm": "Vols suprimir «{name}»?",
+  "audio.preset.deleteBtn": "Suprimeix",
+  "audio.preset.cancelBtn": "Cancel·la"
 }

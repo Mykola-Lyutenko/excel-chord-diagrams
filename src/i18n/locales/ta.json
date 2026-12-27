@@ -383,5 +383,18 @@
   "audio.targetCells": "{count} கலங்கள்",
   "audio.selectAll": "அனைத்தும்",
   "audio.mixed": "கலப்பு",
-  "audio.timelineSelHint": "கிளிக் — பார் • Shift — வரம்பு • Ctrl — பல • தலைப்பு — பிரிவு"
+  "audio.timelineSelHint": "கிளிக் — பார் • Shift — வரம்பு • Ctrl — பல • தலைப்பு — பிரிவு",
+  "audio.preset.groupBuiltin": "உள்ளமைந்தவை",
+  "audio.preset.groupCustom": "என் முன்னமைவுகள்",
+  "audio.preset.unsaved": "✎ தனிப்பயன் (சேமிக்கப்படாதது)",
+  "audio.preset.saveTitle": "முன்னமைவாகச் சேமி",
+  "audio.preset.renameTitle": "முன்னமைவு பெயர் மாற்று",
+  "audio.preset.deleteTitle": "முன்னமைவை நீக்கு",
+  "audio.preset.namePlaceholder": "முன்னமைவு பெயர்...",
+  "audio.preset.saveBtn": "சேமி",
+  "audio.preset.updateBtn": "புதுப்பி",
+  "audio.preset.saveAsNewBtn": "புதியதாக",
+  "audio.preset.deleteConfirm": "“{name}” ஐ நீக்கவா?",
+  "audio.preset.deleteBtn": "நீக்கு",
+  "audio.preset.cancelBtn": "ரத்து"
 }

@@ -566,10 +566,18 @@
 
           <!-- Strumming Pattern options -->
           <div id="aud-fr-strum-opts" class="sub-panel">
-            <label class="field-row">
-              <span data-i18n="audio.presetLabel">Пресет бою</span>
-              <select id="aud-strum-preset"></select>
-            </label>
+            <div class="preset-control">
+              <div class="field-row preset-select-row">
+                <label for="aud-strum-preset" data-i18n="audio.presetLabel">Пресет бою</label>
+                <div class="preset-select-wrap">
+                  <select id="aud-strum-preset"></select>
+                  <button id="aud-strum-save" class="btn btn-icon-sm" type="button" data-i18n-title="audio.preset.saveTitle">💾</button>
+                  <button id="aud-strum-rename" class="btn btn-icon-sm hidden" type="button" data-i18n-title="audio.preset.renameTitle">✎</button>
+                  <button id="aud-strum-delete" class="btn btn-icon-sm btn-danger-ghost hidden" type="button" data-i18n-title="audio.preset.deleteTitle">🗑</button>
+                </div>
+              </div>
+              <div id="aud-strum-inline" class="preset-inline-bar hidden"></div>
+            </div>
             <div class="pattern-toolbar">
               <label class="inline-mini">
                 <span data-i18n="audio.subdivision">Сітка</span>
@@ -588,10 +596,18 @@
 
           <!-- Fingerpicking Pattern options -->
           <div id="aud-fr-pick-opts" class="sub-panel hidden">
-            <label class="field-row">
-              <span data-i18n="audio.pickPresetLabel">Пресет перебору</span>
-              <select id="aud-pick-preset"></select>
-            </label>
+            <div class="preset-control">
+              <div class="field-row preset-select-row">
+                <label for="aud-pick-preset" data-i18n="audio.pickPresetLabel">Пресет перебору</label>
+                <div class="preset-select-wrap">
+                  <select id="aud-pick-preset"></select>
+                  <button id="aud-pick-save" class="btn btn-icon-sm" type="button" data-i18n-title="audio.preset.saveTitle">💾</button>
+                  <button id="aud-pick-rename" class="btn btn-icon-sm hidden" type="button" data-i18n-title="audio.preset.renameTitle">✎</button>
+                  <button id="aud-pick-delete" class="btn btn-icon-sm btn-danger-ghost hidden" type="button" data-i18n-title="audio.preset.deleteTitle">🗑</button>
+                </div>
+              </div>
+              <div id="aud-pick-inline" class="preset-inline-bar hidden"></div>
+            </div>
             <div class="pattern-toolbar">
               <label class="inline-mini">
                 <span data-i18n="audio.subdivision">Сітка</span>
@@ -689,10 +705,18 @@
 
           <!-- Piano Broken-Chord Pattern options -->
           <div id="aud-pn-broken-opts" class="sub-panel hidden">
-            <label class="field-row">
-              <span data-i18n="audio.piano.brokenPreset">Пресет перебору</span>
-              <select id="aud-pn-broken-preset"></select>
-            </label>
+            <div class="preset-control">
+              <div class="field-row preset-select-row">
+                <label for="aud-pn-broken-preset" data-i18n="audio.piano.brokenPreset">Пресет перебору</label>
+                <div class="preset-select-wrap">
+                  <select id="aud-pn-broken-preset"></select>
+                  <button id="aud-pn-broken-save" class="btn btn-icon-sm" type="button" data-i18n-title="audio.preset.saveTitle">💾</button>
+                  <button id="aud-pn-broken-rename" class="btn btn-icon-sm hidden" type="button" data-i18n-title="audio.preset.renameTitle">✎</button>
+                  <button id="aud-pn-broken-delete" class="btn btn-icon-sm btn-danger-ghost hidden" type="button" data-i18n-title="audio.preset.deleteTitle">🗑</button>
+                </div>
+              </div>
+              <div id="aud-pn-broken-inline" class="preset-inline-bar hidden"></div>
+            </div>
             <div class="pattern-toolbar">
               <label class="inline-mini">
                 <span data-i18n="audio.subdivision">Сітка</span>

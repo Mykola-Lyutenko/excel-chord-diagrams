@@ -383,5 +383,18 @@
   "audio.targetCells": "{count} cellules",
   "audio.selectAll": "Tous",
   "audio.mixed": "Mixte",
-  "audio.timelineSelHint": "Clic — mesure • Shift — plage • Ctrl — multiple • Titre — section"
+  "audio.timelineSelHint": "Clic — mesure • Shift — plage • Ctrl — multiple • Titre — section",
+  "audio.preset.groupBuiltin": "Intégrés",
+  "audio.preset.groupCustom": "Mes préréglages",
+  "audio.preset.unsaved": "✎ Personnalisé (non enregistré)",
+  "audio.preset.saveTitle": "Enregistrer comme préréglage",
+  "audio.preset.renameTitle": "Renommer le préréglage",
+  "audio.preset.deleteTitle": "Supprimer le préréglage",
+  "audio.preset.namePlaceholder": "Nom du préréglage...",
+  "audio.preset.saveBtn": "Enregistrer",
+  "audio.preset.updateBtn": "Mettre à jour",
+  "audio.preset.saveAsNewBtn": "Comme nouveau",
+  "audio.preset.deleteConfirm": "Supprimer « {name} » ?",
+  "audio.preset.deleteBtn": "Supprimer",
+  "audio.preset.cancelBtn": "Annuler"
 }

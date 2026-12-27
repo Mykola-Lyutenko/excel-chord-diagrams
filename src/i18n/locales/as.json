@@ -383,5 +383,18 @@
   "audio.targetCells": "{count} কক্ষ",
   "audio.selectAll": "সকলো",
   "audio.mixed": "মিশ্ৰিত",
-  "audio.timelineSelHint": "ক্লিক — বাৰ • Shift — পৰিসৰ • Ctrl — একাধিক • শিৰোনাম — অংশ"
+  "audio.timelineSelHint": "ক্লিক — বাৰ • Shift — পৰিসৰ • Ctrl — একাধিক • শিৰোনাম — অংশ",
+  "audio.preset.groupBuiltin": "অন্তৰ্নিৰ্মিত",
+  "audio.preset.groupCustom": "মোৰ প্ৰিছেটসমূহ",
+  "audio.preset.unsaved": "✎ কাষ্টম (সংৰক্ষিত নহয়)",
+  "audio.preset.saveTitle": "প্ৰিছেট হিচাপে সংৰক্ষণ",
+  "audio.preset.renameTitle": "প্ৰিছেটৰ নাম সলনি",
+  "audio.preset.deleteTitle": "প্ৰিছেট মচক",
+  "audio.preset.namePlaceholder": "প্ৰিছেটৰ নাম...",
+  "audio.preset.saveBtn": "সংৰক্ষণ",
+  "audio.preset.updateBtn": "আপডেট",
+  "audio.preset.saveAsNewBtn": "নতুন হিচাপে",
+  "audio.preset.deleteConfirm": "“{name}” মচিবনে?",
+  "audio.preset.deleteBtn": "মচক",
+  "audio.preset.cancelBtn": "বাতিল"
 }

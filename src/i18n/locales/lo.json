@@ -383,5 +383,18 @@
   "audio.targetCells": "{count} ເຊວ",
   "audio.selectAll": "ທັງໝົດ",
   "audio.mixed": "ປະສົມ",
-  "audio.timelineSelHint": "ຄລິກ — ຫ້ອງເພງ • Shift — ຊ່ວງ • Ctrl — ຫຼາຍອັນ • ຫົວຂໍ້ — ສ່ວນ"
+  "audio.timelineSelHint": "ຄລິກ — ຫ້ອງເພງ • Shift — ຊ່ວງ • Ctrl — ຫຼາຍອັນ • ຫົວຂໍ້ — ສ່ວນ",
+  "audio.preset.groupBuiltin": "ໃນຕົວ",
+  "audio.preset.groupCustom": "ພຣີເຊັດຂອງຂ້ອຍ",
+  "audio.preset.unsaved": "✎ ກຳນົດເອງ (ຍັງບໍ່ໄດ້ບັນທຶກ)",
+  "audio.preset.saveTitle": "ບັນທຶກເປັນພຣີເຊັດ",
+  "audio.preset.renameTitle": "ປ່ຽນຊື່ພຣີເຊັດ",
+  "audio.preset.deleteTitle": "ລຶບພຣີເຊັດ",
+  "audio.preset.namePlaceholder": "ຊື່ພຣີເຊັດ...",
+  "audio.preset.saveBtn": "ບັນທຶກ",
+  "audio.preset.updateBtn": "ອັບເດດ",
+  "audio.preset.saveAsNewBtn": "ເປັນອັນໃໝ່",
+  "audio.preset.deleteConfirm": "ລຶບ “{name}” ບໍ?",
+  "audio.preset.deleteBtn": "ລຶບ",
+  "audio.preset.cancelBtn": "ຍົກເລີກ"
 }

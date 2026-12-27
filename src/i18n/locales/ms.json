@@ -383,5 +383,18 @@
   "audio.targetCells": "{count} sel",
   "audio.selectAll": "Semua",
   "audio.mixed": "Campuran",
-  "audio.timelineSelHint": "Klik — bar • Shift — julat • Ctrl — berbilang • Tajuk — bahagian"
+  "audio.timelineSelHint": "Klik — bar • Shift — julat • Ctrl — berbilang • Tajuk — bahagian",
+  "audio.preset.groupBuiltin": "Terbina dalam",
+  "audio.preset.groupCustom": "Praset saya",
+  "audio.preset.unsaved": "✎ Tersuai (belum disimpan)",
+  "audio.preset.saveTitle": "Simpan sebagai praset",
+  "audio.preset.renameTitle": "Namakan semula praset",
+  "audio.preset.deleteTitle": "Padam praset",
+  "audio.preset.namePlaceholder": "Nama praset...",
+  "audio.preset.saveBtn": "Simpan",
+  "audio.preset.updateBtn": "Kemas kini",
+  "audio.preset.saveAsNewBtn": "Sebagai baharu",
+  "audio.preset.deleteConfirm": "Padam “{name}”?",
+  "audio.preset.deleteBtn": "Padam",
+  "audio.preset.cancelBtn": "Batal"
 }

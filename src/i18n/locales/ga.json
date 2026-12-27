@@ -383,5 +383,18 @@
   "audio.targetCells": "{count} cill",
   "audio.selectAll": "Uile",
   "audio.mixed": "Measctha",
-  "audio.timelineSelHint": "Cliceáil — barra • Shift — raon • Ctrl — ilroghnú • Ceannteideal — roinn"
+  "audio.timelineSelHint": "Cliceáil — barra • Shift — raon • Ctrl — ilroghnú • Ceannteideal — roinn",
+  "audio.preset.groupBuiltin": "Insuite",
+  "audio.preset.groupCustom": "Mo réamhshocruithe",
+  "audio.preset.unsaved": "✎ Saincheaptha (gan sábháil)",
+  "audio.preset.saveTitle": "Sábháil mar réamhshocrú",
+  "audio.preset.renameTitle": "Athainmnigh réamhshocrú",
+  "audio.preset.deleteTitle": "Scrios réamhshocrú",
+  "audio.preset.namePlaceholder": "Ainm an réamhshocraithe...",
+  "audio.preset.saveBtn": "Sábháil",
+  "audio.preset.updateBtn": "Nuashonraigh",
+  "audio.preset.saveAsNewBtn": "Mar nua",
+  "audio.preset.deleteConfirm": "Scrios “{name}”?",
+  "audio.preset.deleteBtn": "Scrios",
+  "audio.preset.cancelBtn": "Cealaigh"
 }

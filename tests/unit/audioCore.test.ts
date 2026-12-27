@@ -560,6 +560,70 @@ describe("Pattern Compiler — Fretted & Piano Modes", () => {
     expect(tempoMetaCount).toBeGreaterThanOrEqual(2);
   });
 
+  it("supports per-cell inline draft patterns cleanly without mutating saved preset library", () => {
+    const measures = extractScoreFromTextGrid(
+      [["Am", "F", "G"]],
+      makePluginSettings("guitar-6")
+    );
+    const base = cloneAudioSettings({ bpm: 120 });
+    base.fretted.mode = "strum_pattern";
+    base.fretted.activeStrumPatternId = "strum_44_six";
+
+    const overrides: Record<string, MeasurePlaybackOverride> = {
+      // Bar 0: custom unsaved inline draft with only 2 downstrokes (beats 1 & 3)
+      [measures[0].id]: {
+        fretted: {
+          mode: "strum_pattern",
+          inlineStrumPattern: {
+            id: "__draft__",
+            timeSignature: { numerator: 4, denominator: 4 },
+            subdivision: 8,
+            steps: ["D", ".", ".", ".", "D", ".", ".", "."],
+          },
+        },
+      },
+      // Bar 1: explicit built-in strum preset (ignores any global draft if one existed)
+      [measures[1].id]: {
+        fretted: {
+          mode: "strum_pattern",
+          activeStrumPatternId: "strum_44_four",
+        },
+      },
+      // Bar 2: different unsaved fingerpicking draft with 4 bass+treble plucks
+      [measures[2].id]: {
+        fretted: {
+          mode: "fingerpick_pattern",
+          inlineFingerpickPattern: {
+            id: "__draft__",
+            timeSignature: { numerator: 4, denominator: 4 },
+            subdivision: 8,
+            steps: [
+              { roles: ["B"] },
+              { roles: [] },
+              { roles: ["S1"] },
+              { roles: [] },
+              { roles: ["B"] },
+              { roles: [] },
+              { roles: ["S2"] },
+              { roles: [] },
+            ],
+          },
+        },
+      },
+    };
+
+    const compiled = compileAudioScore(measures, base, overrides);
+    // Bar 0: 2 downstrokes on 5-string Am -> 10 notes
+    expect(compiled.events.filter((e) => e.measurePlayIndex === 0 && e.kind === "note").length).toBe(10);
+    // Bar 1: strum_44_four includes percussive chucks
+    expect(compiled.events.some((e) => e.measurePlayIndex === 1 && e.kind === "chuck")).toBe(true);
+    // Bar 2: inline fingerpicking draft emits exactly 4 plucked notes
+    expect(compiled.events.filter((e) => e.measurePlayIndex === 2 && e.kind === "note").length).toBe(4);
+    // Saved preset library remains untouched
+    expect(base.fretted.customStrumPatterns).toHaveLength(0);
+    expect(base.fretted.customFingerpickPatterns).toHaveLength(0);
+  });
+
   it("ships valid built-in presets for strumming, fingerpicking, and piano broken chords", () => {
     expect(BUILTIN_STRUM_PATTERNS.length).toBeGreaterThanOrEqual(10);
     expect(BUILTIN_FINGERPICK_PATTERNS.length).toBeGreaterThanOrEqual(8);
