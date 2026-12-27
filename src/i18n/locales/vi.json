@@ -378,5 +378,10 @@
   "audio.preset.pianoPopAcomp": "Trầm — Hợp âm",
   "audio.preset.pianoWaltz": "Valse (Trầm — Cao — Cao)",
   "audio.preset.pianoRolling68": "Đảo đều 6/8",
-  "audio.preset.pianoMarch24": "Hành khúc / Polka"
+  "audio.preset.pianoMarch24": "Hành khúc / Polka",
+  "audio.targetAll": "Tất cả ({count})",
+  "audio.targetCells": "{count} ô",
+  "audio.selectAll": "Tất cả",
+  "audio.mixed": "Khác nhau",
+  "audio.timelineSelHint": "Nhấp — ô nhịp • Shift — vùng • Ctrl — nhiều • Tiêu đề — đoạn"
 }

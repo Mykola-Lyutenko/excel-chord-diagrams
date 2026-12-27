@@ -142,14 +142,14 @@ Mbupụ PDF etinyere na Excel na *Microsoft Print to PDF* na-apịkọta onyonyo
 
 Taabụ **Audio** pụrụ iche na-akpọ selụ Excel ahọpụtara (ma eserese atụgharịrị na-eji ụdị kọọdụ na ntụnye ụda echekwara kpọmkwem, ma ederede kọọdụ nkịtị) ma na-ebupụ faịlụ ọdịyo n'ụzọ zuru oke na-enweghị ịntanetị ma ọ bụ sava azụ:
 
-- **1 selụ = 1 baa & nkesa ụdị egwu**:
-  - Ọtụtụ kọọdụ n'ime otu selụ na-ekewa baa ahụ n'otu nhata dịka ndabara, ma ọ bụ enwere ike ịhazi ya maka baa ọ bụla (dịka `3 + 1` kama `2 + 2`).
+- **1 selụ = 1 baa, ụdị egwu maka selụ nke ọ bụla & nkesa ụdị egwu**:
+  - **Ọsọ Egwu & Akara Oge** na **Ụdị Ịkpọ Egwu** na-arụ ọrụ dịka nhazi selụ Excel: ha na-emetụta nhọrọ niile, otu selụ, ma ọ bụ akụkụ baa ọ bụla (na Excel ma ọ bụ n'ahịrị oge site na pịa, `Shift`, `Ctrl`, ma ọ bụ ịpị isiokwu ngalaba), na selụ ọ bụla na-edobe BPM nke ya, akara oge, nkewa ogologo kọọdụ (`3 + 1`, wdg.), na ụdị egwu ya.
   - Na-emegharị nkwughachi (`|: ... :|`, `xN`), volta nwere njedebe dị iche iche na nke etinyere n'ime (`[1-2.]`, `[1.]`, `[2.] :|`, `[3.]`), `Segno`, `Coda`, `To Coda`, `D.S.` / `D.S. con rep.`, `D.C.` / `D.C. con rep.`, `Fine`, ezumike (`N.C.`), na nkwughachi baa simile (`%`) na-akpaaka.
   - Na-akwado akara oge a pụrụ ịhazigharị (`4/4`, `3/4`, `2/4`, `6/8`, `12/8`, `5/4`, `7/8`, ahaziri), ọsọ (`BPM`), metronome, na nkọwapụta baa dị ugbu a ozugbo.
 - **Ụdị egwu ngwa eriri**:
   - **Strum** — ndokọ echekwara etinyere n'ime na onye ndezi step-grid (`↓`, `↓s`, `↑`, `✕`, `B`, mechie ụda).
   - **Fingerpicking** — onye ndezi matrix ọrụ eriri (`1`, `2`, `3`, `B2`, `B`).
-  - **Single hit** ma ọ bụ **Arpeggio** na mmalite kọọdụ ọ bụla (elu / ala nwere oge mpịakọta a pụrụ ịhazigharị).
+  - **Iti** ma ọ bụ **Apegio** — na-akpọ otu ugboro na mmalite kọọdụ **ma ọ bụ na-ekwughachi n'ogologo oge ụda ahọpụtara** (`1/1`, `1/2.`, `1/2`, `1/4.`, `1/4`, `1/8.`, `1/8`, `1/8T`, `1/16`), nwere ntụzịaka na oge mpịakọta a pụrụ ịhazigharị.
 - **Ụdị egwu piyano**:
   - **Block chord**, **Arpeggio**, ma ọ bụ **Broken chord** (onye ndezi matrix olu).
   - Ọnọdụ ọ bụla na-akpọ ma ọ bụ **otu ugboro na mmalite kọọdụ ọ bụla** ma ọ bụ **na-ekwughachi n'ogologo oge ụda ahọpụtara** (ogologo zuru ezu, ọkara, nkeji anọ, nkeji asatọ, nke nwere ntụpọ, na triplet).
@@ -190,8 +190,8 @@ npm run build:pages   # Wuo ngwugwu GitHub Pages kwụ otu ebe + manifest.xml + 
 2. Tinye mkpado (tag) wee kwapụ iji wuo ma tinye `ExcelChordDiagrams-Setup-win.exe`, `ExcelChordDiagrams-Installer-macos.dmg`, `manifest.xml`, na `SHA256SUMS.txt` na **GitHub Releases**:
 
 ```bash
-git tag v1.3.1
-git push origin v1.3.1
+git tag v1.4.0
+git push origin v1.4.0
 ```
 
 ---

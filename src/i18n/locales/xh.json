@@ -378,5 +378,10 @@
   "audio.preset.pianoPopAcomp": "Ibhesi — Ikhodi",
   "audio.preset.pianoWaltz": "I-Waltz (Ibhesi — Phezulu — Phezulu)",
   "audio.preset.pianoRolling68": "Ukujikeleza kwe-6/8",
-  "audio.preset.pianoMarch24": "March / Polka"
+  "audio.preset.pianoMarch24": "March / Polka",
+  "audio.targetAll": "Zonke ({count})",
+  "audio.targetCells": "iiseli ezi-{count}",
+  "audio.selectAll": "Zonke",
+  "audio.mixed": "Ixubeneyo",
+  "audio.timelineSelHint": "Cofa — ibha • Shift — uluhlu • Ctrl — ezininzi • Isihloko — icandelo"
 }

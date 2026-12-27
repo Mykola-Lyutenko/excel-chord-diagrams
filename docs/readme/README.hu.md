@@ -142,14 +142,14 @@ A **Vektoros PDF Stúdió** **100% vektoros PDF-et** állít elő közvetlenül 
 
 A dedikált **Audió** lap lejátssza a kijelölt Excel-cellákat (mind az átalakított diagramokat a pontosan tárolt fogásokkal és hangolással, mind az egyszerű akkordszöveget), és teljesen offline, háttérszerver nélkül exportál hangfájlokat:
 
-- **1 cella = 1 ütem és a zenei forma kibontása**:
-  - Egy cellán belül több akkord alapértelmezés szerint egyenlően osztja fel az ütemet, vagy ütemenként testreszabható (pl. `3 + 1` a `2 + 2` helyett).
+- **1 cella = 1 ütem, cellánkénti stílus és a zenei forma kibontása**:
+  - A **Tempó és ütemmutató** valamint a **Játékstílus** úgy működik, mint az Excel cellaformázása: alkalmazható a teljes kijelölésre, egyetlen cellára vagy az ütemek bármely részhalmazára (az Excelben vagy az idővonalon kattintással, a `Shift`, `Ctrl` billentyűkkel, illetve egy szakaszcímre kattintva), és minden cella megőrzi saját BPM-értékét, ütemmutatóját, akkord-időtartam-felosztását (`3 + 1` stb.) és játékstílusát.
   - Automatikusan kibontja az ismétléseket (`|: ... :|`, `xN`), a többvégződésű és egymásba ágyazott voltákat (`[1-2.]`, `[1.]`, `[2.] :|`, `[3.]`), valamint a `Segno`, `Coda`, `To Coda`, `D.S.` / `D.S. con rep.`, `D.C.` / `D.C. con rep.`, `Fine`, szünet (`N.C.`) és előző ütem ismétlése (`%`) jeleket.
   - Támogatja az állítható ütemmutatókat (`4/4`, `3/4`, `2/4`, `6/8`, `12/8`, `5/4`, `7/8`, egyéni), a tempót (`BPM`), a metronómot és az aktuális ütem élő kiemelését.
 - **Pengetős hangszerek játékmódjai**:
   - **Pengetés (Strum)** — beépített készletek és lépésrács-szerkesztő (`↓`, `↓s`, `↑`, `✕`, `B`, némítás).
   - **Ujjpengetés (Fingerpicking)** — húrszerep-mátrix szerkesztő (`1`, `2`, `3`, `B2`, `B`).
-  - **Egyszeri pengetés** vagy **Arpeggio** minden akkord elején (felfelé / lefelé, állítható bontási idővel).
+  - **Ütés** vagy **Arpeggió** — egyszer szólal meg az akkord elején, **vagy a választott ritmusértékben ismétlődik** (`1/1`, `1/2.`, `1/2`, `1/4.`, `1/4`, `1/8.`, `1/8`, `1/8T`, `1/16`), állítható iránnyal és bontási idővel.
 - **Zongora játékmódok**:
   - **Akkordtömb**, **Arpeggio** vagy **Bontott akkord** (szólam-mátrix szerkesztő).
   - Minden mód lejátszható **egyszer az akkord elején**, vagy **ismétlődve a választott ritmusértékkel** (egész, fél, negyed, nyolcad, pontozott és triola értékek).
@@ -190,8 +190,8 @@ npm run build:pages   # Statikus GitHub Pages csomag + manifest.xml + version.js
 2. Készítsen taget és pusholja az `ExcelChordDiagrams-Setup-win.exe`, `ExcelChordDiagrams-Installer-macos.dmg`, `manifest.xml` és `SHA256SUMS.txt` fájlok létrehozásához és csatolásához a **GitHub Releases** alatt:
 
 ```bash
-git tag v1.3.1
-git push origin v1.3.1
+git tag v1.4.0
+git push origin v1.4.0
 ```
 
 ---

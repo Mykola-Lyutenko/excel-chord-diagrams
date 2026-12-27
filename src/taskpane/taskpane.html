@@ -359,13 +359,31 @@
 
         <div id="aud-status" class="status-banner hidden" role="status" aria-live="polite"></div>
 
+        <!-- Timeline Target Selection Bar -->
+        <div id="aud-tl-toolbar" class="tl-toolbar hidden">
+          <span id="aud-tl-target" class="scope-pill">—</span>
+          <div class="tl-toolbar-actions">
+            <button id="aud-tl-select-all" class="btn btn-mini hidden" type="button" data-i18n="audio.selectAll">Усі</button>
+            <button id="aud-tl-reset-sel" class="btn btn-mini hidden" type="button" data-i18n-title="audio.measReset">↺</button>
+          </div>
+        </div>
+
         <!-- Interactive Measure Timeline -->
         <div id="aud-timeline" class="audio-timeline"></div>
+        <div id="aud-tl-hint" class="field-hint tl-hint hidden" data-i18n="audio.timelineSelHint">
+          Клік — такт • Shift — діапазон • Ctrl — кілька • Заголовок — секція
+        </div>
       </section>
 
-      <!-- 2. Tempo, Time Signature & Musical Form -->
+      <!-- 2. Tempo, Time Signature, Per-Cell Chord Split & Musical Form -->
       <section class="card audio-card">
-        <div class="card-title" data-i18n="audio.secTempoMeter">Темп і розмір такту</div>
+        <div class="audio-section-head">
+          <span class="card-title" data-i18n="audio.secTempoMeter">Темп і розмір такту</span>
+          <div class="audio-head-right">
+            <span id="aud-tempo-mixed" class="mixed-pill hidden" data-i18n="audio.mixed">Різні</span>
+            <span id="aud-tempo-scope-badge" class="scope-pill hidden"></span>
+          </div>
+        </div>
 
         <div class="tempo-row">
           <label class="inline-label" for="aud-bpm" data-i18n="audio.bpm">Темп (BPM)</label>
@@ -409,19 +427,39 @@
           </select>
         </label>
 
+        <!-- Per-Cell Multi-Chord Duration Split (shown when selected cells have >=2 chords) -->
+        <div id="aud-meas-multi-wrap" class="sub-panel-divider hidden">
+          <div class="group-label" data-i18n="audio.secMeasure">Тривалості в клітинці</div>
+          <div class="mini-seg full-seg">
+            <button id="aud-dur-equal" class="mini-seg-btn active" type="button" data-i18n="audio.durEqual">Рівні частини</button>
+            <button id="aud-dur-custom" class="mini-seg-btn" type="button" data-i18n="audio.durCustom">Власні тривалості</button>
+          </div>
+
+          <div id="aud-dur-custom-panel" class="sub-panel hidden">
+            <div id="aud-dur-presets" class="quick-splits"></div>
+            <div id="aud-dur-slots" class="dur-slots-list"></div>
+            <div id="aud-dur-bar" class="dur-prop-bar"></div>
+            <div id="aud-dur-sum" class="field-hint"></div>
+          </div>
+        </div>
+
         <label class="check-row">
           <input id="aud-respect-form" type="checkbox" checked />
           <span data-i18n="audio.respectForm">Враховувати знаки форми (репризи, вольти, D.S./Coda)</span>
         </label>
       </section>
 
-      <!-- 3. Playing Technique (Fretted / Piano) -->
+      <!-- 3. Playing Technique (Fretted / Piano) — Applies to Selected Cells -->
       <section class="card audio-card">
         <div class="audio-section-head">
           <span class="card-title" data-i18n="audio.secTechnique">Спосіб виконання</span>
-          <div id="aud-family-switch" class="mini-seg hidden">
-            <button id="aud-fam-fretted" class="mini-seg-btn active" type="button" data-i18n="audio.family.fretted">Струнні</button>
-            <button id="aud-fam-piano" class="mini-seg-btn" type="button" data-i18n="audio.family.piano">Фортепіано</button>
+          <div class="audio-head-right">
+            <span id="aud-tech-mixed" class="mixed-pill hidden" data-i18n="audio.mixed">Різні</span>
+            <span id="aud-tech-scope-badge" class="scope-pill hidden"></span>
+            <div id="aud-family-switch" class="mini-seg hidden">
+              <button id="aud-fam-fretted" class="mini-seg-btn active" type="button" data-i18n="audio.family.fretted">Струнні</button>
+              <button id="aud-fam-piano" class="mini-seg-btn" type="button" data-i18n="audio.family.piano">Фортепіано</button>
+            </div>
           </div>
         </div>
 
@@ -434,8 +472,31 @@
             <button class="mode-pill" data-mode="opening_arpeggio" type="button" data-i18n="audio.fretted.arp">Арпеджіо</button>
           </div>
 
-          <!-- Single Strum options -->
+          <!-- Single Strum options (Once or Repeating at chosen duration) -->
           <div id="aud-fr-single-opts" class="sub-panel hidden">
+            <div class="repeat-box">
+              <label class="field-row">
+                <span data-i18n="audio.piano.repeatMode">Повторення</span>
+                <select id="aud-fr-single-rep-mode">
+                  <option value="once" data-i18n="audio.piano.once">Один раз на початку</option>
+                  <option value="repeat" data-i18n="audio.piano.repeat">Повторювати з тривалістю</option>
+                </select>
+              </label>
+              <label id="aud-fr-single-rep-dur-row" class="field-row hidden">
+                <span data-i18n="audio.piano.repeatDur">Тривалість повтору</span>
+                <select id="aud-fr-single-rep-dur">
+                  <option value="1/1">1/1</option>
+                  <option value="1/2.">1/2.</option>
+                  <option value="1/2">1/2</option>
+                  <option value="1/4.">1/4.</option>
+                  <option value="1/4" selected>1/4</option>
+                  <option value="1/8.">1/8.</option>
+                  <option value="1/8">1/8</option>
+                  <option value="1/8T">1/8T</option>
+                  <option value="1/16">1/16</option>
+                </select>
+              </label>
+            </div>
             <label class="field-row">
               <span data-i18n="audio.strumDir">Напрямок удару</span>
               <select id="aud-fr-single-dir">
@@ -449,8 +510,31 @@
             </label>
           </div>
 
-          <!-- Opening Arpeggio options -->
+          <!-- Arpeggio options (Once or Repeating at chosen duration) -->
           <div id="aud-fr-arp-opts" class="sub-panel hidden">
+            <div class="repeat-box">
+              <label class="field-row">
+                <span data-i18n="audio.piano.repeatMode">Повторення</span>
+                <select id="aud-fr-arp-rep-mode">
+                  <option value="once" data-i18n="audio.piano.once">Один раз на початку</option>
+                  <option value="repeat" data-i18n="audio.piano.repeat">Повторювати з тривалістю</option>
+                </select>
+              </label>
+              <label id="aud-fr-arp-rep-dur-row" class="field-row hidden">
+                <span data-i18n="audio.piano.repeatDur">Тривалість повтору</span>
+                <select id="aud-fr-arp-rep-dur">
+                  <option value="1/1">1/1</option>
+                  <option value="1/2.">1/2.</option>
+                  <option value="1/2">1/2</option>
+                  <option value="1/4.">1/4.</option>
+                  <option value="1/4" selected>1/4</option>
+                  <option value="1/8.">1/8.</option>
+                  <option value="1/8">1/8</option>
+                  <option value="1/8T">1/8T</option>
+                  <option value="1/16">1/16</option>
+                </select>
+              </label>
+            </div>
             <label class="field-row">
               <span data-i18n="audio.arpDir">Напрямок арпеджіо</span>
               <select id="aud-fr-arp-dir">
@@ -637,53 +721,7 @@
         </div>
       </section>
 
-      <!-- 4. Selected Cell / Measure Duration & Override Editor -->
-      <section id="aud-measure-card" class="card audio-card hidden">
-        <div class="inspector-header">
-          <span class="card-title" data-i18n="audio.secMeasure">Тривалості в клітинці</span>
-          <span id="aud-meas-addr" class="addr-pill">—</span>
-        </div>
-
-        <div id="aud-meas-multi-wrap" class="sub-panel hidden">
-          <div class="mini-seg full-seg">
-            <button id="aud-dur-equal" class="mini-seg-btn active" type="button" data-i18n="audio.durEqual">Рівні частини</button>
-            <button id="aud-dur-custom" class="mini-seg-btn" type="button" data-i18n="audio.durCustom">Власні тривалості</button>
-          </div>
-
-          <div id="aud-dur-custom-panel" class="sub-panel hidden">
-            <div id="aud-dur-presets" class="quick-splits"></div>
-            <div id="aud-dur-slots" class="dur-slots-list"></div>
-            <div id="aud-dur-bar" class="dur-prop-bar"></div>
-            <div id="aud-dur-sum" class="field-hint"></div>
-          </div>
-        </div>
-
-        <label class="check-row">
-          <input id="aud-meas-ts-override" type="checkbox" />
-          <span data-i18n="audio.measCustomTs">Свій розмір для цього такту</span>
-        </label>
-        <div id="aud-meas-ts-row" class="ts-custom-row hidden">
-          <input id="aud-meas-ts-num" class="num-compact" type="number" min="1" max="16" step="1" value="4" />
-          <span class="ts-slash">/</span>
-          <select id="aud-meas-ts-den" class="compact-select">
-            <option value="2">2</option>
-            <option value="4" selected>4</option>
-            <option value="8">8</option>
-            <option value="16">16</option>
-          </select>
-        </div>
-
-        <label class="check-row">
-          <input id="aud-meas-single-hit" type="checkbox" />
-          <span data-i18n="audio.measSingleHit">Лише один удар / взяття на початку</span>
-        </label>
-
-        <button id="aud-meas-reset" class="btn btn-mini" type="button" data-i18n="audio.measReset">
-          Скинути налаштування такту
-        </button>
-      </section>
-
-      <!-- 5. Sound, Feel & Live Sample Rate -->
+      <!-- 4. Sound, Feel & Live Sample Rate -->
       <details class="card settings-card audio-card">
         <summary class="card-title" data-i18n="audio.secSound">Звук і частота дискретизації</summary>
         <div class="settings-body">

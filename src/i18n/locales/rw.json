@@ -378,5 +378,10 @@
   "audio.preset.pianoPopAcomp": "Ijwi rinini — Inota",
   "audio.preset.pianoWaltz": "Waltz (Ijwi rinini — Hejuru — Hejuru)",
   "audio.preset.pianoRolling68": "6/8 Yikaraga",
-  "audio.preset.pianoMarch24": "March / Polka"
+  "audio.preset.pianoMarch24": "March / Polka",
+  "audio.targetAll": "Byose ({count})",
+  "audio.targetCells": "utuzu {count}",
+  "audio.selectAll": "Byose",
+  "audio.mixed": "Bivanze",
+  "audio.timelineSelHint": "Kanda — umurongo • Shift — igice • Ctrl — byinshi • Umutwe — icyiciro"
 }

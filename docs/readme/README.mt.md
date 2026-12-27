@@ -142,14 +142,14 @@ L-**Studjo PDF Vettorjali** jiġġenera **PDFs 100% vettorjali** direttament min
 
 It-tab dedikat **Audio** jdoqq iċ-ċelloli magħżula ta' Excel (kemm dijagrammi kkonvertiti li jużaw il-pożizzjonijiet u l-intunazzjoni eżatti maħżuna tagħhom, kif ukoll test sempliċi tal-akkordi) u jesporta fajls tal-awdjo kompletament offline mingħajr ebda backend:
 
-- **1 ċellola = 1 battuta u żvolġiment tal-forma mużikali**:
-  - Diversi akkordi ġewwa ċellola jaqsmu l-battuta b'mod ugwali b'mod awtomatiku, jew jistgħu jiġu personalizzati għal kull battuta (eż. `3 + 1` minflok `2 + 2`).
+- **1 ċellola = 1 battuta, stil għal kull ċellola u żvolġiment tal-forma mużikali**:
+  - **Tempo u Indikazzjoni tal-Ħin** u **Stil ta' Daqq** jaħdmu bħall-ifformattjar taċ-ċelloli f'Excel: japplikaw għall-għażla kollha, għal ċellola waħda, jew għal kwalunkwe subsett ta' battuti (f'Excel jew fil-kronoloġija permezz ta' klikk, `Shift`, `Ctrl`, jew klikk fuq intestatura ta' taqsima), u kull ċellola żżomm il-BPM, l-indikazzjoni tal-ħin, il-qasma tat-tul tal-akkordi (`3 + 1`, eċċ.), u l-istil ta' daqq tagħha stess.
   - Jiżvolġi awtomatikament ir-ripetizzjonijiet (`|: ... :|`, `xN`), volti b'ħafna tmiem u mdaħħla f'xulxin (`[1-2.]`, `[1.]`, `[2.] :|`, `[3.]`), `Segno`, `Coda`, `To Coda`, `D.S.` / `D.S. con rep.`, `D.C.` / `D.C. con rep.`, `Fine`, pawżi (`N.C.`), u ripetizzjonijiet tal-battuta simile (`%`).
   - Jappoġġja marki tal-ħin konfigurabbli (`4/4`, `3/4`, `2/4`, `6/8`, `12/8`, `5/4`, `7/8`, personalizzat), tempo (`BPM`), metronomu, u enfasizzar dirett tal-battuta kurrenti.
 - **Stili ta' daqq għal strumenti bil-kordi**:
   - **Strum** — presets integrati u editur tal-grilja tal-passi (`↓`, `↓s`, `↑`, `✕`, `B`, sieket).
   - **Fingerpicking** — editur tal-matriċi tar-rwoli tal-kordi (`1`, `2`, `3`, `B2`, `B`).
-  - **Single hit** jew **Arpeggio** fil-bidu ta' kull akkord (il-fuq / l-isfel b'ħin tar-roll konfigurabbli).
+  - **Daqqa** jew **Arpeġġju** — jindaqq darba fil-bidu tal-akkord **jew jirrepeti b'tul ritmiku magħżul** (`1/1`, `1/2.`, `1/2`, `1/4.`, `1/4`, `1/8.`, `1/8`, `1/8T`, `1/16`), b'direzzjoni u ħin tar-roll konfigurabbli.
 - **Stili ta' daqq tal-pjanu**:
   - **Block chord**, **Arpeggio**, jew **Broken chord** (editur tal-matriċi tal-ilħna).
   - Kull mod jindaqq jew **darba fil-bidu ta' kull akkord** jew **jirrepeti b'tul ritmiku magħżul** (tulijiet sħaħ, nofs, kwart, tmienja, bit-tikka, u triplet).
@@ -190,8 +190,8 @@ npm run build:pages   # Ibni pakkett statiku ta' GitHub Pages + manifest.xml + v
 2. Żid tag u agħmel push biex tibni u tehmeż `ExcelChordDiagrams-Setup-win.exe`, `ExcelChordDiagrams-Installer-macos.dmg`, `manifest.xml`, u `SHA256SUMS.txt` ma' **GitHub Releases**:
 
 ```bash
-git tag v1.3.1
-git push origin v1.3.1
+git tag v1.4.0
+git push origin v1.4.0
 ```
 
 ---

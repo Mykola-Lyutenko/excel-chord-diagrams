@@ -378,5 +378,10 @@
   "audio.preset.pianoPopAcomp": "ബാസ് — കോർഡ്",
   "audio.preset.pianoWaltz": "വാൾട്ട്സ് (ബാസ് — മുകൾ — മുകൾ)",
   "audio.preset.pianoRolling68": "6/8 റോളിംഗ്",
-  "audio.preset.pianoMarch24": "മാർച്ച് / പോൾക്ക"
+  "audio.preset.pianoMarch24": "മാർച്ച് / പോൾക്ക",
+  "audio.targetAll": "എല്ലാം ({count})",
+  "audio.targetCells": "{count} സെല്ലുകൾ",
+  "audio.selectAll": "എല്ലാം",
+  "audio.mixed": "മിശ്രിതം",
+  "audio.timelineSelHint": "ക്ലിക്ക് — ബാർ • Shift — പരിധി • Ctrl — ഒന്നിലധികം • തലക്കെട്ട് — വിഭാഗം"
 }

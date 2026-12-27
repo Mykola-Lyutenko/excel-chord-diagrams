@@ -142,14 +142,14 @@ Excel ukhupi PDF hurquyqa hinallataq *Microsoft Print to PDF* silda siq'ikunata 
 
 Sapaq **Audio** t'aqaqa akllasqa Excel sildakunata waqachin (waqaychasqa chiqaq ruk'ana churaykunata t'uqyay allichaytapas llamk'achiq tikrasqa siq'ikunata, sapsi akordi qillqakunatapas) hinallataq uyarina willañiqikunata mana llikayuq mana sirwidurniyuq hunt'asqata hawaman hurqun:
 
-- **1 silda = 1 kumpas hinallataq taki rikch'ay kichariy**:
-  - Huk silda ukhupi achka akordikunaqa kumpasta kikinmanta kaqlla rakin, utaq sapa kumpaspaq munasqaman hina allichay atikun (ahinataq `3 + 1`, `2 + 2` rantinpi).
+- **1 silda = 1 kumpas, sapa sildapaq rikch'ay allichay hinallataq taki rikch'ay kichariy**:
+  - **Utqaylla puriywan kumpas chimpuywan** hinallataq **Waqachiy rikch'ay** nisqakunaqa Excel silda rikch'ay allichay hina llamk'anku: llapa akllasqaman, huk sildallaman, utaq mayqin kumpas t'aqamanpas churakunku (Excel ukhupi utaq pacha siq'ipi ñit'iywan, `Shift`, `Ctrl`, utaq t'aqa umalliqta ñit'ispa), sapa sildataq kikinpuni BPM, kumpas chimpunta, akordi unay kaynin rakiyninta (`3 + 1`, hukkunapas), waqachiy rikch'aynintapas waqaychan.
   - Kikinmanta kicharin kutipakuykunata (`|: ... :|`, `xN`), achka tukukuyniyuq ukhupi kaq voltakunata (`[1-2.]`, `[1.]`, `[2.] :|`, `[3.]`), `Segno`, `Coda`, `To Coda`, `D.S.` / `D.S. con rep.`, `D.C.` / `D.C. con rep.`, `Fine`, samaykunata (`N.C.`), kumpas kutipakuy simile chimpukunatapas (`%`).
   - Allichana kumpas chimpukunata (`4/4`, `3/4`, `2/4`, `6/8`, `12/8`, `5/4`, `7/8`, munasqa), utqaylla puriyta (`BPM`), mitrunumuta, kunan kumpas kawsaq k'anchachiytapas yanapan.
 - **T'uqyay k'aspichayuq waqachina rikch'aykuna**:
   - **Rasgiyu (Strum)** — ukhupi wakichisqakuna hinallataq thatki-siq'i allichaq (`↓`, `↓s`, `↑`, `✕`, `B`, upallachiy).
   - **Fingerpicking** — watu ruray matris allichaq (`1`, `2`, `3`, `B2`, `B`).
-  - **Huklla waqtay** utaq **Arpeggio** sapa akordi qallariyninpi (wichayman / urayman allichana muyuy pachanwan).
+  - **Waqtay** utaq **Arpeggio** — akordi qallariyninpi huk kutilla **utaq akllasqa ritmu unayniyuqpi kutipakuspa** (`1/1`, `1/2.`, `1/2`, `1/4.`, `1/4`, `1/8.`, `1/8`, `1/8T`, `1/16`), allichana puririyninwan muyuy pachanwan ima.
 - **Piyanu waqachiy rikch'aykuna**:
   - **T'aqa akordi (Block chord)**, **Arpeggio**, utaq **P'akisqa akordi (Broken chord)** (kunka-matris allichaq).
   - Sapa rikch'ayqa **sapa akordi qallariyninpi huk kutilla** waqan utaq **akllasqa ritmu unayniyuqpi kutipakun** (hunt'a, chawpi, tawa kaq, pusaq kaq, iñuyuq, kimsachasqa unaykuna).
@@ -190,8 +190,8 @@ npm run build:pages   # GitHub Pages mayt'uta + manifest.xml + version.json rura
 2. Tag churaspa tanqay `ExcelChordDiagrams-Setup-win.exe`, `ExcelChordDiagrams-Installer-macos.dmg`, `manifest.xml`, `SHA256SUMS.txt` nisqakunata **GitHub Releases** nisqapi ruraspa yapaykunanpaq:
 
 ```bash
-git tag v1.3.1
-git push origin v1.3.1
+git tag v1.4.0
+git push origin v1.4.0
 ```
 
 ---

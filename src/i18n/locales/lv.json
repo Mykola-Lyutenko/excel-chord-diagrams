@@ -378,5 +378,10 @@
   "audio.preset.pianoPopAcomp": "Bass — Akords",
   "audio.preset.pianoWaltz": "Valsis (Bass — Augša — Augša)",
   "audio.preset.pianoRolling68": "6/8 plūstošs",
-  "audio.preset.pianoMarch24": "Maršs / Polka"
+  "audio.preset.pianoMarch24": "Maršs / Polka",
+  "audio.targetAll": "Visi ({count})",
+  "audio.targetCells": "{count} šūnas",
+  "audio.selectAll": "Visi",
+  "audio.mixed": "Dažādi",
+  "audio.timelineSelHint": "Klikšķis — takts • Shift — diapazons • Ctrl — vairāki • Virsraksts — sadaļa"
 }

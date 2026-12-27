@@ -142,14 +142,14 @@ Ang **Vector PDF Studio** ay gumagawa ng **100% vector PDF** nang direkta mula s
 
 Pinatutugtog ng nakalaang tab na **Audio** ang mga napiling cell ng Excel (parehong mga na-convert na diagram gamit ang eksaktong naka-save na voicing at tono, at simpleng teksto ng chord) at nag-e-export ng mga audio file nang ganap na offline at walang backend:
 
-- **1 cell = 1 measure at pagbuka ng anyong pangmusika**:
-  - Hinahati ng maraming chord sa loob ng isang cell ang measure nang pantay bilang default, o maaaring i-customize bawat bar (hal. `3 + 1` sa halip na `2 + 2`).
+- **1 cell = 1 measure, bawat-cell na pag-estilo at pagbuka ng anyong pangmusika**:
+  - Gumagana ang **Tempo at Time Signature** at **Istilo ng Pagtugtog** tulad ng cell formatting sa Excel: inilalapat sa buong napili, sa iisang cell, o sa anumang bahagi ng mga measure (sa Excel o sa timeline gamit ang pag-click, `Shift`, `Ctrl`, o pag-click sa pamagat ng seksyon), habang pinananatili ng bawat cell ang sarili nitong BPM, time signature, hati ng haba ng chord (`3 + 1`, atbp.), at istilo ng pagtugtog.
   - Awtomatikong binubuka ang mga pag-uulit (`|: ... :|`, `xN`), maramihang katapusan at nakapaloob na volta (`[1-2.]`, `[1.]`, `[2.] :|`, `[3.]`), `Segno`, `Coda`, `To Coda`, `D.S.` / `D.S. con rep.`, `D.C.` / `D.C. con rep.`, `Fine`, mga pahinga (`N.C.`), at pag-uulit ng simile bar (`%`).
   - Sinusuportahan ang naitatakdang time signature (`4/4`, `3/4`, `2/4`, `6/8`, `12/8`, `5/4`, `7/8`, custom), tempo (`BPM`), metronome, at live na pag-highlight sa kasalukuyang measure.
 - **Mga istilo ng pagtugtog ng instrumentong may fret**:
   - **Strum** — mga built-in na preset at step-grid editor (`↓`, `↓s`, `↑`, `✕`, `B`, mute).
   - **Fingerpicking** — string-role matrix editor (`1`, `2`, `3`, `B2`, `B`).
-  - **Single hit** o **Arpeggio** sa simula ng bawat chord (pataas / pababa na may naitatakdang roll timing).
+  - **Hit** o **Arpeggio** — isang beses sa simula ng chord **o umuulit sa napiling habang pangritmo** (`1/1`, `1/2.`, `1/2`, `1/4.`, `1/4`, `1/8.`, `1/8`, `1/8T`, `1/16`), na may naitatakdang direksyon at roll timing.
 - **Mga istilo ng pagtugtog ng piano**:
   - **Block chord**, **Arpeggio**, o **Broken chord** (voice-matrix editor).
   - Tumutugtog ang bawat mode nang **isang beses sa simula ng bawat chord** o **umuulit sa napiling habang pangritmo** (whole, half, quarter, eighth, dotted, at triplet na haba).
@@ -190,8 +190,8 @@ npm run build:pages   # Bumuo ng static GitHub Pages bundle + manifest.xml + ver
 2. Mag-tag at mag-push upang mabuo at mailakip ang `ExcelChordDiagrams-Setup-win.exe`, `ExcelChordDiagrams-Installer-macos.dmg`, `manifest.xml`, at `SHA256SUMS.txt` sa **GitHub Releases**:
 
 ```bash
-git tag v1.3.1
-git push origin v1.3.1
+git tag v1.4.0
+git push origin v1.4.0
 ```
 
 ---

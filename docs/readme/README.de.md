@@ -142,14 +142,14 @@ Das **Vektor-PDF-Studio** erstellt **100% Vektor-PDFs** direkt aus SVG-Primitive
 
 Die eigene Registerkarte **Audio** gibt ausgewählte Excel-Zellen wieder (sowohl umgewandelte Diagramme mit exakt gespeicherten Voicings und Stimmung als auch reinen Akkordtext) und exportiert Audiodateien vollständig offline ohne Backend:
 
-- **1 Zelle = 1 Takt & Auflösung musikalischer Formen**:
-  - Mehrere Akkorde in einer Zelle teilen den Takt standardmäßig gleichmäßig auf oder lassen sich taktweise anpassen (z. B. `3 + 1` statt `2 + 2`).
+- **1 Zelle = 1 Takt, zellbasierte Formatierung & Auflösung musikalischer Formen**:
+  - **Tempo & Taktart** und **Spielweise** verhalten sich wie Excel-Zellformatierungen: Sie gelten für die gesamte Auswahl, eine einzelne Zelle oder eine beliebige Teilmenge von Takten (in Excel oder in der Zeitleiste per Klick, `Shift`, `Ctrl` oder Klick auf eine Abschnittsüberschrift), wobei jede Zelle ihren eigenen BPM-Wert, ihre Taktart, ihre Akkorddauer-Aufteilung (`3 + 1` usw.) und ihre Spielweise beibehält.
   - Löst automatisch Wiederholungen (`|: ... :|`, `xN`), Mehrfachendungen und verschachtelte Volten (`[1-2.]`, `[1.]`, `[2.] :|`, `[3.]`), `Segno`, `Coda`, `To Coda`, `D.S.` / `D.S. con rep.`, `D.C.` / `D.C. con rep.`, `Fine`, Pausen (`N.C.`) und Faulenzer/Taktwiederholungen (`%`) auf.
   - Unterstützt konfigurierbare Taktarten (`4/4`, `3/4`, `2/4`, `6/8`, `12/8`, `5/4`, `7/8`, benutzerdefiniert), Tempo (`BPM`), Metronom und Live-Hervorhebung des aktuellen Taktes.
 - **Spielweisen für Bundinstrumente**:
   - **Strum** — integrierte Voreinstellungen und Schritt-Raster-Editor (`↓`, `↓s`, `↑`, `✕`, `B`, Abdämpfen).
   - **Fingerpicking** — Saitenrollen-Matrixeditor (`1`, `2`, `3`, `B2`, `B`).
-  - **Single Hit** oder **Arpeggio** zu Beginn jedes Akkords (aufwärts / abwärts mit einstellbarem Roll-Timing).
+  - **Einzelschlag** oder **Arpeggio** — einmalig zu Akkordbeginn **oder wiederholt in einem gewählten rhythmischen Notenwert** (`1/1`, `1/2.`, `1/2`, `1/4.`, `1/4`, `1/8.`, `1/8`, `1/8T`, `1/16`), mit einstellbarer Richtung und Roll-Timing.
 - **Spielweisen für Klavier**:
   - **Blockakkord**, **Arpeggio** oder **Gebrochener Akkord** (Stimmenmatrix-Editor).
   - Jeder Modus spielt entweder **einmalig zu Beginn jedes Akkords** oder **wiederholt sich im gewählten rhythmischen Notenwert** (Ganze, Halbe, Viertel, Achtel, punktierte Noten und Triolen).
@@ -190,8 +190,8 @@ npm run build:pages   # Statisches GitHub-Pages-Bundle + manifest.xml + version.
 2. Tag setzen und pushen, um `ExcelChordDiagrams-Setup-win.exe`, `ExcelChordDiagrams-Installer-macos.dmg`, `manifest.xml` und `SHA256SUMS.txt` zu erstellen und an **GitHub Releases** anzuhängen:
 
 ```bash
-git tag v1.3.1
-git push origin v1.3.1
+git tag v1.4.0
+git push origin v1.4.0
 ```
 
 ---

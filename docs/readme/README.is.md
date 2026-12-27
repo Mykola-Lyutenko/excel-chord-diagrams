@@ -142,14 +142,14 @@ Innbyggður PDF-útflutningur Excel og *Microsoft Print to PDF* endurþjappa rei
 
 Sérstakur **Audio**-flipi spilar valda Excel-reiti (bæði umbreytt hljómagrip sem nota nákvæmlega vistuð grip og stillingu, og venjulegan hljómatexta) og flytur út hljóðskrár alveg án nettengingar og án bakenda:
 
-- **1 reitur = 1 taktur og útbreiðsla tónlistarforms**:
-  - Margir hljómar innan reits skipta taktinum jafnt sjálfgefið, eða hægt er að sérsníða skiptinguna fyrir hvern takt (t.d. `3 + 1` í stað `2 + 2`).
+- **1 reitur = 1 taktur, stíll fyrir hvern reit og útbreiðsla tónlistarforms**:
+  - **Hraði og taktmerki** og **Spilastíll** virka eins og reitasnið í Excel: þau eiga við allt valið, stakan reit eða hvaða hlutmengi takta sem er (í Excel eða á tímalínunni með smelli, `Shift`, `Ctrl` eða með því að smella á fyrirsögn hluta), og hver reitur heldur sínum eigin BPM-hraða, taktmerki, skiptingu hljómalengda (`3 + 1` o.s.frv.) og spilastíl.
   - Brýtur sjálfkrafa út endurtekningar (`|: ... :|`, `xN`), fjölendingar og hreiðruð húsmerki (`[1-2.]`, `[1.]`, `[2.] :|`, `[3.]`), `Segno`, `Coda`, `To Coda`, `D.S.` / `D.S. con rep.`, `D.C.` / `D.C. con rep.`, `Fine`, þagnir (`N.C.`) og endurtekningu fyrri takts (`%`).
   - Styður stillanleg taktmerki (`4/4`, `3/4`, `2/4`, `6/8`, `12/8`, `5/4`, `7/8`, sérsniðið), hraða (`BPM`), taktmæli og lifandi auðkenningu á núverandi takti.
 - **Spilstílar strengjahljóðfæra**:
   - **Sláttur (Strum)** — innbyggðar forstillingar og skrefanetaritill (`↓`, `↓s`, `↑`, `✕`, `B`, þöggun).
   - **Plokk (Fingerpicking)** — fylkjisritill fyrir hlutverk strengja (`1`, `2`, `3`, `B2`, `B`).
-  - **Einstakt slag** eða **Arpeggio** í upphafi hvers hljóms (upp / niður með stillanlegum rúllutíma).
+  - **Stakt slag** eða **Arpeggía** — spilar annaðhvort einu sinni við upphaf hljóms **eða endurtekið með völdu nótnagildi** (`1/1`, `1/2.`, `1/2`, `1/4.`, `1/4`, `1/8.`, `1/8`, `1/8T`, `1/16`), með stillanlegri átt og rúllutíma.
 - **Spilstílar píanós**:
   - **Blokkhljómur**, **Arpeggio** eða **Brotinn hljómur** (fylkjisritill radda).
   - Hver hamur spilar annaðhvort **einu sinni í upphafi hvers hljóms** eða **endurtekið með völdu nótnagildi** (heilar, hálfar, fjórðungs-, áttundaparts-, punkteraðar og þríólu-lengdir).
@@ -190,8 +190,8 @@ npm run build:pages   # Byggja stöðugan GitHub Pages-pakka + manifest.xml + ve
 2. Merktu með tagi og ýttu til að byggja og hengja `ExcelChordDiagrams-Setup-win.exe`, `ExcelChordDiagrams-Installer-macos.dmg`, `manifest.xml` og `SHA256SUMS.txt` við **GitHub Releases**:
 
 ```bash
-git tag v1.3.1
-git push origin v1.3.1
+git tag v1.4.0
+git push origin v1.4.0
 ```
 
 ---

@@ -142,14 +142,14 @@ Excelin sisäänrakennettu PDF-vienti ja *Microsoft Print to PDF* pakkaavat solu
 
 Erillinen **Ääni**-välilehti toistaa valitut Excel-solut (sekä muunnetut kaaviot tarkkoine tallennettuine otteineen ja virityksineen että tavallisen sointutekstin) ja vie äänitiedostoja täysin ilman verkkoyhteyttä tai taustapalvelinta:
 
-- **1 solu = 1 tahti ja musiikillisen muodon aukaisu**:
-  - Useat soinnut samassa solussa jakavat tahdin oletuksena tasan, tai jakoa voidaan mukauttaa tahtikohtaisesti (esim. `3 + 1` eikä `2 + 2`).
+- **1 solu = 1 tahti, solukohtainen muotoilu ja musiikillisen muodon aukaisu**:
+  - **Tempo ja tahtilaji** sekä **Soittotyyli** toimivat Excelin solumuotoilun tavoin: ne kohdistuvat koko valintaan, yksittäiseen soluun tai mihin tahansa tahtien osajoukkoon (Excelissä tai aikajanalla napsauttamalla, `Shift`- tai `Ctrl`-näppäimellä tai osion otsikkoa napsauttamalla), ja jokainen solu säilyttää oman BPM-arvonsa, tahtilajinsa, sointujen kestojaon (`3 + 1` jne.) ja soittotyylinsä.
   - Aukaisee automaattisesti kertaukset (`|: ... :|`, `xN`), monimaali- ja sisäkkäismaalit (`[1-2.]`, `[1.]`, `[2.] :|`, `[3.]`), `Segno`, `Coda`, `To Coda`, `D.S.` / `D.S. con rep.`, `D.C.` / `D.C. con rep.`, `Fine`, tauot (`N.C.`) sekä edellisen tahdin toistot (`%`).
   - Tukee muokattavia tahtilajeja (`4/4`, `3/4`, `2/4`, `6/8`, `12/8`, `5/4`, `7/8`, mukautettu), tempoa (`BPM`), metronomia ja reaaliaikaista nykyisen tahdin korostusta.
 - **Kielisoittimien soittotyylit**:
   - **Komppaus** — sisäänrakennetut esiasetukset ja askelruudukkoeditori (`↓`, `↓s`, `↑`, `✕`, `B`, mykistys).
   - **Näppäily** — kieliroolimatriisieditori (`1`, `2`, `3`, `B2`, `B`).
-  - **Yksittäinen isku** tai **Arpeggio** jokaisen soinnun alussa (ylös / alas säädettävällä vyörytysajoituksella).
+  - **Isku** tai **Arpeggio** — kerran soinnun alussa **tai toistuen valitulla rytmikestolla** (`1/1`, `1/2.`, `1/2`, `1/4.`, `1/4`, `1/8.`, `1/8`, `1/8T`, `1/16`), säädettävällä suunnalla ja vyörytysajoituksella.
 - **Pianon soittotyylit**:
   - **Blokkisointu**, **Arpeggio** tai **Murrettu sointu** (äänimatriisieditori).
   - Jokainen tila soittaa joko **kerran kunkin soinnun alussa** tai **toistuu valitulla rytmikestolla** (kokonuotti, puolinuotti, neljäsosanuotti, kahdeksasosanuotti, pisteellinen ja triolikesto).
@@ -190,8 +190,8 @@ npm run build:pages   # Käännä staattinen GitHub Pages -paketti + manifest.xm
 2. Luo tunniste ja puske se rakentaaksesi ja liittääksesi tiedostot `ExcelChordDiagrams-Setup-win.exe`, `ExcelChordDiagrams-Installer-macos.dmg`, `manifest.xml` ja `SHA256SUMS.txt` **GitHub Releases** -sivulle:
 
 ```bash
-git tag v1.3.1
-git push origin v1.3.1
+git tag v1.4.0
+git push origin v1.4.0
 ```
 
 ---

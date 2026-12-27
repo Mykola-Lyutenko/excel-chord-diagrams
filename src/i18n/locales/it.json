@@ -378,5 +378,10 @@
   "audio.preset.pianoPopAcomp": "Basso — Accordo",
   "audio.preset.pianoWaltz": "Valzer (Basso — Alte — Alte)",
   "audio.preset.pianoRolling68": "6/8 continuo",
-  "audio.preset.pianoMarch24": "Marcia / Polka"
+  "audio.preset.pianoMarch24": "Marcia / Polka",
+  "audio.targetAll": "Tutti ({count})",
+  "audio.targetCells": "{count} celle",
+  "audio.selectAll": "Tutti",
+  "audio.mixed": "Misto",
+  "audio.timelineSelHint": "Clic — battuta • Shift — intervallo • Ctrl — multiplo • Titolo — sezione"
 }

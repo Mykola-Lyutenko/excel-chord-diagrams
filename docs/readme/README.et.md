@@ -142,14 +142,14 @@ Exceli sisseehitatud PDF-eksport ja *Microsoft Print to PDF* pakivad lahtripildi
 
 Spetsiaalne vahekaart **Audio** mängib valitud Exceli lahtreid (nii teisendatud diagramme nende täpsete salvestatud akordivõtete ja häälestusega kui ka tavalist akorditeksti) ning ekspordib helifaile täiesti võrguühenduseta ilma serverita:
 
-- **1 lahter = 1 takt ja muusikalise vormi lahtiharutamine**:
-  - Mitu akordi ühes lahtris jagavad takti vaikimisi võrdselt või neid saab takti kaupa kohandada (nt `3 + 1` asemel `2 + 2`).
+- **1 lahter = 1 takt, lahtripõhised sätted ja muusikalise vormi lahtiharutamine**:
+  - **Tempo ja taktimõõt** ning **Mängustiil** toimivad nagu Exceli lahtrivormindus: need rakenduvad kogu valikule, ühele lahtrile või mis tahes taktide alamhulgale (Excelis või ajajoonel klõpsates, klahvidega `Shift`, `Ctrl` või jaotise pealkirjal klõpsates) ning iga lahter säilitab oma BPM-i, taktimõõdu, akordide kestusjaotuse (`3 + 1` jne) ja mängustiili.
   - Harutab automaatselt lahti kordused (`|: ... :|`, `xN`), mitme lõpuga ja pesastatud voltad (`[1-2.]`, `[1.]`, `[2.] :|`, `[3.]`), `Segno`, `Coda`, `To Coda`, `D.S.` / `D.S. con rep.`, `D.C.` / `D.C. con rep.`, `Fine`, pausid (`N.C.`) ja taktikordused (`%`).
   - Toetab seadistatavaid taktimõõte (`4/4`, `3/4`, `2/4`, `6/8`, `12/8`, `5/4`, `7/8`, kohandatud), tempot (`BPM`), metronoomi ja aktiivse takti reaalajas esiletõstmist.
 - **Krihvidega keelpillide mängustiilid**:
   - **Strum** (rütmimäng) — sisseehitatud eelseaded ja sammu-ruudustiku redaktor (`↓`, `↓s`, `↑`, `✕`, `B`, summutus).
   - **Fingerpicking** (sõrmitsemine) — keelerollide maatriksredaktor (`1`, `2`, `3`, `B2`, `B`).
-  - **Single hit** (üksiklõök) või **Arpeggio** iga akordi alguses (üles / alla seadistatava veeretusajastusega).
+  - **Löök** või **Arpeggio** — kõlab üks kord akordi alguses **või kordub valitud rütmilise vältusega** (`1/1`, `1/2.`, `1/2`, `1/4.`, `1/4`, `1/8.`, `1/8`, `1/8T`, `1/16`), seadistatava suuna ja veeretusajastusega.
 - **Klaveri mängustiilid**:
   - **Plokkakord**, **Arpeggio** või **Murtud akord** (häältemaatriksi redaktor).
   - Iga režiim kõlab kas **ühe korra iga akordi alguses** või **kordub valitud rütmilise vältusega** (täis-, pool-, veerand-, kaheksandik-, punkteeritud ja trioolivältused).
@@ -190,8 +190,8 @@ npm run build:pages   # Koosta staatiline GitHub Pagesi pakett + manifest.xml + 
 2. Loo silt ja lükka see üles, et koostada ja lisada `ExcelChordDiagrams-Setup-win.exe`, `ExcelChordDiagrams-Installer-macos.dmg`, `manifest.xml` ja `SHA256SUMS.txt` lehele **GitHub Releases**:
 
 ```bash
-git tag v1.3.1
-git push origin v1.3.1
+git tag v1.4.0
+git push origin v1.4.0
 ```
 
 ---

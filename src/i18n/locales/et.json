@@ -378,5 +378,10 @@
   "audio.preset.pianoPopAcomp": "Bass — akord",
   "audio.preset.pianoWaltz": "Valss (Bass — ülemised — ülemised)",
   "audio.preset.pianoRolling68": "6/8 veerev",
-  "audio.preset.pianoMarch24": "Marss / polka"
+  "audio.preset.pianoMarch24": "Marss / polka",
+  "audio.targetAll": "Kõik ({count})",
+  "audio.targetCells": "{count} lahtrit",
+  "audio.selectAll": "Kõik",
+  "audio.mixed": "Erinevad",
+  "audio.timelineSelHint": "Klõps — takt • Shift — vahemik • Ctrl — mitu • Pealkiri — lõik"
 }

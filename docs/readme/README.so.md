@@ -142,14 +142,14 @@ Dhoofinta PDF ee ku dhex jirta Excel iyo *Microsoft Print to PDF* waxay dib u ca
 
 Tab-ka gaarka ah ee **Audio** wuxuu daaraa unugyada Excel ee la doortay (labadaba jaantusyada la beddelay iyadoo la adeegsanayo qaababka qabashada iyo hagaajinta codka ee kaydsan, iyo qoraalka koordhyada caadiga ah) wuxuuna si buuxda offline ahaan ugu dhoofiyaa faylasha codka iyada oo aan loo baahnayn server:
 
-- **1 unug = 1 bar iyo furfuridda qaabka muusikada**:
-  - Koordhyo badan oo ku dhex jira hal unug waxay barka u qaybiyaan si siman marka hore, ama waa la habayn karaa bar kasta (tusaale `3 + 1` halkii `2 + 2`).
+- **1 unug = 1 bar, qaabaynta unug kasta iyo furfuridda qaabka muusikada**:
+  - **Xawaaraha & Calaamada Waqtiga** iyo **Habka Ciyaarista** waxay u shaqeeyaan sida qaabaynta unugyada ee Excel: waxay ku dabaqmaan xulashada oo dhan, hal unug, ama qayb kasta oo ka mid ah baararka (gudaha Excel ama khadka waqtiga iyadoo la gujinayo, `Shift`, `Ctrl`, ama gujinta cinwaanka qaybta), unug kastana wuxuu haystaa BPM-kiisa gaarka ah, calaamadda waqtiga, qaybinta muddada koordhyada (`3 + 1`, iwm.), iyo habka ciyaarista.
   - Si toos ah ayuu u furfuraa ku-celcelinta (`|: ... :|`, `xN`), voltas dhammaadyo badan iyo kuwo is-dhex-gal ah (`[1-2.]`, `[1.]`, `[2.] :|`, `[3.]`), `Segno`, `Coda`, `To Coda`, `D.S.` / `D.S. con rep.`, `D.C.` / `D.C. con rep.`, `Fine`, nasashooyinka (`N.C.`), iyo ku-celcelinta barka (`%`).
   - Waxay taageertaa cabbirrada waqtiga ee la habayn karo (`4/4`, `3/4`, `2/4`, `6/8`, `12/8`, `5/4`, `7/8`, gaar ah), xawaaraha (`BPM`), metronome, iyo muujinta tooska ah ee barka hadda socda.
 - **Qaababka garaaca aaladaha xadhkaha leh**:
   - **Strum** — qaabab diyaar ah oo ku dhex jira iyo tafatiraha shabakadda tallaabooyinka (`↓`, `↓s`, `↑`, `✕`, `B`, aamusiin).
   - **Fingerpicking** — tafatiraha shaxda doorka xadhkaha (`1`, `2`, `3`, `B2`, `B`).
-  - **Hal garaac** ama **Arpeggio** bilowga koord kasta (kor / hoos oo leh waqtiga rogitaanka oo la habayn karo).
+  - **Ku-dhufasho** ama **Arpeggio** — waxay u ciyaartaa **hal mar bilowga koordka** ama **waxay ku celcelisaa muddo laxan oo la doortay** (`1/1`, `1/2.`, `1/2`, `1/4.`, `1/4`, `1/8.`, `1/8`, `1/8T`, `1/16`), iyadoo leh jiho iyo waqtiga rogitaanka oo la habayn karo.
 - **Qaababka garaaca biyaanada**:
   - **Akord wadajir ah (Block chord)**, **Arpeggio**, ama **Akord kala go'an (Broken chord)** (tafatiraha shaxda codadka).
   - Hab kastaa wuxuu u ciyaaraa **hal mar bilowga koord kasta** ama **wuxuu ku celceliyaa muddo laxan oo la doortay** (buuxa, badh, rubuc, siddeed, dhibic leh, iyo muddooyinka triplet).
@@ -190,8 +190,8 @@ npm run build:pages   # Dhis xidhmada GitHub Pages + manifest.xml + version.json
 2. Ku dheji calaamad (tag) oo riix si loo dhiso looguna lifaaqo `ExcelChordDiagrams-Setup-win.exe`, `ExcelChordDiagrams-Installer-macos.dmg`, `manifest.xml`, iyo `SHA256SUMS.txt` bogga **GitHub Releases**:
 
 ```bash
-git tag v1.3.1
-git push origin v1.3.1
+git tag v1.4.0
+git push origin v1.4.0
 ```
 
 ---

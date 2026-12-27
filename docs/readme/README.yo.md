@@ -142,14 +142,14 @@ Kò nílò Node.js, sáfà abẹ́lé, tàbí ẹ̀tọ́ alákòóso.
 
 Táàbù **Audio** pàtàkì máa ń ṣe àwọn sẹ́ẹ̀lì Excel tí a yàn (àwọn àwòrán tí a yí padà pẹ̀lú ìtẹ̀kọ́ọ̀dì àti túùnì wọn gan-an tí a tọ́jú, àti ọ̀rọ̀ kọ́ọ̀dì lásán) ó sì ń tẹ̀jáde àwọn fáìlì ohùn láìsí ìkànnì rárá láìsí sáfà ẹ̀yìn:
 
-- **1 sẹ́ẹ̀lì = 1 bàà àti títú ìṣètò orin sílẹ̀**:
-  - Ọ̀pọ̀ kọ́ọ̀dì nínú sẹ́ẹ̀lì kan máa ń pín bàà náà déédéé ní ìpìlẹ̀, tàbí a lè ṣe àtúnṣe rẹ̀ fún bàà kọ̀ọ̀kan (àpẹẹrẹ `3 + 1` dípò `2 + 2`).
+- **1 sẹ́ẹ̀lì = 1 bàà, àṣà sẹ́ẹ̀lì kọ̀ọ̀kan àti títú ìṣètò orin sílẹ̀**:
+  - **Iyàrà àti Àmì Àkókò** àti **Àṣà ìṣeré** máa ń ṣiṣẹ́ bíi fífọ́mátì sẹ́ẹ̀lì Excel: wọ́n máa ń ṣiṣẹ́ lórí gbogbo àṣàyàn, sẹ́ẹ̀lì kan ṣoṣo, tàbí àpapọ̀ bàà èyíkéyìí (nínú Excel tàbí lórí ìlà-àkókò nípa títẹ̀, `Shift`, `Ctrl`, tàbí títẹ àkọlé apá kan), sẹ́ẹ̀lì kọ̀ọ̀kan sì máa ń pa BPM tirẹ̀, àmì àkókò, ìpín àkókò kọ́ọ̀dì (`3 + 1`, àti bẹ́ẹ̀ bẹ́ẹ̀ lọ), àti àṣà ìṣeré rẹ̀ mọ́.
   - Máa ń tú àwọn àtúnwí (`|: ... :|`, `xN`), ọ̀pọ̀ ìparí àti àwọn volta inú ara wọn (`[1-2.]`, `[1.]`, `[2.] :|`, `[3.]`), `Segno`, `Coda`, `To Coda`, `D.S.` / `D.S. con rep.`, `D.C.` / `D.C. con rep.`, `Fine`, àwọn ìsinmi (`N.C.`), àti àtúnwí bàà simile (`%`) sílẹ̀ láládàáṣe.
   - Ń ṣètìlẹ́yìn fún àmì àkókò tí a lè ṣàtúnṣe (`4/4`, `3/4`, `2/4`, `6/8`, `12/8`, `5/4`, `7/8`, àdáni), ìyára (`BPM`), metronome, àti ìtànṣán bàà lọ́wọ́lọ́wọ́ nígbà tí ohùn bá ń dún.
 - **Àwọn ọ̀nà ṣíṣe ohun èlò onífírẹ́ẹ̀tì**:
   - **Ìgbá (Strum)** — àwọn ìṣètò àtìpìlẹ̀ inú ètò àti olóòtú àtẹ ìgbésẹ̀ (`↓`, `↓s`, `↑`, `✕`, `B`, dídákẹ́).
   - **Ìfìka-ta (Fingerpicking)** — olóòtú màtíríìsì ipò okùn (`1`, `2`, `3`, `B2`, `B`).
-  - **Ìlù kan ṣoṣo** tàbí **Arpeggio** ní ìbẹ̀rẹ̀ kọ́ọ̀dì kọ̀ọ̀kan (sókè / sísàlẹ̀ pẹ̀lú àkókò yíyí tí a lè ṣàtúnṣe).
+  - **Ìlù** tàbí **Arpeggio** — máa ń dún lẹ́ẹ̀kan ní ìbẹ̀rẹ̀ kọ́ọ̀dì **tàbí tún ṣe ní ìwọ̀n àkókò ìlù tí a yàn** (`1/1`, `1/2.`, `1/2`, `1/4.`, `1/4`, `1/8.`, `1/8`, `1/8T`, `1/16`), pẹ̀lú ìtọ́sọ́nà àti àkókò yíyí tí a lè ṣàtúnṣe.
 - **Àwọn ọ̀nà ṣíṣe píánò**:
   - **Kọ́ọ̀dì búlọ́ọ̀kì**, **Arpeggio**, tàbí **Kọ́ọ̀dì pípín** (olóòtú màtíríìsì ohùn).
   - Ipò kọ̀ọ̀kan máa ń dún **lẹ́ẹ̀kan ní ìbẹ̀rẹ̀ kọ́ọ̀dì kọ̀ọ̀kan** tàbí **tún ṣe ní ìwọ̀n àkókò ìlù tí a yàn** (àwọn àkókò whole, half, quarter, eighth, dotted, àti triplet).
@@ -190,8 +190,8 @@ npm run build:pages   # Kọ àkójọ GitHub Pages + manifest.xml + version.jso
 2. Fi àmì (tag) sí i kí o sì tì í láti kọ àti so `ExcelChordDiagrams-Setup-win.exe`, `ExcelChordDiagrams-Installer-macos.dmg`, `manifest.xml`, àti `SHA256SUMS.txt` mọ́ **GitHub Releases**:
 
 ```bash
-git tag v1.3.1
-git push origin v1.3.1
+git tag v1.4.0
+git push origin v1.4.0
 ```
 
 ---

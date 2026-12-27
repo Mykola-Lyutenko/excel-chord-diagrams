@@ -378,5 +378,10 @@
   "audio.preset.pianoPopAcomp": "Bass — Kord",
   "audio.preset.pianoWaltz": "Waltz (Bass — Sama — Sama)",
   "audio.preset.pianoRolling68": "Mirginawar 6/8",
-  "audio.preset.pianoMarch24": "March / Polka"
+  "audio.preset.pianoMarch24": "March / Polka",
+  "audio.targetAll": "Duka ({count})",
+  "audio.targetCells": "sel {count}",
+  "audio.selectAll": "Duka",
+  "audio.mixed": "Gauraye",
+  "audio.timelineSelHint": "Danna — bari • Shift — kewayon • Ctrl — da yawa • Take — sashe"
 }

@@ -378,5 +378,10 @@
   "audio.preset.pianoPopAcomp": "Bas — Akò",
   "audio.preset.pianoWaltz": "Vals (Bas — Anwo — Anwo)",
   "audio.preset.pianoRolling68": "Woule 6/8",
-  "audio.preset.pianoMarch24": "Mach / Polka"
+  "audio.preset.pianoMarch24": "Mach / Polka",
+  "audio.targetAll": "Tout ({count})",
+  "audio.targetCells": "{count} selil",
+  "audio.selectAll": "Tout",
+  "audio.mixed": "Melanje",
+  "audio.timelineSelHint": "Klike — mezi • Shift — seri • Ctrl — plizyè • Tit — seksyon"
 }

@@ -142,14 +142,14 @@ Ka waihanga a **Taiwhanga PDF Āhukahuka** i ngā **PDF āhukahuka 100%** tika m
 
 Ka purei te ripa **Ororongo** (Audio) motuhake i ngā pūtau Excel kua tīpakohia (ngā hoahoa kua hurihia mā te whakamahi i ngā āhua kōta me te whakatau oro pū kua tiakina, me te tuhinga kōta māori hoki), ā, ka kaweake i ngā kōnae ororongo i te aratau tuimotu katoa kāore he tūmau:
 
-- **1 pūtau = 1 pae me te whakatuwhera i te hanganga puoro**:
-  - Ka wehe ōrite aunoa ngā kōta maha i roto i te pūtau kotahi i te pae, ka taea rānei te whakarite mō ia pae (hei tauira `3 + 1` hei whakakapi i a `2 + 2`).
+- **1 pūtau = 1 pae, kāhua ā-pūtau me te whakatuwhera i te hanganga puoro**:
+  - Ka mahi a **Tere me te Tohu Wā** me te **Kāhua Whakatangi** pēnei i te hōputu pūtau o Excel: ka pā ki te tīpakonga katoa, ki te pūtau kotahi, ki tētahi wāhanga rānei o ngā pae (i Excel, i te rārangi wā rānei mā te pāwhiri, `Shift`, `Ctrl`, mā te pāwhiri rānei i te pane wāhanga), ā, ka pupuri tonu ia pūtau i tōna ake BPM, tohu wā, wehenga roanga kōta (`3 + 1`, me ērā atu), me te kāhua whakatangi.
   - Ka whakatuwhera aunoa i ngā tukurua (`|: ... :|`, `xN`), ngā volta mutunga-maha me ngā volta kōhanga (`[1-2.]`, `[1.]`, `[2.] :|`, `[3.]`), `Segno`, `Coda`, `To Coda`, `D.S.` / `D.S. con rep.`, `D.C.` / `D.C. con rep.`, `Fine`, ngā okiokinga (`N.C.`), me ngā tukurua pae simile (`%`).
   - Ka tautoko i ngā tohu wā ka taea te whirihora (`4/4`, `3/4`, `2/4`, `6/8`, `12/8`, `5/4`, `7/8`, ritenga), te tere (`BPM`), te pūtohu wā, me te miramira mataora i te pae o nāianei.
 - **Ngā kāhua whakatangi taputapu whai-aho**:
   - **Rākau (Strum)** — ngā tautuhinga hanga-roto me te kaiwhakatika mātiti-hīkoi (`↓`, `↓s`, `↑`, `✕`, `B`, whakakore oro).
   - **Tīpako maihao (Fingerpicking)** — kaiwhakatika mātiti tūranga-aho (`1`, `2`, `3`, `B2`, `B`).
-  - **Whiu kotahi**, **Arpeggio** rānei i te tīmatanga o ia kōta (whakarunga / whakararo me te wā huri ka taea te whirihora).
+  - **Whiu**, **Arpeggio** rānei — kotahi te whakatangi i te tīmatanga o te kōta, **ka tukurua rānei i runga i tētahi roanga manawataki kua kōwhiria** (`1/1`, `1/2.`, `1/2`, `1/4.`, `1/4`, `1/8.`, `1/8`, `1/8T`, `1/16`), me te ahunga me te wā huri ka taea te whirihora.
 - **Ngā kāhua whakatangi piana**:
   - **Kōta paraka**, **Arpeggio**, **Kōta whati** rānei (kaiwhakatika mātiti-reo).
   - Ka purei ia aratau **kotahi te wā i te tīmatanga o ia kōta**, **ka tukurua rānei i runga i tētahi roanga manawataki kua kōwhiria** (ngā roanga katoa, haurua, hauwhā, hauwaru, whai ira, me te toru-ngātahi).
@@ -190,8 +190,8 @@ npm run build:pages   # Hanga i te pūhera GitHub Pages + manifest.xml + version
 2. Tūtohua ka pana ki te hanga me te āpiti i a `ExcelChordDiagrams-Setup-win.exe`, `ExcelChordDiagrams-Installer-macos.dmg`, `manifest.xml`, me `SHA256SUMS.txt` ki **GitHub Releases**:
 
 ```bash
-git tag v1.3.1
-git push origin v1.3.1
+git tag v1.4.0
+git push origin v1.4.0
 ```
 
 ---

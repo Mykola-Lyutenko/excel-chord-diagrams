@@ -378,5 +378,10 @@
   "audio.preset.pianoPopAcomp": "Бас — Акорд",
   "audio.preset.pianoWaltz": "Валцер (Бас — Горни — Горни)",
   "audio.preset.pianoRolling68": "6/8 Разложување",
-  "audio.preset.pianoMarch24": "Марш / Полка"
+  "audio.preset.pianoMarch24": "Марш / Полка",
+  "audio.targetAll": "Сите ({count})",
+  "audio.targetCells": "{count} ќелии",
+  "audio.selectAll": "Сите",
+  "audio.mixed": "Различни",
+  "audio.timelineSelHint": "Клик — такт • Shift — опсег • Ctrl — повеќе • Наслов — секција"
 }

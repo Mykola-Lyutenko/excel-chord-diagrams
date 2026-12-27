@@ -142,14 +142,14 @@ Ny **Studio PDF Vektôra** dia mamorona **PDF vektôra 100%** mivantana avy amin
 
 Ny tabilao **Audio** natokana manokana dia mandefa ny sela Excel voafantina (na ny kisary voavadika mampiasa ny toeran-drantsana sy ny fandrindrana voatahiry marina, na ny lahatsoratra akora tsotra) ary manondrana rakitra feo tsy mila tambajotra tanteraka ary tsy mila mpizara:
 
-- **1 sela = 1 fizarana & fanokafana ny rafitra mozika**:
-  - Ny akora maro ao anaty sela iray dia mizara mitovy ny fizarana amin'ny voalohany, na azo amboarina isaky ny fizarana (ohatra `3 + 1` fa tsy `2 + 2`).
+- **1 sela = 1 fizarana, fandrindrana isaky ny sela & fanokafana ny rafitra mozika**:
+  - Ny **Hafainganam-pandeha sy marika fotoana** ary ny **Fomba fitendrena** dia miasa toy ny fandrafetana sela ao amin'ny Excel: mihatra amin'ny faritra voafantina manontolo, sela tokana, na andiam-pizarana voafantina (ao amin'ny Excel na eo amin'ny tsipika ara-potoana amin'ny alalan'ny tsindry, `Shift`, `Ctrl`, na fanindriana ny lohatenin'ny fizaran-kira), ary ny sela tsirairay dia mitazona ny BPM azy manokana, ny marika fotoana, ny fizarana ny faharetan'ny akora (`3 + 1`, sns.), ary ny fomba fitendrena.
   - Mamelatra ho azy ny famerenana (`|: ... :|`, `xN`), volta misy fiafarana maro sy mifampiditra (`[1-2.]`, `[1.]`, `[2.] :|`, `[3.]`), `Segno`, `Coda`, `To Coda`, `D.S.` / `D.S. con rep.`, `D.C.` / `D.C. con rep.`, `Fine`, fiatoana (`N.C.`), ary famerenana fizarana simile (`%`).
   - Manohana marika fotoana azo amboarina (`4/4`, `3/4`, `2/4`, `6/8`, `12/8`, `5/4`, `7/8`, namboarina), hafainganam-pandeha (`BPM`), metronoma, ary fanasongadinana mivantana ny fizarana mandeha.
 - **Fomba fitendrena zavamaneno misy tady**:
   - **Fikapohana (Strum)** — môdely efa vonona tafiditra anatiny sy mpanova tsipika dingana (`↓`, `↓s`, `↑`, `✕`, `B`, fanakatonam-peo).
   - **Fanendrena rantsana (Fingerpicking)** — mpanova tabilao andraikitry ny tady (`1`, `2`, `3`, `B2`, `B`).
-  - **Fikapohana tokana** na **Arpeggio** eo am-piandohan'ny akora tsirairay (miakatra / midina miaraka amin'ny fotoana fikorisana azo ovaina).
+  - **Fikapohana** na **Arpeggio** — milalao indray mandeha eo am-piandohan'ny akora **na miverimberina araka ny faharetana gadona voafantina** (`1/1`, `1/2.`, `1/2`, `1/4.`, `1/4`, `1/8.`, `1/8`, `1/8T`, `1/16`), miaraka amin'ny zotra sy fotoana fikorisana azo ovaina.
 - **Fomba fitendrena piano**:
   - **Akora mitambatra**, **Arpeggio**, na **Akora misaraka** (mpanova tabilao feo).
   - Ny fomba tsirairay dia milalao na **indray mandeha eo am-piandohan'ny akora tsirairay** na **miverimberina araka ny faharetana gadona voafantina** (feno, antsasany, fahefany, fahavalony, misy teboka, ary faharetana triôleta).
@@ -190,8 +190,8 @@ npm run build:pages   # Manamboatra ny fonosana GitHub Pages + manifest.xml + ve
 2. Mamoròna tag ary alefaso hanamboarana sy hametahana ny `ExcelChordDiagrams-Setup-win.exe`, `ExcelChordDiagrams-Installer-macos.dmg`, `manifest.xml`, ary `SHA256SUMS.txt` ao amin'ny **GitHub Releases**:
 
 ```bash
-git tag v1.3.1
-git push origin v1.3.1
+git tag v1.4.0
+git push origin v1.4.0
 ```
 
 ---

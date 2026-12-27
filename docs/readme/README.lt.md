@@ -142,14 +142,14 @@ Integruotas Excel PDF eksportas ir *Microsoft Print to PDF* iš naujo suglaudina
 
 Specialus **Garso** (Audio) skirtukas atkuria pažymėtus Excel langelius (tiek konvertuotas diagramas naudojant tikslias jų išsaugotas pozicijas bei derinimą, tiek paprastą akordų tekstą) ir eksportuoja garso failus visiškai neprisijungus be jokio serverio:
 
-- **1 langelis = 1 taktas ir muzikinės formos išskleidimas**:
-  - Keli akordai viename langelyje pagal numatytuosius nustatymus padalija taktą po lygiai arba gali būti pritaikyti kiekvienam taktui atskirai (pvz., `3 + 1` vietoj `2 + 2`).
+- **1 langelis = 1 taktas, kiekvieno langelio stilius ir muzikinės formos išskleidimas**:
+  - **Tempas ir metras** bei **Grojimo stilius** veikia kaip „Excel“ langelių formatavimas: jie taikomi visai pažymėtai sričiai, vienam langeliui arba bet kuriam taktų poaibiui („Excel“ programoje arba laiko juostoje spustelint, su `Shift`, `Ctrl` arba spustelint sekcijos antraštę), o kiekvienas langelis išsaugo savo BPM, metrą, akordų trukmės padalijimą (`3 + 1` ir pan.) ir grojimo stilių.
   - Automatiškai išskleidžia kartojimus (`|: ... :|`, `xN`), kelių pabaigų ir įdėtąsias voltas (`[1-2.]`, `[1.]`, `[2.] :|`, `[3.]`), `Segno`, `Coda`, `To Coda`, `D.S.` / `D.S. con rep.`, `D.C.` / `D.C. con rep.`, `Fine`, pauzes (`N.C.`) ir takto kartojimo ženklus (`%`).
   - Palaiko konfigūruojamus metrus (`4/4`, `3/4`, `2/4`, `6/8`, `12/8`, `5/4`, `7/8`, pasirinktinį), tempą (`BPM`), metronomą ir tiesioginį einamojo takto paryškinimą.
 - **Gnaibomųjų instrumentų grojimo stiliai**:
   - **Braukimas** — integruoti šablonai ir žingsnių tinklelio rengyklė (`↓`, `↓s`, `↑`, `✕`, `B`, slopinimas).
   - **Pirštų technika (Fingerpicking)** — stygų vaidmenų matricos rengyklė (`1`, `2`, `3`, `B2`, `B`).
-  - **Vienas smūgis** arba **Arpedžio** kiekvieno akordo pradžioje (aukštyn / žemyn su reguliuojamu išskleidimo laiku).
+  - **Smūgis** arba **Arpedžio** — skamba vieną kartą akordo pradžioje **arba kartojasi pasirinkta ritmine trukme** (`1/1`, `1/2.`, `1/2`, `1/4.`, `1/4`, `1/8.`, `1/8`, `1/8T`, `1/16`), su reguliuojama kryptimi ir išskleidimo laiku.
 - **Pianino grojimo stiliai**:
   - **Blokinis akordas**, **Arpedžio** arba **Išskaidytas akordas** (balsų matricos rengyklė).
   - Kiekvienas režimas skamba arba **vieną kartą akordo pradžioje**, arba **kartojasi pasirinkta ritmine trukme** (pilnosios, pusinės, ketvirtinės, aštuntinės, su tašku ir triolių trukmės).
@@ -190,8 +190,8 @@ npm run build:pages   # Sukurti statinį GitHub Pages paketą + manifest.xml + v
 2. Pažymėkite žyma (tag) ir nusiųskite, kad būtų sukurti ir prie **GitHub Releases** pridėti `ExcelChordDiagrams-Setup-win.exe`, `ExcelChordDiagrams-Installer-macos.dmg`, `manifest.xml` ir `SHA256SUMS.txt`:
 
 ```bash
-git tag v1.3.1
-git push origin v1.3.1
+git tag v1.4.0
+git push origin v1.4.0
 ```
 
 ---

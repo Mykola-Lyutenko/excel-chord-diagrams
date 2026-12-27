@@ -378,5 +378,10 @@
   "audio.preset.pianoPopAcomp": "បាស — អក័រ",
   "audio.preset.pianoWaltz": "វ៉ាល់ (បាស — លើ — លើ)",
   "audio.preset.pianoRolling68": "រមៀល 6/8",
-  "audio.preset.pianoMarch24": "ម៉ាស្យ / ប៉ុលកា"
+  "audio.preset.pianoMarch24": "ម៉ាស្យ / ប៉ុលកា",
+  "audio.targetAll": "ទាំងអស់ ({count})",
+  "audio.targetCells": "{count} ក្រឡា",
+  "audio.selectAll": "ទាំងអស់",
+  "audio.mixed": "ចម្រុះ",
+  "audio.timelineSelHint": "ចុច — បារ • Shift — ជួរ • Ctrl — ច្រើន • ចំណងជើង — ផ្នែក"
 }

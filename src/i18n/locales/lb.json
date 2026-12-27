@@ -378,5 +378,10 @@
   "audio.preset.pianoPopAcomp": "Bass — Akkord",
   "audio.preset.pianoWaltz": "Walzer (Bass — Uewen — Uewen)",
   "audio.preset.pianoRolling68": "6/8 Rullend",
-  "audio.preset.pianoMarch24": "Marsch / Polka"
+  "audio.preset.pianoMarch24": "Marsch / Polka",
+  "audio.targetAll": "All ({count})",
+  "audio.targetCells": "{count} Zellen",
+  "audio.selectAll": "All",
+  "audio.mixed": "Gemëscht",
+  "audio.timelineSelHint": "Klick — Takt • Shift — Beräich • Ctrl — méi • Titel — Sektioun"
 }

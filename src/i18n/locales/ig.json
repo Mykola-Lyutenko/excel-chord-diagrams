@@ -378,5 +378,10 @@
   "audio.preset.pianoPopAcomp": "Basị — Kọd",
   "audio.preset.pianoWaltz": "Waltz (Basị — Elu — Elu)",
   "audio.preset.pianoRolling68": "Ịgbọpụta 6/8",
-  "audio.preset.pianoMarch24": "March / Polka"
+  "audio.preset.pianoMarch24": "March / Polka",
+  "audio.targetAll": "Niile ({count})",
+  "audio.targetCells": "selụ {count}",
+  "audio.selectAll": "Niile",
+  "audio.mixed": "Agwakọtara",
+  "audio.timelineSelHint": "Pịa — baa • Shift — nso • Ctrl — ọtụtụ • Isiokwu — ngalaba"
 }

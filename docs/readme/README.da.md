@@ -142,14 +142,14 @@ Excels indbyggede PDF-eksport og *Microsoft Print to PDF* genkomprimerer cellebi
 
 Den dedikerede **Audio**-fane afspiller markerede Excel-celler (både konverterede diagrammer med deres nøjagtige gemte greb og stemning samt ren akkordtekst) og eksporterer lydfiler helt offline uden server:
 
-- **1 celle = 1 takt og udfoldelse af musikalsk form**:
-  - Flere akkorder i en celle deler som standard takten ligeligt, eller kan tilpasses pr. takt (f.eks. `3 + 1` i stedet for `2 + 2`).
+- **1 celle = 1 takt, styling pr. celle og udfoldelse af musikalsk form**:
+  - **Tempo og taktart** og **Spillestil** opfører sig som celleformatering i Excel: de gælder for hele markeringen, en enkelt celle eller en hvilken som helst delmængde af takter (i Excel eller på tidslinjen via klik, `Shift`, `Ctrl` eller ved at klikke på en sektionsoverskrift), og hver celle bevarer sin egen BPM, taktart, opdeling af akkordvarighed (`3 + 1` osv.) og spillestil.
   - Udfolder automatisk repriser (`|: ... :|`, `xN`), flerfache og indlejrede volter (`[1-2.]`, `[1.]`, `[2.] :|`, `[3.]`), `Segno`, `Coda`, `To Coda`, `D.S.` / `D.S. con rep.`, `D.C.` / `D.C. con rep.`, `Fine`, pauser (`N.C.`) og taktgjentagelser (`%`).
   - Understøtter justerbare taktarter (`4/4`, `3/4`, `2/4`, `6/8`, `12/8`, `5/4`, `7/8`, brugerdefineret), tempo (`BPM`), metronom og live fremhævelse af den aktuelle takt.
 - **Spillestile for strengeinstrumenter med bånd**:
   - **Strum** — indbyggede forudindstillinger og trin-gittereditor (`↓`, `↓s`, `↑`, `✕`, `B`, dæmpning).
   - **Fingerpicking** — matrixeditor til strengroller (`1`, `2`, `3`, `B2`, `B`).
-  - **Single hit** eller **Arpeggio** ved starten af hver akkord (op / ned med justerbar rullehastighed).
+  - **Anslag** eller **Arpeggio** — én gang ved akkordens start **eller gentaget med en valgt rytmisk varighed** (`1/1`, `1/2.`, `1/2`, `1/4.`, `1/4`, `1/8.`, `1/8`, `1/8T`, `1/16`), med justerbar retning og rulletiming.
 - **Spillestile for klaver**:
   - **Block chord**, **Arpeggio** eller **Broken chord** (stemmematrix-editor).
   - Hver tilstand spilles enten **én gang ved starten af hver akkord** eller **gentages med en valgt rytmisk nodeværdi** (hel-, halv-, fjerdedels-, ottendedels-, punkterede og triol-varigheder).
@@ -190,8 +190,8 @@ npm run build:pages   # Byg statisk GitHub Pages-pakke + manifest.xml + version.
 2. Tag og push for at bygge og vedhæfte `ExcelChordDiagrams-Setup-win.exe`, `ExcelChordDiagrams-Installer-macos.dmg`, `manifest.xml` og `SHA256SUMS.txt` til **GitHub Releases**:
 
 ```bash
-git tag v1.3.1
-git push origin v1.3.1
+git tag v1.4.0
+git push origin v1.4.0
 ```
 
 ---

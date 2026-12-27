@@ -142,14 +142,14 @@ Uhamishaji wa PDF uliojengwa ndani ya Excel na *Microsoft Print to PDF* hubana t
 
 Kichupo maalum cha **Audio** hucheza seli za Excel zilizochaguliwa (michoro iliyogeuzwa kwa kutumia mipangilio halisi ya vidole na urekebishaji iliyohifadhiwa, pamoja na maandishi ya kawaida ya kodi) na huhamisha faili za sauti bila mtandao kabisa na bila seva ya nyuma:
 
-- **Seli 1 = kipimo 1 na ufunguaji wa muundo wa muziki**:
-  - Kodi nyingi ndani ya seli hugawa kipimo sawasawa kwa chaguomsingi, au zinaweza kurekebishwa kwa kila kipimo (k.m. `3 + 1` badala ya `2 + 2`).
+- **Seli 1 = kipimo 1, mitindo ya kila seli na ufunguaji wa muundo wa muziki**:
+  - **Kasi na Saini ya Muda** na **Mtindo wa Uchezaji** hufanya kazi kama uumbizaji wa seli za Excel: hutumika kwa uteuzi mzima, seli moja, au sehemu yoyote ya vipimo (ndani ya Excel au kwenye mstari wa muda kwa kubofya, `Shift`, `Ctrl`, au kubofya kichwa cha sehemu), na kila seli huhifadhi BPM yake, saini ya muda, mgawanyo wa muda wa kodi (`3 + 1`, n.k.), na mtindo wa uchezaji.
   - Hufungua kiotomatiki marudio (`|: ... :|`, `xN`), volta za miisho mingi na zilizofungamana (`[1-2.]`, `[1.]`, `[2.] :|`, `[3.]`), `Segno`, `Coda`, `To Coda`, `D.S.` / `D.S. con rep.`, `D.C.` / `D.C. con rep.`, `Fine`, mapumziko (`N.C.`), na marudio ya kipimo ya simile (`%`).
   - Inasaidia saini za muda zinazoweza kurekebishwa (`4/4`, `3/4`, `2/4`, `6/8`, `12/8`, `5/4`, `7/8`, maalum), kasi (`BPM`), metronomu, na uangaziaji wa moja kwa moja wa kipimo kinachochezwa.
 - **Mitindo ya uchezaji wa ala zenye nyuzi**:
   - **Strum (kupiga nyuzi)** — mipangilio iliyojengwa ndani na kihariri cha gridi ya hatua (`↓`, `↓s`, `↑`, `✕`, `B`, nyamazisha).
   - **Fingerpicking (kunyanyua nyuzi)** — kihariri cha jedwali la majukumu ya nyuzi (`1`, `2`, `3`, `B2`, `B`).
-  - **Mpigo mmoja** au **Arpeggio** mwanzoni mwa kila kodi (juu / chini na muda wa mviringo unaoweza kurekebishwa).
+  - **Mpigo** au **Arpeggio** — mara moja mwanzoni mwa kodi **au hujirudia kwa muda wa mdundo uliochaguliwa** (`1/1`, `1/2.`, `1/2`, `1/4.`, `1/4`, `1/8.`, `1/8`, `1/8T`, `1/16`), pamoja na mwelekeo na muda wa mviringo unaoweza kurekebishwa.
 - **Mitindo ya uchezaji wa piano**:
   - **Kodi ya pamoja**, **Arpeggio**, au **Kodi iliyovunjwa** (kihariri cha jedwali la sauti).
   - Kila hali hucheza **mara moja mwanzoni mwa kila kodi** au **hujirudia kwa muda wa mdundo uliochaguliwa** (noti nzima, nusu, robo, thumni, yenye nukta, na triplet).
@@ -190,8 +190,8 @@ npm run build:pages   # Jenga kifurushi tuli cha GitHub Pages + manifest.xml + v
 2. Weka tag na utume ili kujenga na kuambatanisha `ExcelChordDiagrams-Setup-win.exe`, `ExcelChordDiagrams-Installer-macos.dmg`, `manifest.xml`, na `SHA256SUMS.txt` kwenye **GitHub Releases**:
 
 ```bash
-git tag v1.3.1
-git push origin v1.3.1
+git tag v1.4.0
+git push origin v1.4.0
 ```
 
 ---

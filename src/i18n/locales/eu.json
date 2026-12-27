@@ -378,5 +378,10 @@
   "audio.preset.pianoPopAcomp": "Baxua — Akordea",
   "audio.preset.pianoWaltz": "Balsa (Baxua — Goikoa — Goikoa)",
   "audio.preset.pianoRolling68": "6/8 Biribilkatua",
-  "audio.preset.pianoMarch24": "Martxa / Polka"
+  "audio.preset.pianoMarch24": "Martxa / Polka",
+  "audio.targetAll": "Guztiak ({count})",
+  "audio.targetCells": "{count} gelaxka",
+  "audio.selectAll": "Guztiak",
+  "audio.mixed": "Nahasia",
+  "audio.timelineSelHint": "Klik — konpasa • Shift — barrutia • Ctrl — anitza • Izenburua — atala"
 }

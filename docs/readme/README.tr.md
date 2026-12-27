@@ -142,14 +142,14 @@ Excel'in yerleşik PDF dışa aktarımı ve *Microsoft Print to PDF*, hücre gö
 
 Özel **Audio** sekmesi, seçili Excel hücrelerini (kayıtlı tam pozisyon ve akort bilgilerini kullanan dönüştürülmüş diyagramları ve düz akor metinlerini) çalar ve hiçbir arka uç olmadan tamamen çevrimdışı olarak ses dosyalarını dışa aktarır:
 
-- **1 hücre = 1 ölçü ve müzik formu açılımı**:
-  - Bir hücre içindeki birden çok akor varsayılan olarak ölçüyü eşit böler veya ölçü bazında özelleştirilebilir (örn. `2 + 2` yerine `3 + 1`).
+- **1 hücre = 1 ölçü, hücre bazlı stil ve müzik formu açılımı**:
+  - **Tempo ve Ölçü Birimi** ile **Çalma Stili**, Excel hücre biçimlendirmesi gibi çalışır: tüm seçime, tek bir hücreye veya ölçülerin herhangi bir alt kümesine (Excel'de veya zaman çizelgesinde tıklama, `Shift`, `Ctrl` ya da bölüm başlığına tıklayarak) uygulanır ve her hücre kendi BPM değerini, ölçü birimini, akor süresi dağılımını (`3 + 1` vb.) ve çalma stilini korur.
   - Tekrarları (`|: ... :|`, `xN`), çoklu bitişli ve iç içe voltaları (`[1-2.]`, `[1.]`, `[2.] :|`, `[3.]`), `Segno`, `Coda`, `To Coda`, `D.S.` / `D.S. con rep.`, `D.C.` / `D.C. con rep.`, `Fine`, esleri (`N.C.`) ve simile ölçü tekrarlarını (`%`) otomatik açar.
   - Ayarlanabilir ölçü birimlerini (`4/4`, `3/4`, `2/4`, `6/8`, `12/8`, `5/4`, `7/8`, özel), tempoyu (`BPM`), metronomu ve canlı geçerli ölçü vurgulamayı destekler.
 - **Perdeli enstrüman çalma stilleri**:
   - **Strum (Ritim)** — yerleşik ön ayarlar ve adım-ızgara düzenleyici (`↓`, `↓s`, `↑`, `✕`, `B`, susturma).
   - **Fingerpicking (Parmak stili)** — tel-rol matrisi düzenleyici (`1`, `2`, `3`, `B2`, `B`).
-  - Her akorun başında **Tek vuruş (Single hit)** veya **Arpeggio** (ayarlanabilir süpürme süresiyle yukarı / aşağı).
+  - **Vuruş** veya **Arpeggio** — akor başlangıcında bir kez **veya seçilen ritmik sürede tekrarlanarak** (`1/1`, `1/2.`, `1/2`, `1/4.`, `1/4`, `1/8.`, `1/8`, `1/8T`, `1/16`), ayarlanabilir yön ve süpürme süresiyle çalar.
 - **Piyano çalma stilleri**:
   - **Blok akor (Block chord)**, **Arpeggio** veya **Kırık akor (Broken chord)** (ses-matrisi düzenleyici).
   - Her mod **her akorun başında bir kez** çalar veya **seçilen ritmik sürede tekrarlanır** (birlik, ikilik, dörtlük, sekizlik, noktalı ve üçleme süreleri).
@@ -190,8 +190,8 @@ npm run build:pages   # Statik GitHub Pages paketi + manifest.xml + version.json
 2. `ExcelChordDiagrams-Setup-win.exe`, `ExcelChordDiagrams-Installer-macos.dmg`, `manifest.xml` ve `SHA256SUMS.txt` dosyalarını oluşturup **GitHub Releases**'e eklemek için etiket oluşturun ve gönderin:
 
 ```bash
-git tag v1.3.1
-git push origin v1.3.1
+git tag v1.4.0
+git push origin v1.4.0
 ```
 
 ---

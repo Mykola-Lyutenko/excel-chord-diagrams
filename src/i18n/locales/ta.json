@@ -378,5 +378,10 @@
   "audio.preset.pianoPopAcomp": "பேஸ் — கார்டு",
   "audio.preset.pianoWaltz": "வால்ட்ஸ் (பேஸ் — மேல் — மேல்)",
   "audio.preset.pianoRolling68": "6/8 ரோலிங்",
-  "audio.preset.pianoMarch24": "மார்ச் / போல்கா"
+  "audio.preset.pianoMarch24": "மார்ச் / போல்கா",
+  "audio.targetAll": "அனைத்தும் ({count})",
+  "audio.targetCells": "{count} கலங்கள்",
+  "audio.selectAll": "அனைத்தும்",
+  "audio.mixed": "கலப்பு",
+  "audio.timelineSelHint": "கிளிக் — பார் • Shift — வரம்பு • Ctrl — பல • தலைப்பு — பிரிவு"
 }

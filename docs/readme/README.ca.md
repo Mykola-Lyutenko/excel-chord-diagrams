@@ -142,14 +142,14 @@ L'**Estudi PDF Vectorial** genera **PDF 100% vectorials** directament a partir d
 
 La pestanya dedicada **Àudio** reprodueix les cel·les d'Excel seleccionades (tant diagrames convertits utilitzant exactament les seves posicions i afinació desades, com text pla d'acords) i exporta fitxers d'àudio completament fora de línia sense servidor:
 
-- **1 cel·la = 1 compàs i desplegament de la forma musical**:
-  - Diversos acords dins d'una cel·la divideixen el compàs a parts iguals per defecte, o es poden personalitzar per compàs (p. ex., `3 + 1` en lloc de `2 + 2`).
+- **1 cel·la = 1 compàs, estil per cel·la i desplegament de la forma musical**:
+  - **Tempo i compàs** i **Estil d'interpretació** es comporten com el format de cel·les d'Excel: s'apliquen a tota la selecció, a una sola cel·la o a qualsevol subconjunt de compassos (a Excel o a la línia de temps fent clic, amb `Shift`, `Ctrl` o fent clic en un encapçalament de secció), i cada cel·la conserva el seu propi BPM, compàs, divisió de durada dels acords (`3 + 1`, etc.) i estil d'interpretació.
   - Desplega automàticament repeticions (`|: ... :|`, `xN`), caselles múltiples i imbricades (`[1-2.]`, `[1.]`, `[2.] :|`, `[3.]`), `Segno`, `Coda`, `To Coda`, `D.S.` / `D.S. con rep.`, `D.C.` / `D.C. con rep.`, `Fine`, silencis (`N.C.`) i repeticions de compàs (`%`).
   - Admet compassos configurables (`4/4`, `3/4`, `2/4`, `6/8`, `12/8`, `5/4`, `7/8`, personalitzats), tempo (`BPM`), metrònom i ressaltat en directe del compàs actual.
 - **Estils d'interpretació per a instruments amb trasts**:
   - **Rasgueig (Strum)** — predefinicions integrades i editor de graella de passos (`↓`, `↓s`, `↑`, `✕`, `B`, silenciat).
   - **Punteig amb dits (Fingerpicking)** — editor matricial per funció de corda (`1`, `2`, `3`, `B2`, `B`).
-  - **Atac únic** o **Arpegi** a l'inici de cada acord (ascendent / descendent amb temporització de desplegament configurable).
+  - **Cop** o **Arpegi** — una vegada a l'inici de l'acord **o es repeteix amb una durada rítmica escollida** (`1/1`, `1/2.`, `1/2`, `1/4.`, `1/4`, `1/8.`, `1/8`, `1/8T`, `1/16`), amb direcció i temporització de desplegament configurables.
 - **Estils d'interpretació per a piano**:
   - **Acord en bloc**, **Arpegi** o **Acord trencat** (editor de matriu de veus).
   - Cada mode sona **una vegada a l'inici de cada acord** o **es repeteix amb una durada rítmica escollida** (rodones, blanques, negres, corxeres, figures amb puntet i tresets).
@@ -190,8 +190,8 @@ npm run build:pages   # Compila el paquet estàtic de GitHub Pages + manifest.xm
 2. Etiqueteu i feu push per compilar i adjuntar `ExcelChordDiagrams-Setup-win.exe`, `ExcelChordDiagrams-Installer-macos.dmg`, `manifest.xml` i `SHA256SUMS.txt` a **GitHub Releases**:
 
 ```bash
-git tag v1.3.1
-git push origin v1.3.1
+git tag v1.4.0
+git push origin v1.4.0
 ```
 
 ---

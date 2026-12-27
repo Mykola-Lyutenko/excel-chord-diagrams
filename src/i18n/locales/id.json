@@ -378,5 +378,10 @@
   "audio.preset.pianoPopAcomp": "Bas — Akor",
   "audio.preset.pianoWaltz": "Waltz (Bas — Atas — Atas)",
   "audio.preset.pianoRolling68": "Gulir 6/8",
-  "audio.preset.pianoMarch24": "Mars / Polka"
+  "audio.preset.pianoMarch24": "Mars / Polka",
+  "audio.targetAll": "Semua ({count})",
+  "audio.targetCells": "{count} sel",
+  "audio.selectAll": "Semua",
+  "audio.mixed": "Campuran",
+  "audio.timelineSelHint": "Klik — birama • Shift — rentang • Ctrl — banyak • Judul — bagian"
 }

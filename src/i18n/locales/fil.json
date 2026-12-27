@@ -378,5 +378,10 @@
   "audio.preset.pianoPopAcomp": "Bass — Chord",
   "audio.preset.pianoWaltz": "Waltz (Bass — Itaas — Itaas)",
   "audio.preset.pianoRolling68": "6/8 Rolling",
-  "audio.preset.pianoMarch24": "Martsa / Polka"
+  "audio.preset.pianoMarch24": "Martsa / Polka",
+  "audio.targetAll": "Lahat ({count})",
+  "audio.targetCells": "{count} cell",
+  "audio.selectAll": "Lahat",
+  "audio.mixed": "Halo-halo",
+  "audio.timelineSelHint": "I-click — bar • Shift — saklaw • Ctrl — marami • Pamagat — seksyon"
 }

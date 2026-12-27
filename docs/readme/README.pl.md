@@ -142,14 +142,14 @@ Wbudowany eksport PDF w Excel oraz *Microsoft Print to PDF* ponownie kompresują
 
 Dedykowana karta **Audio** odtwarza zaznaczone komórki Excel (zarówno przekonwertowane diagramy z wykorzystaniem ich dokładnie zapisanych układów i stroju, jak i zwykły tekst akordów) oraz eksportuje pliki dźwiękowe całkowicie offline, bez żadnego serwera:
 
-- **1 komórka = 1 takt i rozwijanie formy muzycznej**:
-  - Wiele akordów w jednej komórce domyślnie dzieli takt po równo lub może być dostosowane dla każdego taktu osobno (np. `3 + 1` zamiast `2 + 2`).
+- **1 komórka = 1 takt, style dla pojedynczych komórek i rozwijanie formy muzycznej**:
+  - **Tempo i metrum** oraz **Styl gry** działają jak formatowanie komórek w Excelu: dotyczą całego zaznaczenia, pojedynczej komórki lub dowolnego podzbioru taktów (w Excelu lub na osi czasu przez kliknięcie, `Shift`, `Ctrl` albo kliknięcie nagłówka sekcji), a każda komórka zachowuje własne BPM, metrum, podział czasu trwania akordów (`3 + 1` itp.) oraz styl gry.
   - Automatycznie rozwija repetycje (`|: ... :|`, `xN`), wolty wielokrotne i zagnieżdżone (`[1-2.]`, `[1.]`, `[2.] :|`, `[3.]`), `Segno`, `Coda`, `To Coda`, `D.S.` / `D.S. con rep.`, `D.C.` / `D.C. con rep.`, `Fine`, pauzy (`N.C.`) oraz powtórzenia taktu simile (`%`).
   - Obsługuje konfigurowalne metrum (`4/4`, `3/4`, `2/4`, `6/8`, `12/8`, `5/4`, `7/8`, własne), tempo (`BPM`), metronom oraz podświetlanie bieżącego taktu na żywo.
 - **Style gry na instrumentach progowych**:
   - **Bicie (Strum)** — wbudowane presety oraz edytor siatki kroków (`↓`, `↓s`, `↑`, `✕`, `B`, tłumienie).
   - **Fingerpicking** — macierzowy edytor ról strun (`1`, `2`, `3`, `B2`, `B`).
-  - **Pojedyncze uderzenie** lub **Arpeggio** na początku każdego akordu (w górę / w dół z regulowanym czasem rozłożenia).
+  - **Uderzenie** lub **Arpeggio** — raz na początku akordu **lub z powtarzaniem w wybranej wartości rytmicznej** (`1/1`, `1/2.`, `1/2`, `1/4.`, `1/4`, `1/8.`, `1/8`, `1/8T`, `1/16`), z konfigurowalnym kierunkiem i czasem rozłożenia.
 - **Style gry na fortepianie**:
   - **Akord blokowy**, **Arpeggio** lub **Akord rozłożony** (edytor macierzy głosów).
   - Każdy tryb gra **raz na początku każdego akordu** lub **powtarza się z wybraną wartością rytmiczną** (cała nuta, półnuta, ćwierćnuta, ósemka, wartości z kropką oraz triole).
@@ -190,8 +190,8 @@ npm run build:pages   # Zbuduj statyczny pakiet GitHub Pages + manifest.xml + ve
 2. Utwórz tag i wypchnij go, aby zbudować i dołączyć `ExcelChordDiagrams-Setup-win.exe`, `ExcelChordDiagrams-Installer-macos.dmg`, `manifest.xml` oraz `SHA256SUMS.txt` do **GitHub Releases**:
 
 ```bash
-git tag v1.3.1
-git push origin v1.3.1
+git tag v1.4.0
+git push origin v1.4.0
 ```
 
 ---

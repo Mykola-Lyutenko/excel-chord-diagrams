@@ -142,14 +142,14 @@ Excel-in daxili PDF ixracı və *Microsoft Print to PDF* xana şəkillərini itk
 
 Xüsusi **Audio** vərəqi seçilmiş Excel xanalarını (həm saxlanmış dəqiq applikasiyaları və kökləməni istifadə edən çevrilmiş diaqramları, həm də adi akkord mətnini) səsləndirir və heç bir server olmadan tam oflayn rejimdə audio fayllar ixrac edir:
 
-- **1 xana = 1 takt və musiqi formasının açılması**:
-  - Bir xanadakı bir neçə akkord susmaya görə taktı bərabər bölür və ya hər takt üzrə fərdiləşdirilə bilər (məsələn `2 + 2` əvəzinə `3 + 1`).
+- **1 xana = 1 takt, xana üzrə üslublaşdırma və musiqi formasının açılması**:
+  - **Temp və ölçü** və **İfa üslubu** Excel xana formatlaması kimi işləyir: bütün seçimə, tək bir xanaya və ya taktların istənilən alt dəstinə tətbiq olunur (Excel-də və ya zaman xəttində klikləməklə, `Shift`, `Ctrl` ilə və ya bölmə başlığına klikləməklə) və hər bir xana öz BPM-ini, ölçüsünü, akkord müddəti bölgüsünü (`3 + 1` və s.) və ifa üslubunu qoruyub saxlayır.
   - Təkrarları (`|: ... :|`, `xN`), çoxsonluqlu və iç-içə voltaları (`[1-2.]`, `[1.]`, `[2.] :|`, `[3.]`), `Segno`, `Coda`, `To Coda`, `D.S.` / `D.S. con rep.`, `D.C.` / `D.C. con rep.`, `Fine`, pauzaları (`N.C.`) və oxşar takt təkrarlarını (`%`) avtomatik açır.
   - Tənzimlənən ölçüləri (`4/4`, `3/4`, `2/4`, `6/8`, `12/8`, `5/4`, `7/8`, fərdi), tempi (`BPM`), metronomu və cari taktın canlı işıqlandırılmasını dəstəkləyir.
 - **Pərdəli alətlərin ifa üslubları**:
   - **Strum (Zərb)** — daxili şablonlar və addım-tor redaktoru (`↓`, `↓s`, `↑`, `✕`, `B`, səsboğma).
   - **Fingerpicking (Barmaqla çalma)** — sim-rol matrisi redaktoru (`1`, `2`, `3`, `B2`, `B`).
-  - Hər akkordun əvvəlində **Single hit (Tək zərbə)** və ya **Arpeggio** (tənzimlənən yuvarlanma vaxtı ilə yuxarı / aşağı).
+  - **Zərbə** və ya **Arpecio** — ya akkordun əvvəlində bir dəfə səslənir, **ya da seçilmiş ritmik müddətdə təkrarlanır** (`1/1`, `1/2.`, `1/2`, `1/4.`, `1/4`, `1/8.`, `1/8`, `1/8T`, `1/16`), istiqaməti və yuvarlanma vaxtı tənzimlənə bilər.
 - **Fortepiano ifa üslubları**:
   - **Block chord**, **Arpeggio** və ya **Broken chord** (səs-matris redaktoru).
   - Hər rejim ya **hər akkordun əvvəlində bir dəfə** səslənir, ya da **seçilmiş ritmik müddətdə təkrarlanır** (bütöv, yarım, çərək, səkkizlik, nöqtəli və triol müddətləri).
@@ -190,8 +190,8 @@ npm run build:pages   # Statik GitHub Pages paketi + manifest.xml + version.json
 2. `ExcelChordDiagrams-Setup-win.exe`, `ExcelChordDiagrams-Installer-macos.dmg`, `manifest.xml` və `SHA256SUMS.txt` fayllarını yığıb **GitHub Releases**-ə əlavə etmək üçün teq yaradın və göndərin:
 
 ```bash
-git tag v1.3.1
-git push origin v1.3.1
+git tag v1.4.0
+git push origin v1.4.0
 ```
 
 ---

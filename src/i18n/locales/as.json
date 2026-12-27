@@ -378,5 +378,10 @@
   "audio.preset.pianoPopAcomp": "বেছ — ক’ৰ্ড",
   "audio.preset.pianoWaltz": "ৱাল্টজ (বেছ — ওপৰৰ — ওপৰৰ)",
   "audio.preset.pianoRolling68": "6/8 ৰ’লিং",
-  "audio.preset.pianoMarch24": "মাৰ্চ / প’ল্কা"
+  "audio.preset.pianoMarch24": "মাৰ্চ / প’ল্কা",
+  "audio.targetAll": "সকলো ({count})",
+  "audio.targetCells": "{count} কক্ষ",
+  "audio.selectAll": "সকলো",
+  "audio.mixed": "মিশ্ৰিত",
+  "audio.timelineSelHint": "ক্লিক — বাৰ • Shift — পৰিসৰ • Ctrl — একাধিক • শিৰোনাম — অংশ"
 }

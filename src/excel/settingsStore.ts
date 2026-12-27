@@ -6,6 +6,7 @@ import type {
 import {
   DEFAULT_AUDIO_PLAYBACK_SETTINGS,
   sanitizeAudioPlaybackSettings,
+  sanitizeMeasureOverride,
   type AudioPlaybackSettings,
   type MeasurePlaybackOverride,
 } from "../audio/types";
@@ -236,14 +237,21 @@ export async function persistSettings(settings: PluginSettings): Promise<void> {
   }
 }
 
+function sanitizeOverridesMap(raw: unknown): Record<string, MeasurePlaybackOverride> {
+  if (!raw || typeof raw !== "object") return {};
+  const out: Record<string, MeasurePlaybackOverride> = {};
+  for (const [key, val] of Object.entries(raw as Record<string, unknown>)) {
+    const clean = sanitizeMeasureOverride(val);
+    if (clean) out[key] = clean;
+  }
+  return out;
+}
+
 export function loadLocalAudioOverrides(): Record<string, MeasurePlaybackOverride> {
   try {
     const raw = globalThis.localStorage?.getItem(AUDIO_OVERRIDES_STORAGE_KEY);
     if (!raw) return {};
-    const parsed = JSON.parse(raw) as unknown;
-    return parsed && typeof parsed === "object"
-      ? (parsed as Record<string, MeasurePlaybackOverride>)
-      : {};
+    return sanitizeOverridesMap(JSON.parse(raw));
   } catch {
     return {};
   }
@@ -264,10 +272,7 @@ export async function loadEffectiveAudioOverrides(): Promise<
       if (item.isNullObject || typeof item.value !== "string") {
         return local;
       }
-      const parsed = JSON.parse(item.value) as unknown;
-      return parsed && typeof parsed === "object"
-        ? (parsed as Record<string, MeasurePlaybackOverride>)
-        : local;
+      return sanitizeOverridesMap(JSON.parse(item.value));
     });
   } catch {
     return local;

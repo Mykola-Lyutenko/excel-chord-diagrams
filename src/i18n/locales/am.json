@@ -378,5 +378,10 @@
   "audio.preset.pianoPopAcomp": "ባስ — ኮርድ",
   "audio.preset.pianoWaltz": "ዋልትዝ (ባስ — የላይኛው — የላይኛው)",
   "audio.preset.pianoRolling68": "6/8 የሚሽከረከር",
-  "audio.preset.pianoMarch24": "ማርች / ፖልካ"
+  "audio.preset.pianoMarch24": "ማርች / ፖልካ",
+  "audio.targetAll": "ሁሉም ({count})",
+  "audio.targetCells": "{count} ሕዋሶች",
+  "audio.selectAll": "ሁሉም",
+  "audio.mixed": "የተቀላቀለ",
+  "audio.timelineSelHint": "ጠቅ — ባር • Shift — ክልል • Ctrl — ብዙ • ርዕስ — ክፍል"
 }

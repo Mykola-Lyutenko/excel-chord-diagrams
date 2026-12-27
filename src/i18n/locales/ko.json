@@ -378,5 +378,10 @@
   "audio.preset.pianoPopAcomp": "베이스 — 코드",
   "audio.preset.pianoWaltz": "왈츠 (베이스 — 상단음 — 상단음)",
   "audio.preset.pianoRolling68": "6/8 롤링",
-  "audio.preset.pianoMarch24": "행진곡 / 폴카"
+  "audio.preset.pianoMarch24": "행진곡 / 폴카",
+  "audio.targetAll": "전체 ({count})",
+  "audio.targetCells": "{count}셀",
+  "audio.selectAll": "전체",
+  "audio.mixed": "혼합",
+  "audio.timelineSelHint": "클릭 — 마디 • Shift — 범위 • Ctrl — 다중 • 제목 — 섹션"
 }

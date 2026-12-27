@@ -142,14 +142,14 @@ Excel's built-in PDF export and *Microsoft Print to PDF* re-compress cell images
 
 The dedicated **Audio** tab plays selected Excel cells (both converted diagrams using their exact stored voicings and tuning, and plain chord text) and exports audio files completely offline with zero backend:
 
-- **1 cell = 1 measure & musical form unrolling**:
-  - Multiple chords inside a cell split the measure equally by default, or can be customized per bar (e.g. `3 + 1` instead of `2 + 2`).
+- **1 cell = 1 measure, per-cell styling & musical form unrolling**:
+  - **Tempo & Time Signature** and **Playing Style** behave like Excel cell formatting: they apply to the entire selection, a single cell, or any subset of bars (in Excel or in the timeline via click, `Shift`, `Ctrl`, or clicking a section heading), and every cell retains its own BPM, time signature, chord duration split (`3 + 1`, etc.), and playing style.
   - Automatically unrolls repeats (`|: ... :|`, `xN`), multi-ending and nested voltas (`[1-2.]`, `[1.]`, `[2.] :|`, `[3.]`), `Segno`, `Coda`, `To Coda`, `D.S.` / `D.S. con rep.`, `D.C.` / `D.C. con rep.`, `Fine`, rests (`N.C.`), and simile bar repeats (`%`).
   - Supports configurable time signatures (`4/4`, `3/4`, `2/4`, `6/8`, `12/8`, `5/4`, `7/8`, custom), tempo (`BPM`), metronome, and live current-measure highlighting.
 - **Fretted instrument playing styles**:
   - **Strum** — built-in presets and step-grid editor (`↓`, `↓s`, `↑`, `✕`, `B`, mute).
   - **Fingerpicking** — string-role matrix editor (`1`, `2`, `3`, `B2`, `B`).
-  - **Single hit** or **Arpeggio** at the start of each chord (up / down with configurable roll timing).
+  - **Hit** or **Arpeggio** — once at chord onset **or repeating at a chosen rhythmic duration** (`1/1`, `1/2.`, `1/2`, `1/4.`, `1/4`, `1/8.`, `1/8`, `1/8T`, `1/16`), with configurable direction and roll timing.
 - **Piano playing styles**:
   - **Block chord**, **Arpeggio**, or **Broken chord** (voice-matrix editor).
   - Each mode plays either **once at the start of each chord** or **repeats at a chosen rhythmic duration** (whole, half, quarter, eighth, dotted, and triplet durations).
@@ -190,8 +190,8 @@ npm run build:pages   # Build static GitHub Pages bundle + manifest.xml + versio
 2. Tag and push to build and attach `ExcelChordDiagrams-Setup-win.exe`, `ExcelChordDiagrams-Installer-macos.dmg`, `manifest.xml`, and `SHA256SUMS.txt` to **GitHub Releases**:
 
 ```bash
-git tag v1.3.1
-git push origin v1.3.1
+git tag v1.4.0
+git push origin v1.4.0
 ```
 
 ---

@@ -378,5 +378,10 @@
   "audio.preset.pianoPopAcomp": "Oro ngū — Oro hono",
   "audio.preset.pianoWaltz": "Waltz (Oro ngū — Runga — Runga)",
   "audio.preset.pianoRolling68": "Hurihuri 6/8",
-  "audio.preset.pianoMarch24": "Hīkoi / Polka"
+  "audio.preset.pianoMarch24": "Hīkoi / Polka",
+  "audio.targetAll": "Katoa ({count})",
+  "audio.targetCells": "{count} pūtau",
+  "audio.selectAll": "Katoa",
+  "audio.mixed": "Hanu",
+  "audio.timelineSelHint": "Pāwhiri — pā • Shift — awhe • Ctrl — maha • Upoko — wāhanga"
 }

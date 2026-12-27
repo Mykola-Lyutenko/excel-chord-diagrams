@@ -142,14 +142,14 @@ Gineann **Stiúideo Veicteoir-PDF** **PDFanna 100% veicteora** go díreach ó bh
 
 Seinneann an táb tiomnaithe **Fuaime** cealla Excel roghnaithe (idír léaráidí tiontaithe ag baint úsáide as a leaganacha agus a dtiúnadh beacht stóráilte, agus gnáth-théacs corda) agus easpórtálann sé comhaid fuaime go hiomlán as líne gan freastalaí cúil:
 
-- **1 chill = 1 bharra agus dífhilleadh foirme ceoil**:
-  - Roinneann ilchordaí laistigh de chill an barra go cothrom mar réamhshocrú, nó is féidir é a shaincheapadh in aghaidh an bharra (m.sh. `3 + 1` in ionad `2 + 2`).
+- **1 chill = 1 bharra, stíl in aghaidh na cille agus dífhilleadh foirme ceoil**:
+  - Feidhmíonn **Luas & Amchomhartha** agus **Stíl Sheinnte** cosúil le formáidiú cealla Excel: cuireann siad i bhfeidhm ar an roghnúchán iomlán, ar chill aonair, nó ar aon fho-thacar barraí (in Excel nó san amlíne trí chliceáil, `Shift`, `Ctrl`, nó cliceáil ar cheannteideal rannáin), agus coinníonn gach cill a BPM féin, a hamchomhartha féin, a roinnt faid corda (`3 + 1`, srl.), agus a stíl sheinnte féin.
   - Dífhilleann sé go huathoibríoch athráite (`|: ... :|`, `xN`), ilchríochnuithe agus voltaí neadaithe (`[1-2.]`, `[1.]`, `[2.] :|`, `[3.]`), `Segno`, `Coda`, `To Coda`, `D.S.` / `D.S. con rep.`, `D.C.` / `D.C. con rep.`, `Fine`, sosanna (`N.C.`), agus athráite simile (`%`).
   - Tacaíonn sé le hamchomharthaí inchumraithe (`4/4`, `3/4`, `2/4`, `6/8`, `12/8`, `5/4`, `7/8`, saincheaptha), luas (`BPM`), meitreanóm, agus aibhsiú beo ar an mbarra reatha.
 - **Stíleanna seinnte d'uirlisí cipín**:
   - **Stram** — réamhshocruithe ionsuite agus eagarthóir greille céime (`↓`, `↓s`, `↑`, `✕`, `B`, balbhú).
   - **Piocadh méire** — eagarthóir maitríse ról sreinge (`1`, `2`, `3`, `B2`, `B`).
-  - **Buille aonair** nó **Airpéitse** ag tús gach corda (suas / síos le ham rollta inchumraithe).
+  - **Buille** nó **Airpéitse** — uair amháin ag tús an chorda **nó á athsheinm ar fhad rithimeach roghnaithe** (`1/1`, `1/2.`, `1/2`, `1/4.`, `1/4`, `1/8.`, `1/8`, `1/8T`, `1/16`), le treo agus am rollta inchumraithe.
 - **Stíleanna seinnte pianó**:
   - **Corda bloc**, **Airpéitse**, nó **Corda briste** (eagarthóir maitríse gutha).
   - Seinneann gach mód **uair amháin ag tús gach corda** nó **athsheinneann sé ar fhad rithimeach roghnaithe** (nóta iomlán, leathnóta, ceathrúnóta, ochtúnóta, faid phoncaithe agus tríréid).
@@ -190,8 +190,8 @@ npm run build:pages   # Tóg beart statach GitHub Pages + manifest.xml + version
 2. Cuir clib air agus brúigh chun `ExcelChordDiagrams-Setup-win.exe`, `ExcelChordDiagrams-Installer-macos.dmg`, `manifest.xml` agus `SHA256SUMS.txt` a thógáil agus a cheangal le **GitHub Releases**:
 
 ```bash
-git tag v1.3.1
-git push origin v1.3.1
+git tag v1.4.0
+git push origin v1.4.0
 ```
 
 ---

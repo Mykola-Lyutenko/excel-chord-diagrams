@@ -378,5 +378,10 @@
   "audio.preset.pianoPopAcomp": "Baxx — Akkordju",
   "audio.preset.pianoWaltz": "Valz (Baxx — Fuq — Fuq)",
   "audio.preset.pianoRolling68": "Tidwir 6/8",
-  "audio.preset.pianoMarch24": "Marċ / Polka"
+  "audio.preset.pianoMarch24": "Marċ / Polka",
+  "audio.targetAll": "Kollha ({count})",
+  "audio.targetCells": "{count} ċelloli",
+  "audio.selectAll": "Kollha",
+  "audio.mixed": "Imħallat",
+  "audio.timelineSelHint": "Ikklikkja — battuta • Shift — medda • Ctrl — diversi • Titlu — sezzjoni"
 }

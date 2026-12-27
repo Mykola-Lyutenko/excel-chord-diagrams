@@ -378,5 +378,10 @@
   "audio.preset.pianoPopAcomp": "Bas — Akkord",
   "audio.preset.pianoWaltz": "Vals (Bas — Üst — Üst)",
   "audio.preset.pianoRolling68": "6/8 Axıcı",
-  "audio.preset.pianoMarch24": "Marş / Polka"
+  "audio.preset.pianoMarch24": "Marş / Polka",
+  "audio.targetAll": "Hamısı ({count})",
+  "audio.targetCells": "{count} xana",
+  "audio.selectAll": "Hamısı",
+  "audio.mixed": "Qarışıq",
+  "audio.timelineSelHint": "Klik — takt • Shift — diapazon • Ctrl — bir neçə • Başlıq — bölmə"
 }

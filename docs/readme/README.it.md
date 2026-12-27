@@ -142,14 +142,14 @@ Lo **Studio PDF vettoriale** genera **PDF 100% vettoriali** direttamente da prim
 
 La scheda **Audio** dedicata riproduce le celle Excel selezionate (sia diagrammi convertiti usando esattamente i voicing e l'accordatura salvati, sia semplice testo di accordi) ed esporta file audio completamente offline senza alcun backend:
 
-- **1 cella = 1 battuta e svolgimento della forma musicale**:
-  - Più accordi all'interno di una cella dividono la battuta in parti uguali per impostazione predefinita, oppure possono essere personalizzati per battuta (ad es. `3 + 1` invece di `2 + 2`).
+- **1 cella = 1 battuta, stile per singola cella e svolgimento della forma musicale**:
+  - **Tempo e indicazione di tempo** e **Stile esecutivo** si comportano come la formattazione delle celle di Excel: si applicano all'intera selezione, a una singola cella o a qualsiasi sottoinsieme di battute (in Excel o nella timeline tramite clic, `Shift`, `Ctrl` o cliccando sull'intestazione di una sezione), e ogni cella mantiene il proprio BPM, indicazione di tempo, suddivisione della durata degli accordi (`3 + 1`, ecc.) e stile esecutivo.
   - Svolge automaticamente ritornelli (`|: ... :|`, `xN`), volte multi-finale e annidate (`[1-2.]`, `[1.]`, `[2.] :|`, `[3.]`), `Segno`, `Coda`, `To Coda`, `D.S.` / `D.S. con rep.`, `D.C.` / `D.C. con rep.`, `Fine`, pause (`N.C.`) e ripetizioni di battuta simile (`%`).
   - Supporta indicazioni di tempo configurabili (`4/4`, `3/4`, `2/4`, `6/8`, `12/8`, `5/4`, `7/8`, personalizzato), tempo (`BPM`), metronomo ed evidenziazione dal vivo della battuta corrente.
 - **Stili esecutivi per strumenti a tasti**:
   - **Strum** — preset integrati ed editor a griglia di passi (`↓`, `↓s`, `↑`, `✕`, `B`, stoppato).
   - **Fingerpicking** — editor a matrice per il ruolo delle corde (`1`, `2`, `3`, `B2`, `B`).
-  - **Colpo singolo** o **Arpeggio** all'inizio di ciascun accordo (ascendente / discendente con durata di arpeggiatura configurabile).
+  - **Colpo** o **Arpeggio** — una volta all'inizio dell'accordo **oppure ripetuto con la durata ritmica scelta** (`1/1`, `1/2.`, `1/2`, `1/4.`, `1/4`, `1/8.`, `1/8`, `1/8T`, `1/16`), con direzione e durata di arpeggiatura configurabili.
 - **Stili esecutivi per pianoforte**:
   - **Accordo a blocco**, **Arpeggio** o **Accordo spezzato** (editor a matrice delle voci).
   - Ogni modalità viene eseguita **una volta all'inizio di ciascun accordo** oppure **ripetuta con la durata ritmica scelta** (intera, metà, quarto, ottavo, col punto e terzine).
@@ -190,8 +190,8 @@ npm run build:pages   # Genera bundle statico GitHub Pages + manifest.xml + vers
 2. Crea e invia un tag per compilare e allegare `ExcelChordDiagrams-Setup-win.exe`, `ExcelChordDiagrams-Installer-macos.dmg`, `manifest.xml` e `SHA256SUMS.txt` su **GitHub Releases**:
 
 ```bash
-git tag v1.3.1
-git push origin v1.3.1
+git tag v1.4.0
+git push origin v1.4.0
 ```
 
 ---

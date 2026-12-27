@@ -378,5 +378,10 @@
   "audio.preset.pianoPopAcomp": "Baas — Koodh",
   "audio.preset.pianoWaltz": "Waltz (Baas — Sare — Sare)",
   "audio.preset.pianoRolling68": "6/8 Wareegaya",
-  "audio.preset.pianoMarch24": "March / Polka"
+  "audio.preset.pianoMarch24": "March / Polka",
+  "audio.targetAll": "Dhammaan ({count})",
+  "audio.targetCells": "{count} unug",
+  "audio.selectAll": "Dhammaan",
+  "audio.mixed": "Isku-dhafan",
+  "audio.timelineSelHint": "Guji — baar • Shift — kala duwan • Ctrl — badan • Cinwaan — qayb"
 }

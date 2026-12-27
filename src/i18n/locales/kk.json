@@ -378,5 +378,10 @@
   "audio.preset.pianoPopAcomp": "Бас — Аккорд",
   "audio.preset.pianoWaltz": "Вальс (Бас — Жоғарғы — Жоғарғы)",
   "audio.preset.pianoRolling68": "6/8 толқынды",
-  "audio.preset.pianoMarch24": "Марш / Полька"
+  "audio.preset.pianoMarch24": "Марш / Полька",
+  "audio.targetAll": "Барлығы ({count})",
+  "audio.targetCells": "{count} ұяш.",
+  "audio.selectAll": "Барлығы",
+  "audio.mixed": "Әртүрлі",
+  "audio.timelineSelHint": "Басу — такт • Shift — ауқым • Ctrl — бірнеше • Тақырып — бөлім"
 }

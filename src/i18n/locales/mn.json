@@ -378,5 +378,10 @@
   "audio.preset.pianoPopAcomp": "Басс — Аккорд",
   "audio.preset.pianoWaltz": "Вальс (Басс — Дээд — Дээд)",
   "audio.preset.pianoRolling68": "6/8 Эргэлттэй",
-  "audio.preset.pianoMarch24": "Марш / Полька"
+  "audio.preset.pianoMarch24": "Марш / Полька",
+  "audio.targetAll": "Бүгд ({count})",
+  "audio.targetCells": "{count} нүд",
+  "audio.selectAll": "Бүгд",
+  "audio.mixed": "Холимог",
+  "audio.timelineSelHint": "Товших — такт • Shift — муж • Ctrl — олон • Гарчиг — хэсэг"
 }

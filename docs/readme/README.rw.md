@@ -142,14 +142,14 @@ Gusohora PDF bisanzwe bya Excel na *Microsoft Print to PDF* byongera bigakandagi
 
 Igice cyihariye cya **Audio** gicuranga utuzu twa Excel twatoranyijwe (yaba ibishushanyo byahinduwe bikoresha neza imifatire n'igenamajwi bibitswe, cyangwa umwandiko usanzwe w'amakorode) kandi gisohora amadosiye y'amajwi nta murandasi nta seriveri na mba:
 
-- **Akazu 1 = igice 1 cy'umuziki no kurambura imiterere y'indirimbo**:
-  - Amakorode menshi mu kazu kamwe agabanya igice ku buryo bungana ku buryo busanzwe, cyangwa ashobora guhindurwa kuri buri gice (urugero `3 + 1` mu mwanya wa `2 + 2`).
+- **Akazu 1 = igice 1, imiterere ya buri kazu no kurambura imiterere y'indirimbo**:
+  - **Umuvuduko n'Ikimenyetso cy'Igipimo** na **Uburyo bwo gucuranga** bikora nk'imiterere y'utuzu muri Excel: bikora ku byatoranyijwe byose, ku kazu kamwe, cyangwa ku gice icyo ari cyo cyose cy'ibice by'umuziki (muri Excel cyangwa ku murongo w'ibihe ukoresheje gukanda, `Shift`, `Ctrl`, cyangwa gukanda ku mutwe w'icyiciro), kandi buri kazu kagumana umuvuduko wako wa BPM, ikimenyetso cy'igipimo, igabana ry'igihe cy'amakorode (`3 + 1`, n'ibindi), n'uburyo bwo gucuranga.
   - Irambura bwikora ibisubirwamo (`|: ... :|`, `xN`), volta nyinshi n'iziri mu zindi (`[1-2.]`, `[1.]`, `[2.] :|`, `[3.]`), `Segno`, `Coda`, `To Coda`, `D.S.` / `D.S. con rep.`, `D.C.` / `D.C. con rep.`, `Fine`, uburuhuko (`N.C.`), n'ibimenyetso byo gusubiramo igice (`%`).
   - Yubahiriza ibipimo by'umudiho bihindurwa (`4/4`, `3/4`, `2/4`, `6/8`, `12/8`, `5/4`, `7/8`, ibyihariye), umuvuduko (`BPM`), metronomu, no kugaragaza igice kiri gucurangwa ako kanya.
 - **Uburyo bwo gucuranga ibikoresho bifite imigozi**:
   - **Strum (gukubita imigozi)** — ibyateguwe mbere byubatswemo n'umwanditsi w'intambwe ku murongo (`↓`, `↓s`, `↑`, `✕`, `B`, gucecekesha).
   - **Fingerpicking (gucuragura n'intoki)** — umwanditsi w'urugero rw'imigozi (`1`, `2`, `3`, `B2`, `B`).
-  - **Gukubita rimwe** cyangwa **Arpeggio** ku ntangiriro ya buri korode (kuzamuka / kumanuka hamwe n'igihe cyo kwikaraga gihindurwa).
+  - **Gukubita rimwe** cyangwa **Arpeggio** — bicuranga **rimwe ku ntangiriro ya korode** cyangwa **bigasubiramo ku gihe cy'injyana cyahiswemo** (`1/1`, `1/2.`, `1/2`, `1/4.`, `1/4`, `1/8.`, `1/8`, `1/8T`, `1/16`), hamwe n'icyerekezo n'igihe cyo kwikaraga bihindurwa.
 - **Uburyo bwo gucuranga piyano**:
   - **Akorode ikubiye hamwe**, **Arpeggio**, cyangwa **Akorode itandukanyije** (umwanditsi wa matirisi y'amajwi).
   - Buri buryo bucuranga **rimwe ku ntangiriro ya buri korode** cyangwa **bugasubiramo ku gihe cy'injyana cyahiswemo** (inota ryuzuye, igice, kimwe cya kane, kimwe cya munani, izifite akadomo, n'ubutatu).
@@ -190,8 +190,8 @@ npm run build:pages   # Kora paki ya GitHub Pages + manifest.xml + version.json
 2. Shyiraho tag maze wohereze kugira ngo bikore kandi bijyane `ExcelChordDiagrams-Setup-win.exe`, `ExcelChordDiagrams-Installer-macos.dmg`, `manifest.xml`, na `SHA256SUMS.txt` kuri **GitHub Releases**:
 
 ```bash
-git tag v1.3.1
-git push origin v1.3.1
+git tag v1.4.0
+git push origin v1.4.0
 ```
 
 ---

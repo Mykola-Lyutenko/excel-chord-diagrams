@@ -378,5 +378,10 @@
   "audio.preset.pianoPopAcomp": "Bassi — Hljómur",
   "audio.preset.pianoWaltz": "Vals (Bassi — Efri — Efri)",
   "audio.preset.pianoRolling68": "6/8 rúllandi",
-  "audio.preset.pianoMarch24": "Mars / Polki"
+  "audio.preset.pianoMarch24": "Mars / Polki",
+  "audio.targetAll": "Allt ({count})",
+  "audio.targetCells": "{count} reitir",
+  "audio.selectAll": "Allt",
+  "audio.mixed": "Blandað",
+  "audio.timelineSelHint": "Smelltu — taktur • Shift — svið • Ctrl — fleiri • Fyrirsögn — hluti"
 }

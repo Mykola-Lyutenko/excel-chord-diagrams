@@ -378,5 +378,10 @@
   "audio.preset.pianoPopAcomp": "Bas — Akord",
   "audio.preset.pianoWaltz": "Walc (Bas — Góra — Góra)",
   "audio.preset.pianoRolling68": "Płynące 6/8",
-  "audio.preset.pianoMarch24": "Marsz / Polka"
+  "audio.preset.pianoMarch24": "Marsz / Polka",
+  "audio.targetAll": "Wszystkie ({count})",
+  "audio.targetCells": "{count} kom.",
+  "audio.selectAll": "Wszystkie",
+  "audio.mixed": "Różne",
+  "audio.timelineSelHint": "Klik — takt • Shift — zakres • Ctrl — wiele • Nagłówek — sekcja"
 }

@@ -142,14 +142,14 @@ Excels inbyggda PDF-export och *Microsoft Print to PDF* komprimerar om cellbilde
 
 Den dedikerade fliken **Audio** spelar upp markerade Excel-celler (både konverterade diagram med sina exakt lagrade grepp och stämning, och vanlig ackordtext) och exporterar ljudfiler helt offline utan server:
 
-- **1 cell = 1 takt och upprullning av musikalisk form**:
-  - Flera ackord i en cell delar takten jämnt som standard, eller kan anpassas per takt (t.ex. `3 + 1` i stället för `2 + 2`).
+- **1 cell = 1 takt, cellvisa inställningar och upprullning av musikalisk form**:
+  - **Tempo & taktart** och **Spelstil** fungerar som cellformatering i Excel: de gäller hela markeringen, en enskild cell eller valfri delmängd takter (i Excel eller i tidslinjen via klick, `Shift`, `Ctrl` eller klick på en sektionsrubrik), och varje cell behåller sitt eget BPM, sin taktart, sin uppdelning av ackordlängder (`3 + 1` osv.) och sin spelstil.
   - Rullar automatiskt upp repriser (`|: ... :|`, `xN`), flerfaldiga och nästlade voltor (`[1-2.]`, `[1.]`, `[2.] :|`, `[3.]`), `Segno`, `Coda`, `To Coda`, `D.S.` / `D.S. con rep.`, `D.C.` / `D.C. con rep.`, `Fine`, pauser (`N.C.`) och taktupprepning (`%`).
   - Stöder inställningsbara taktarter (`4/4`, `3/4`, `2/4`, `6/8`, `12/8`, `5/4`, `7/8`, anpassad), tempo (`BPM`), metronom och markering av aktuell takt i realtid.
 - **Spelstilar för stränginstrument**:
   - **Strum** — inbyggda förinställningar och stegrutnätsredigerare (`↓`, `↓s`, `↑`, `✕`, `B`, dämpning).
   - **Fingerpicking** — matrisredigerare för strängroller (`1`, `2`, `3`, `B2`, `B`).
-  - **Enstaka anslag** eller **Arpeggio** i början av varje ackord (upp / ned med justerbar rullningstid).
+  - **Anslag** eller **Arpeggio** — en gång vid ackordets början **eller upprepat med valt rytmiskt notvärde** (`1/1`, `1/2.`, `1/2`, `1/4.`, `1/4`, `1/8.`, `1/8`, `1/8T`, `1/16`), med inställbar riktning och rullningstid.
 - **Spelstilar för piano**:
   - **Ackord (Block chord)**, **Arpeggio** eller **Brutet ackord (Broken chord)** (röstmatrisredigerare).
   - Varje läge spelar antingen **en gång i början av varje ackord** eller **upprepas med ett valt rytmiskt notvärde** (helnot, halvnot, fjärdedelsnot, åttondelsnot, punkterade värden och trioler).
@@ -190,8 +190,8 @@ npm run build:pages   # Bygg statiskt GitHub Pages-paket + manifest.xml + versio
 2. Tagga och pusha för att bygga och bifoga `ExcelChordDiagrams-Setup-win.exe`, `ExcelChordDiagrams-Installer-macos.dmg`, `manifest.xml` och `SHA256SUMS.txt` till **GitHub Releases**:
 
 ```bash
-git tag v1.3.1
-git push origin v1.3.1
+git tag v1.4.0
+git push origin v1.4.0
 ```
 
 ---

@@ -142,14 +142,14 @@ Vgrajeni izvoz PDF v Excelu in *Microsoft Print to PDF* slike v celicah znova st
 
 Namenski zavihek **Audio** predvaja izbrane celice Excela (tako pretvorjene diagrame z njihovimi natančnimi shranjenimi prijemi in uglasitvijo kot navadno besedilo akordov) ter izvozi zvočne datoteke popolnoma brez povezave in brez strežnika:
 
-- **1 celica = 1 takt in razvijanje glasbene oblike**:
-  - Več akordov v eni celici privzeto enakomerno razdeli takt ali pa jih je mogoče prilagoditi za posamezen takt (npr. `3 + 1` namesto `2 + 2`).
+- **1 celica = 1 takt, oblikovanje po celicah in razvijanje glasbene oblike**:
+  - **Tempo in taktovski način** ter **Način igranja** se vedeta kot oblikovanje celic v Excelu: uporabita se za celoten izbor, posamezno celico ali katerikoli podnabor taktov (v Excelu ali na časovnici s klikom, tipkama `Shift`, `Ctrl` ali klikom na naslov odseka), vsaka celica pa ohrani svoj BPM, taktovski način, porazdelitev trajanja akordov (`3 + 1` itd.) in način igranja.
   - Samodejno razvije ponovitve (`|: ... :|`, `xN`), večkratne in gnezdene volte (`[1-2.]`, `[1.]`, `[2.] :|`, `[3.]`), `Segno`, `Coda`, `To Coda`, `D.S.` / `D.S. con rep.`, `D.C.` / `D.C. con rep.`, `Fine`, pavze (`N.C.`) ter znake za ponovitev prejšnjega takta (`%`).
   - Podpira nastavljive taktovske načine (`4/4`, `3/4`, `2/4`, `6/8`, `12/8`, `5/4`, `7/8`, po meri), tempo (`BPM`), metronom in sprotno označevanje trenutnega takta.
 - **Slogi igranja za brenkala**:
   - **Brenkanje (Strum)** — vgrajene prednastavitve in urejevalnik koračne mreže (`↓`, `↓s`, `↑`, `✕`, `B`, dušenje).
   - **Prstno ubiranje (Fingerpicking)** — matrični urejevalnik vlog strun (`1`, `2`, `3`, `B2`, `B`).
-  - **Enkratni udarec** ali **Arpeggio** na začetku vsakega akorda (navzgor / navzdol z nastavljivim časom zamika).
+  - **Udarec** ali **Arpeggio** — zaigra bodisi enkrat ob nastopu akorda **bodisi se ponavlja v izbrani ritmični vrednosti** (`1/1`, `1/2.`, `1/2`, `1/4.`, `1/4`, `1/8.`, `1/8`, `1/8T`, `1/16`), z nastavljivo smerjo in časom zamika.
 - **Klavirski slogi igranja**:
   - **Akord (Block chord)**, **Arpeggio** ali **Razloženi akord (Broken chord)** (matrični urejevalnik glasov).
   - Vsak način se predvaja bodisi **enkrat na začetku vsakega akorda** bodisi **ponavljajoče v izbrani ritmični vrednosti** (cela, polovinka, četrtinka, osminka, punktirana in triolska vrednost).
@@ -190,8 +190,8 @@ npm run build:pages   # Zgradi statični paket GitHub Pages + manifest.xml + ver
 2. Označite z oznako (tag) in potisnite, da se zgradijo in priložijo `ExcelChordDiagrams-Setup-win.exe`, `ExcelChordDiagrams-Installer-macos.dmg`, `manifest.xml` ter `SHA256SUMS.txt` v **GitHub Releases**:
 
 ```bash
-git tag v1.3.1
-git push origin v1.3.1
+git tag v1.4.0
+git push origin v1.4.0
 ```
 
 ---

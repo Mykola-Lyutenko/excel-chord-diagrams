@@ -142,14 +142,14 @@ De **Vector-PDF-studio** genereert **100% vector-PDF's** rechtstreeks vanuit SVG
 
 Het speciale tabblad **Audio** speelt geselecteerde Excel-cellen af (zowel omgezette diagrammen met hun exact opgeslagen voicings en stemming, als gewone akkoordtekst) en exporteert audiobestanden volledig offline zonder backend:
 
-- **1 cel = 1 maat & muzikale vormuitrolling**:
-  - Meerdere akkoorden in één cel verdelen de maat standaard gelijkmatig, of kunnen per maat worden aangepast (bijv. `3 + 1` in plaats van `2 + 2`).
+- **1 cel = 1 maat, stijl per cel & muzikale vormuitrolling**:
+  - **Tempo & maatsoort** en **Speelstijl** gedragen zich als celopmaak in Excel: ze zijn van toepassing op de hele selectie, één enkele cel of een willekeurige deelverzameling van maten (in Excel of in de tijdlijn via klikken, `Shift`, `Ctrl` of door op een sectiekop te klikken), en elke cel behoudt zijn eigen BPM, maatsoort, verdeling van akkoordduren (`3 + 1`, enz.) en speelstijl.
   - Rolt automatisch herhalingen (`|: ... :|`, `xN`), meervoudige en geneste volta's (`[1-2.]`, `[1.]`, `[2.] :|`, `[3.]`), `Segno`, `Coda`, `To Coda`, `D.S.` / `D.S. con rep.`, `D.C.` / `D.C. con rep.`, `Fine`, rusten (`N.C.`) en maatherhalingen (`%`) uit.
   - Ondersteunt instelbare maatsoorten (`4/4`, `3/4`, `2/4`, `6/8`, `12/8`, `5/4`, `7/8`, aangepast), tempo (`BPM`), metronoom en live markering van de huidige maat.
 - **Speelstijlen voor snaarinstrumenten**:
   - **Strum** — ingebouwde presets en stapraster-editor (`↓`, `↓s`, `↑`, `✕`, `B`, dempen).
   - **Fingerpicking** — snaarrol-matrixeditor (`1`, `2`, `3`, `B2`, `B`).
-  - **Single hit** of **Arpeggio** aan het begin van elk akkoord (op / neer met instelbare roltijd).
+  - **Aanslag (Hit)** of **Arpeggio** — eenmalig bij de inzet van het akkoord **of herhalend met een gekozen ritmische duur** (`1/1`, `1/2.`, `1/2`, `1/4.`, `1/4`, `1/8.`, `1/8`, `1/8T`, `1/16`), met instelbare richting en roltijd.
 - **Pianospeelstijlen**:
   - **Blokakkoord**, **Arpeggio** of **Gebroken akkoord** (stemmatrix-editor).
   - Elke modus speelt **eenmalig aan het begin van elk akkoord** of **herhaalt met een gekozen ritmische duur** (hele, halve, kwart-, achtste, gepunteerde en trioolwaarden).
@@ -190,8 +190,8 @@ npm run build:pages   # Statische GitHub Pages-bundel + manifest.xml + version.j
 2. Tag en push om `ExcelChordDiagrams-Setup-win.exe`, `ExcelChordDiagrams-Installer-macos.dmg`, `manifest.xml` en `SHA256SUMS.txt` te bouwen en toe te voegen aan **GitHub Releases**:
 
 ```bash
-git tag v1.3.1
-git push origin v1.3.1
+git tag v1.4.0
+git push origin v1.4.0
 ```
 
 ---

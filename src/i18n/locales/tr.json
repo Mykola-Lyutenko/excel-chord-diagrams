@@ -378,5 +378,10 @@
   "audio.preset.pianoPopAcomp": "Bas — Akor",
   "audio.preset.pianoWaltz": "Vals (Bas — Üst — Üst)",
   "audio.preset.pianoRolling68": "6/8 Akıcı",
-  "audio.preset.pianoMarch24": "Marş / Polka"
+  "audio.preset.pianoMarch24": "Marş / Polka",
+  "audio.targetAll": "Tümü ({count})",
+  "audio.targetCells": "{count} hücre",
+  "audio.selectAll": "Tümü",
+  "audio.mixed": "Karışık",
+  "audio.timelineSelHint": "Tıkla — ölçü • Shift — aralık • Ctrl — çoklu • Başlık — bölüm"
 }

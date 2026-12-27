@@ -378,5 +378,10 @@
   "audio.preset.pianoPopAcomp": "Бас — Акорд",
   "audio.preset.pianoWaltz": "Вальс (Бас — Верх — Верх)",
   "audio.preset.pianoRolling68": "Перекат 6/8",
-  "audio.preset.pianoMarch24": "Марш / Полька"
+  "audio.preset.pianoMarch24": "Марш / Полька",
+  "audio.targetAll": "Усі ({count})",
+  "audio.targetCells": "{count} кл.",
+  "audio.selectAll": "Усі",
+  "audio.mixed": "Різні",
+  "audio.timelineSelHint": "Клік — такт • Shift — діапазон • Ctrl — кілька • Заголовок — секція"
 }

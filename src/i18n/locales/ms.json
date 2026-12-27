@@ -378,5 +378,10 @@
   "audio.preset.pianoPopAcomp": "Bes — Kord",
   "audio.preset.pianoWaltz": "Waltz (Bes — Atas — Atas)",
   "audio.preset.pianoRolling68": "Alunan 6/8",
-  "audio.preset.pianoMarch24": "Mac / Polka"
+  "audio.preset.pianoMarch24": "Mac / Polka",
+  "audio.targetAll": "Semua ({count})",
+  "audio.targetCells": "{count} sel",
+  "audio.selectAll": "Semua",
+  "audio.mixed": "Campuran",
+  "audio.timelineSelHint": "Klik — bar • Shift — julat • Ctrl — berbilang • Tajuk — bahagian"
 }

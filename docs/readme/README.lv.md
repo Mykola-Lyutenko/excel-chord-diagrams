@@ -142,14 +142,14 @@ Excel iebūvētais PDF eksports un *Microsoft Print to PDF* atkārtoti saspiež 
 
 Atsevišķā **Audio** cilne atskaņo atlasītās Excel šūnas (gan pārveidotās diagrammas, izmantojot to precīzās saglabātās pozīcijas un skaņojumu, gan parastu akordu tekstu) un eksportē audio failus pilnīgi bezsaistē bez servera:
 
-- **1 šūna = 1 takts un muzikālās formas atritināšana**:
-  - Vairāki akordi vienā šūnā pēc noklusējuma sadala takti vienādās daļās vai arī tos var pielāgot katrai taktij atsevišķi (piem., `3 + 1` nevis `2 + 2`).
+- **1 šūna = 1 takts, katras šūnas noformējums un muzikālās formas atritināšana**:
+  - **Temps un taktsmērs** un **Spēles stils** darbojas kā Excel šūnu formatēšana: tie tiek piemēroti visai atlasei, vienai šūnai vai jebkurai taktu apakškopai (programmā Excel vai laika skalā, noklikšķinot, turot `Shift`, `Ctrl` vai noklikšķinot uz sadaļas virsraksta), un katra šūna saglabā savu BPM, taktsmēru, akordu ilguma sadalījumu (`3 + 1` u. c.) un spēles stilu.
   - Automātiski atritina atkārtojumus (`|: ... :|`, `xN`), vairāku nobeigumu un ligzdotās voltas (`[1-2.]`, `[1.]`, `[2.] :|`, `[3.]`), `Segno`, `Coda`, `To Coda`, `D.S.` / `D.S. con rep.`, `D.C.` / `D.C. con rep.`, `Fine`, pauzes (`N.C.`) un takts atkārtošanas zīmes (`%`).
   - Atbalsta konfigurējamus taktsmērus (`4/4`, `3/4`, `2/4`, `6/8`, `12/8`, `5/4`, `7/8`, pielāgotu), tempu (`BPM`), metronomu un pašreizējās takts izcelšanu tiešraidē.
 - **Strinkšķināmo instrumentu spēles stili**:
   - **Akordu sišana (Strum)** — iebūvēti sagatavojumi un soļu režģa redaktors (`↓`, `↓s`, `↑`, `✕`, `B`, apslāpēšana).
   - **Pirkstu tehnika (Fingerpicking)** — stīgu lomu matricas redaktors (`1`, `2`, `3`, `B2`, `B`).
-  - **Viens sitiens** vai **Arpedžio** katra akorda sākumā (augšup / lejup ar regulējamu pārvilkšanas laiku).
+  - **Sitiens** vai **Arpedžio** — skan vienreiz akorda sākumā **vai atkārtojas izvēlētajā ritmiskajā ilgumā** (`1/1`, `1/2.`, `1/2`, `1/4.`, `1/4`, `1/8.`, `1/8`, `1/8T`, `1/16`) ar pielāgojamu virzienu un pārvilkšanas laiku.
 - **Klavieru spēles stili**:
   - **Bloka akords**, **Arpedžio** vai **Dalīts akords** (balsu matricas redaktors).
   - Katrs režīms skan vai nu **vienreiz katra akorda sākumā**, vai **atkārtojas izvēlētajā ritmiskajā ilgumā** (vesela, pusnots, ceturtdaļnots, astotdaļnots, punktētie un triolu ilgumi).
@@ -190,8 +190,8 @@ npm run build:pages   # Izveidot statisko GitHub Pages pakotni + manifest.xml + 
 2. Izveidojiet tagu un nosūtiet to, lai uzbūvētu un pievienotu `ExcelChordDiagrams-Setup-win.exe`, `ExcelChordDiagrams-Installer-macos.dmg`, `manifest.xml` un `SHA256SUMS.txt` vietnē **GitHub Releases**:
 
 ```bash
-git tag v1.3.1
-git push origin v1.3.1
+git tag v1.4.0
+git push origin v1.4.0
 ```
 
 ---

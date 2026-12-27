@@ -378,5 +378,10 @@
   "audio.preset.pianoPopAcomp": "Dord — Corda",
   "audio.preset.pianoWaltz": "Válsa (Dord — Barr — Barr)",
   "audio.preset.pianoRolling68": "Rolladh 6/8",
-  "audio.preset.pianoMarch24": "Máirseáil / Polca"
+  "audio.preset.pianoMarch24": "Máirseáil / Polca",
+  "audio.targetAll": "Uile ({count})",
+  "audio.targetCells": "{count} cill",
+  "audio.selectAll": "Uile",
+  "audio.mixed": "Measctha",
+  "audio.timelineSelHint": "Cliceáil — barra • Shift — raon • Ctrl — ilroghnú • Ceannteideal — roinn"
 }

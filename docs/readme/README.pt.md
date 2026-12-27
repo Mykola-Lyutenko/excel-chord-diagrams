@@ -142,14 +142,14 @@ O **Estúdio PDF vetorial** gera **PDFs 100% vetoriais** diretamente a partir de
 
 A guia dedicada **Áudio** reproduz as células selecionadas do Excel (tanto diagramas convertidos usando exatamente seus voicings e afinação salvos quanto texto simples de acordes) e exporta arquivos de áudio totalmente offline, sem nenhum servidor:
 
-- **1 célula = 1 compasso e desenrolamento da forma musical**:
-  - Vários acordes dentro de uma célula dividem o compasso igualmente por padrão ou podem ser personalizados por compasso (por exemplo, `3 + 1` em vez de `2 + 2`).
+- **1 célula = 1 compasso, estilos por célula e desenrolamento da forma musical**:
+  - **Andamento e fórmula de compasso** e **Estilo de execução** funcionam como a formatação de células do Excel: aplicam-se a toda a seleção, a uma única célula ou a qualquer subconjunto de compassos (no Excel ou na linha do tempo por clique, `Shift`, `Ctrl` ou clicando no título de uma seção), e cada célula mantém seu próprio BPM, fórmula de compasso, divisão da duração dos acordes (`3 + 1`, etc.) e estilo de execução.
   - Desenrola automaticamente repetições (`|: ... :|`, `xN`), voltas múltiplas e aninhadas (`[1-2.]`, `[1.]`, `[2.] :|`, `[3.]`), `Segno`, `Coda`, `To Coda`, `D.S.` / `D.S. con rep.`, `D.C.` / `D.C. con rep.`, `Fine`, pausas (`N.C.`) e repetições de compasso simile (`%`).
   - Suporta fórmulas de compasso configuráveis (`4/4`, `3/4`, `2/4`, `6/8`, `12/8`, `5/4`, `7/8`, personalizada), andamento (`BPM`), metrônomo e destaque ao vivo do compasso atual.
 - **Estilos de execução para instrumentos com trastes**:
   - **Batida (Strum)** — predefinições integradas e editor em grade de passos (`↓`, `↓s`, `↑`, `✕`, `B`, abafado).
   - **Dedilhado (Fingerpicking)** — editor em matriz por função das cordas (`1`, `2`, `3`, `B2`, `B`).
-  - **Toque único** ou **Arpejo** no início de cada acorde (ascendente / descendente com tempo de rolagem configurável).
+  - **Toque** ou **Arpejo** — uma vez no início do acorde **ou repetindo na duração rítmica escolhida** (`1/1`, `1/2.`, `1/2`, `1/4.`, `1/4`, `1/8.`, `1/8`, `1/8T`, `1/16`), com direção e tempo de rolagem configuráveis.
 - **Estilos de execução de piano**:
   - **Acorde em bloco**, **Arpejo** ou **Acorde quebrado** (editor em matriz de vozes).
   - Cada modo toca **uma vez no início de cada acorde** ou **repete na duração rítmica escolhida** (semibreve, mínima, semínima, colcheia, pontuada e tercina).
@@ -190,8 +190,8 @@ npm run build:pages   # Gerar pacote estático do GitHub Pages + manifest.xml + 
 2. Crie e envie uma tag para compilar e anexar `ExcelChordDiagrams-Setup-win.exe`, `ExcelChordDiagrams-Installer-macos.dmg`, `manifest.xml` e `SHA256SUMS.txt` no **GitHub Releases**:
 
 ```bash
-git tag v1.3.1
-git push origin v1.3.1
+git tag v1.4.0
+git push origin v1.4.0
 ```
 
 ---

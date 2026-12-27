@@ -142,14 +142,14 @@ El **Estudio PDF vectorial** genera **PDF 100 % vectoriales** directamente a par
 
 La pestaña dedicada **Audio** reproduce las celdas seleccionadas en Excel (tanto diagramas convertidos usando sus voicings y afinación exactos como texto plano de acordes) y exporta archivos de audio completamente sin conexión y sin servidor:
 
-- **1 celda = 1 compás y despliegue de forma musical**:
-  - Varios acordes dentro de una celda dividen el compás a partes iguales por defecto, o pueden personalizarse por compás (p. ej. `3 + 1` en lugar de `2 + 2`).
+- **1 celda = 1 compás, estilo por celda y despliegue de forma musical**:
+  - **Tempo y compás** y **Estilo de interpretación** funcionan como el formato de celdas en Excel: se aplican a toda la selección, a una sola celda o a cualquier subconjunto de compases (en Excel o en la línea de tiempo haciendo clic, con `Shift`, `Ctrl` o haciendo clic en el encabezado de una sección), y cada celda conserva su propio BPM, compás, reparto de duración de acordes (`3 + 1`, etc.) y estilo de interpretación.
   - Despliega automáticamente repeticiones (`|: ... :|`, `xN`), casillas múltiples y voltas anidadas (`[1-2.]`, `[1.]`, `[2.] :|`, `[3.]`), `Segno`, `Coda`, `To Coda`, `D.S.` / `D.S. con rep.`, `D.C.` / `D.C. con rep.`, `Fine`, silencios (`N.C.`) y repeticiones de compás (`%`).
   - Admite compases configurables (`4/4`, `3/4`, `2/4`, `6/8`, `12/8`, `5/4`, `7/8`, personalizado), tempo (`BPM`), metrónomo y resaltado en vivo del compás actual.
 - **Estilos de interpretación para instrumentos con trastes**:
   - **Strum** (rasgueo) — preajustes integrados y editor de cuadrícula por pasos (`↓`, `↓s`, `↑`, `✕`, `B`, apagado).
   - **Fingerpicking** (arpegio/punteo) — editor matricial de roles de cuerda (`1`, `2`, `3`, `B2`, `B`).
-  - **Single hit** (golpe único) o **Arpeggio** al inicio de cada acorde (ascendente / descendente con velocidad de barrido configurable).
+  - **Golpe** o **Arpegio** — suena una vez al inicio del acorde **o se repite con la duración rítmica elegida** (`1/1`, `1/2.`, `1/2`, `1/4.`, `1/4`, `1/8.`, `1/8`, `1/8T`, `1/16`), con dirección y velocidad de barrido configurables.
 - **Estilos de interpretación para piano**:
   - **Acorde en bloque**, **Arpegio** o **Acorde quebrado** (editor de matriz de voces).
   - Cada modo suena **una sola vez al inicio de cada acorde** o **se repite con la duración rítmica elegida** (redondas, blancas, negras, corcheas, con puntillo y tresillos).
@@ -190,8 +190,8 @@ npm run build:pages   # Compilar paquete estático de GitHub Pages + manifest.xm
 2. Crea y sube una etiqueta para compilar y adjuntar `ExcelChordDiagrams-Setup-win.exe`, `ExcelChordDiagrams-Installer-macos.dmg`, `manifest.xml` y `SHA256SUMS.txt` en **GitHub Releases**:
 
 ```bash
-git tag v1.3.1
-git push origin v1.3.1
+git tag v1.4.0
+git push origin v1.4.0
 ```
 
 ---

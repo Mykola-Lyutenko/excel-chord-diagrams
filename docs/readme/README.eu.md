@@ -142,14 +142,14 @@ Excel-en barneko PDF esportazioak eta *Microsoft Print to PDF* aukerak gelaxketa
 
 **Audio** fitxa espezifikoak hautatutako Excel gelaxkak erreproduzitzen ditu (bai gordetako posizio eta afinazio zehatzak dituzten diagrama bihurtuak, bai akordeen testu arrunta) eta audio-fitxategiak erabat lineaz kanpo esportatzen ditu, zerbitzaririk gabe:
 
-- **Gelaxka 1 = konpas 1 eta musika-formaren zabaltzea**:
-  - Gelaxka bateko akorde anitzek konpasa berdin banatzen dute lehenespenez, edo konpasez konpas pertsonaliza daitezke (adib. `3 + 1`, `2 + 2` ordez).
+- **Gelaxka 1 = konpas 1, gelaxka bakoitzeko estiloa eta musika-formaren zabaltzea**:
+  - **Tenpoa eta konpasa** eta **Jotze-estiloa** aukerek Excel-eko gelaxka-formatuaren moduan funtzionatzen dute: hautapen osoari, gelaxka bakar bati edo edozein konpas-azpimultzori aplikatzen zaizkio (Excel-en edo denbora-lerroan klik eginez, `Shift`, `Ctrl` edo atal baten izenburuan klik eginez), eta gelaxka bakoitzak bere BPM, konpasa, akordeen iraupen-banaketa (`3 + 1`, etab.) eta jotze-estiloa gordetzen ditu.
   - Automatikoki zabaltzen ditu errepikapenak (`|: ... :|`, `xN`), amaiera anitzak eta kaxeta habiaratuak (`[1-2.]`, `[1.]`, `[2.] :|`, `[3.]`), `Segno`, `Coda`, `To Coda`, `D.S.` / `D.S. con rep.`, `D.C.` / `D.C. con rep.`, `Fine`, isiluneak (`N.C.`) eta konpas-errepikapenak (`%`).
   - Konpas konfiguragarriak (`4/4`, `3/4`, `2/4`, `6/8`, `12/8`, `5/4`, `7/8`, pertsonalizatua), tenpoa (`BPM`), metronomoa eta uneko konpasaren zuzeneko nabarmentzea onartzen ditu.
 - **Trastedun instrumentuen jotze-estiloak**:
   - **Strum** — aurrezarpen integratuak eta urrats-saretako editorea (`↓`, `↓s`, `↑`, `✕`, `B`, isilaraztea).
   - **Fingerpicking** — soka-rolen matrize-editorea (`1`, `2`, `3`, `B2`, `B`).
-  - **Single hit** edo **Arpeggio** akorde bakoitzaren hasieran (gora / behera errodatze-denbora konfiguragarriarekin).
+  - **Kolpea** edo **Arpeggio** — behin akordearen hasieran **edo aukeratutako iraupen erritmikoan errepikatuz** (`1/1`, `1/2.`, `1/2`, `1/4.`, `1/4`, `1/8.`, `1/8`, `1/8T`, `1/16`), norabide eta errodatze-denbora konfiguragarriekin.
 - **Pianoaren jotze-estiloak**:
   - **Bloke-akordea**, **Arpeggio** edo **Akorde hautsia** (ahots-matrizearen editorea).
   - Modu bakoitza **behin akorde bakoitzaren hasieran** jotzen da edo **aukeratutako iraupen erritmikoan errepikatzen da** (biribila, zuria, beltza, kortxea, puntudunak eta hirukotxoak).
@@ -190,8 +190,8 @@ npm run build:pages   # Eraiki GitHub Pages pakete estatikoa + manifest.xml + ve
 2. Etiketatu eta egin push `ExcelChordDiagrams-Setup-win.exe`, `ExcelChordDiagrams-Installer-macos.dmg`, `manifest.xml` eta `SHA256SUMS.txt` eraiki eta **GitHub Releases**-era eransteko:
 
 ```bash
-git tag v1.3.1
-git push origin v1.3.1
+git tag v1.4.0
+git push origin v1.4.0
 ```
 
 ---

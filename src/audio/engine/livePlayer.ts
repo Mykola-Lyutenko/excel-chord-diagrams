@@ -414,16 +414,25 @@ export class LiveAudioPlayer {
     let activeMeasure = -1;
     let activeSlot = -1;
 
-    if (currentSec >= score.countInSec && score.totalTicks > 0) {
-      const ratio = currentSec / Math.max(0.001, score.totalDurationSec);
-      const curTick = ratio * score.totalTicks;
+    if (currentSec >= score.countInSec && score.totalDurationSec > 0) {
       for (let i = 0; i < score.measures.length; i++) {
         const m = score.measures[i];
-        if (curTick >= m.startTick && curTick < m.startTick + m.durationTicks) {
+        const mStart = Number.isFinite(m.startSec)
+          ? m.startSec
+          : (m.startTick / Math.max(1, score.totalTicks)) * score.totalDurationSec;
+        const mDur = Number.isFinite(m.durationSec)
+          ? m.durationSec
+          : (m.durationTicks / Math.max(1, score.totalTicks)) * score.totalDurationSec;
+        if (currentSec >= mStart && currentSec < mStart + mDur) {
           activeMeasure = m.playIndex;
-          const localTick = curTick - m.startTick;
           for (const st of m.slotTimings) {
-            if (localTick >= st.startTick && localTick < st.startTick + st.durationTicks) {
+            const sStart = Number.isFinite(st.startSec)
+              ? st.startSec!
+              : mStart + (st.startTick / Math.max(1, m.durationTicks)) * mDur;
+            const sDur = Number.isFinite(st.durationSec)
+              ? st.durationSec!
+              : (st.durationTicks / Math.max(1, m.durationTicks)) * mDur;
+            if (currentSec >= sStart && currentSec < sStart + sDur) {
               activeSlot = st.slotIndex;
               break;
             }

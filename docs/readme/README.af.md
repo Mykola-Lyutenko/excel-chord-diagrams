@@ -142,14 +142,14 @@ Excel se ingeboude PDF-uitvoer en *Microsoft Print to PDF* herkompakteer selbeel
 
 Die toegewyde **Oudio**-oortjie speel gekose Excel-selle (sowel omgeskakelde diagramme met hul presiese gestoorde grepe en stemming as gewone akkoordteks) en voer oudiolêers heeltemal vanlyn uit sonder enige agterkantbediener:
 
-- **1 sel = 1 maat en ontvouing van musikale vorm**:
-  - Veelvuldige akkoorde binne 'n sel verdeel die maat by verstek gelykop, of kan per maat aangepas word (bv. `3 + 1` in plaas van `2 + 2`).
+- **1 sel = 1 maat, per-sel-stilering en ontvouing van musikale vorm**:
+  - **Tempo en maatsoort** en **Speelstyl** werk soos selformatering in Excel: dit word toegepas op die hele seleksie, 'n enkele sel of enige deelversameling mate (in Excel of in die tydlyn deur te klik, `Shift`, `Ctrl` of deur op 'n afdelingsopskrif te klik), en elke sel behou sy eie BPM, maatsoort, akkoordduur-verdeling (`3 + 1`, ens.) en speelstyl.
   - Ontvou outomaties herhalings (`|: ... :|`, `xN`), meervoudige en geneste voltas (`[1-2.]`, `[1.]`, `[2.] :|`, `[3.]`), `Segno`, `Coda`, `To Coda`, `D.S.` / `D.S. con rep.`, `D.C.` / `D.C. con rep.`, `Fine`, ruste (`N.C.`), en maat-herhalingstekens (`%`).
   - Ondersteun verstelbare maatsoorte (`4/4`, `3/4`, `2/4`, `6/8`, `12/8`, `5/4`, `7/8`, pasgemaak), tempo (`BPM`), metronoom en lewendige verligting van die huidige maat.
 - **Speelstyle vir snaarinstrumente**:
   - **Aanslaan (Strum)** — ingeboude voorafinstellings en staproosterredigeerder (`↓`, `↓s`, `↑`, `✕`, `B`, demping).
   - **Vingerpluk (Fingerpicking)** — snaarrol-matriksredigeerder (`1`, `2`, `3`, `B2`, `B`).
-  - **Enkele aanslag** of **Arpeggio** aan die begin van elke akkoord (op / af met verstelbare roltydsberekening).
+  - **Aanslag** of **Arpeggio** — speel óf een keer aan die begin van die akkoord **óf herhaal teen 'n gekose ritmiese durasie** (`1/1`, `1/2.`, `1/2`, `1/4.`, `1/4`, `1/8.`, `1/8`, `1/8T`, `1/16`), met verstelbare rigting en roltydsberekening.
 - **Klavierspeelstyle**:
   - **Blokakkoord**, **Arpeggio** of **Gebroke akkoord** (stemmatriksredigeerder).
   - Elke modus speel óf **een keer aan die begin van elke akkoord** óf **herhaal teen 'n gekose ritmiese durasie** (heel, half, kwart, agtste, gepunteerde en triool-durasies).
@@ -190,8 +190,8 @@ npm run build:pages   # Bou statiese GitHub Pages-bundel + manifest.xml + versio
 2. Merk (tag) en stoot om `ExcelChordDiagrams-Setup-win.exe`, `ExcelChordDiagrams-Installer-macos.dmg`, `manifest.xml` en `SHA256SUMS.txt` te bou en aan **GitHub Releases** te heg:
 
 ```bash
-git tag v1.3.1
-git push origin v1.3.1
+git tag v1.4.0
+git push origin v1.4.0
 ```
 
 ---

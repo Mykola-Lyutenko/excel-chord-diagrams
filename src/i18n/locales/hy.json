@@ -378,5 +378,10 @@
   "audio.preset.pianoPopAcomp": "Բաս — Ակորդ",
   "audio.preset.pianoWaltz": "Վալս (Բաս — Վերին — Վերին)",
   "audio.preset.pianoRolling68": "6/8 Ալիքաձև",
-  "audio.preset.pianoMarch24": "Քայլերգ / Պոլկա"
+  "audio.preset.pianoMarch24": "Քայլերգ / Պոլկա",
+  "audio.targetAll": "Բոլորը ({count})",
+  "audio.targetCells": "{count} բջիջ",
+  "audio.selectAll": "Բոլորը",
+  "audio.mixed": "Խառը",
+  "audio.timelineSelHint": "Սեղմել — տակտ • Shift — միջակայք • Ctrl — մի քանիսը • Վերնագիր — բաժին"
 }

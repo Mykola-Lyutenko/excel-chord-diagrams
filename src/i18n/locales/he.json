@@ -378,5 +378,10 @@
   "audio.preset.pianoPopAcomp": "בס — אקורד",
   "audio.preset.pianoWaltz": "ואלס (בס — עליון — עליון)",
   "audio.preset.pianoRolling68": "6/8 מתגלגל",
-  "audio.preset.pianoMarch24": "מארש / פולקה"
+  "audio.preset.pianoMarch24": "מארש / פולקה",
+  "audio.targetAll": "הכול ({count})",
+  "audio.targetCells": "{count} תאים",
+  "audio.selectAll": "הכול",
+  "audio.mixed": "מעורב",
+  "audio.timelineSelHint": "לחיצה — תיבה • Shift — טווח • Ctrl — מרובה • כותרת — חלק"
 }

@@ -378,5 +378,10 @@
   "audio.preset.pianoPopAcomp": "Hatun kunka — Akorde",
   "audio.preset.pianoWaltz": "Vals (Hatun kunka — Hawa — Hawa)",
   "audio.preset.pianoRolling68": "6/8 Muyuq",
-  "audio.preset.pianoMarch24": "Marcha / Polka"
+  "audio.preset.pianoMarch24": "Marcha / Polka",
+  "audio.targetAll": "Llapan ({count})",
+  "audio.targetCells": "{count} k'iti",
+  "audio.selectAll": "Llapan",
+  "audio.mixed": "Chaqrusqa",
+  "audio.timelineSelHint": "Ñit'iy — taktu • Shift — k'iti • Ctrl — achka • Uma — t'aqa"
 }

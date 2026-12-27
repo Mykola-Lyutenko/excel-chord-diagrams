@@ -142,14 +142,14 @@ Vestavěný export do PDF v Excelu i *Microsoft Print to PDF* znovu komprimují 
 
 Samostatná karta **Audio** přehrává vybrané buňky Excelu (jak převedené diagramy s jejich přesně uloženými hmaty a laděním, tak prostý text akordů) a exportuje zvukové soubory zcela offline bez jakéhokoli serveru:
 
-- **1 buňka = 1 takt a rozvinutí hudební formy**:
-  - Více akordů v jedné buňce dělí takt ve výchozím nastavení rovnoměrně, nebo lze poměr upravit pro každý takt zvlášť (např. `3 + 1` místo `2 + 2`).
+- **1 buňka = 1 takt, stylování po buňkách a rozvinutí hudební formy**:
+  - **Tempo a takt** a **Styl hry** fungují jako formátování buněk v Excelu: použijí se na celý výběr, jednotlivou buňku nebo libovolnou podmnožinu taktů (v Excelu nebo na časové ose kliknutím, pomocí `Shift`, `Ctrl` či kliknutím na záhlaví sekce) a každá buňka si zachová vlastní BPM, takt, rozdělení délek akordů (`3 + 1` atd.) a styl hry.
   - Automaticky rozvíjí repetice (`|: ... :|`, `xN`), více zakončení a vnořené volty (`[1-2.]`, `[1.]`, `[2.] :|`, `[3.]`), `Segno`, `Coda`, `To Coda`, `D.S.` / `D.S. con rep.`, `D.C.` / `D.C. con rep.`, `Fine`, pomlky (`N.C.`) i značky opakování předchozího taktu (`%`).
   - Podporuje nastavitelné takty (`4/4`, `3/4`, `2/4`, `6/8`, `12/8`, `5/4`, `7/8`, vlastní), tempo (`BPM`), metronom a živé zvýraznění aktuálního taktu.
 - **Styly hry pro pražcové nástroje**:
   - **Úhoz (Strum)** — vestavěné předvolby a krokový mřížkový editor (`↓`, `↓s`, `↑`, `✕`, `B`, tlumení).
   - **Vybrnkávání prsty (Fingerpicking)** — maticový editor rolí strun (`1`, `2`, `3`, `B2`, `B`).
-  - **Jednotlivý úder** nebo **Arpeggio** na začátku každého akordu (nahoru / dolů s nastavitelnou rychlostí rozkladu).
+  - **Úhoz** nebo **Arpeggio** — jednou na začátku akordu **nebo s opakováním ve zvolené rytmické hodnotě** (`1/1`, `1/2.`, `1/2`, `1/4.`, `1/4`, `1/8.`, `1/8`, `1/8T`, `1/16`), s nastavitelným směrem a časováním rozkladu.
 - **Styly hry pro klavír**:
   - **Blokový akord**, **Arpeggio** nebo **Rozložený akord** (editor matice hlasů).
   - Každý režim zní buď **jednou na začátku každého akordu**, nebo **se opakuje ve zvolené rytmické hodnotě** (celá, půlová, čtvrťová, osminová, tečkovaná a triolová délka).
@@ -190,8 +190,8 @@ npm run build:pages   # Sestavit statický balíček GitHub Pages + manifest.xml
 2. Vytvořte tag a odešlete jej, čímž se sestaví a připojí `ExcelChordDiagrams-Setup-win.exe`, `ExcelChordDiagrams-Installer-macos.dmg`, `manifest.xml` a `SHA256SUMS.txt` do **GitHub Releases**:
 
 ```bash
-git tag v1.3.1
-git push origin v1.3.1
+git tag v1.4.0
+git push origin v1.4.0
 ```
 
 ---

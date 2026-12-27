@@ -142,14 +142,14 @@ Eksport PDF terbina dalam Excel dan *Microsoft Print to PDF* memampatkan semula 
 
 Tab **Audio** khusus memainkan sel Excel yang dipilih (kedua-dua rajah yang telah ditukar menggunakan voicing dan penalaan tepat yang disimpan, serta teks kord biasa) dan mengeksport fail audio sepenuhnya di luar talian tanpa bahagian belakang:
 
-- **1 sel = 1 bar & perincian bentuk muzik**:
-  - Berbilang kord dalam satu sel membahagikan bar secara sama rata mengikut lalai, atau boleh disesuaikan bagi setiap bar (cth. `3 + 1` bukannya `2 + 2`).
+- **1 sel = 1 bar, penggayaan setiap sel & perincian bentuk muzik**:
+  - **Tempo & Tanda Masa** dan **Gaya Permainan** berfungsi seperti pemformatan sel Excel: ia terpakai pada keseluruhan pilihan, satu sel tunggal, atau mana-mana subset bar (dalam Excel atau pada garis masa melalui klik, `Shift`, `Ctrl`, atau klik tajuk bahagian), dan setiap sel mengekalkan BPM, tanda masa, pembahagian tempoh kord (`3 + 1`, dsb.), serta gaya permainannya sendiri.
   - Membentangkan ulangan (`|: ... :|`, `xN`), volta berbilang penamat dan bersarang (`[1-2.]`, `[1.]`, `[2.] :|`, `[3.]`), `Segno`, `Coda`, `To Coda`, `D.S.` / `D.S. con rep.`, `D.C.` / `D.C. con rep.`, `Fine`, rehat (`N.C.`) dan ulangan bar simile (`%`) secara automatik.
   - Menyokong tanda masa boleh laras (`4/4`, `3/4`, `2/4`, `6/8`, `12/8`, `5/4`, `7/8`, tersuai), tempo (`BPM`), metronom dan penyerlahan bar semasa secara langsung.
 - **Gaya permainan alat muzik bertali**:
   - **Strum** — praset terbina dalam dan editor grid langkah (`↓`, `↓s`, `↑`, `✕`, `B`, senyap).
   - **Fingerpicking** — editor matriks peranan tali (`1`, `2`, `3`, `B2`, `B`).
-  - **Single hit** atau **Arpeggio** pada permulaan setiap kord (ke atas / ke bawah dengan masa gulungan boleh laras).
+  - **Pukulan** atau **Arpeggio** — dimainkan sekali pada permulaan kord **atau berulang mengikut tempoh irama yang dipilih** (`1/1`, `1/2.`, `1/2`, `1/4.`, `1/4`, `1/8.`, `1/8`, `1/8T`, `1/16`), dengan arah dan masa gulungan yang boleh dilaraskan.
 - **Gaya permainan piano**:
   - **Block chord**, **Arpeggio**, atau **Broken chord** (editor matriks suara).
   - Setiap mod dimainkan sama ada **sekali pada permulaan setiap kord** atau **berulang mengikut tempoh irama yang dipilih** (tempoh penuh, setengah, suku, perlapan, bertitik dan triplet).
@@ -190,8 +190,8 @@ npm run build:pages   # Bina berkas statik GitHub Pages + manifest.xml + version
 2. Tag dan tolak untuk membina serta melampirkan `ExcelChordDiagrams-Setup-win.exe`, `ExcelChordDiagrams-Installer-macos.dmg`, `manifest.xml` dan `SHA256SUMS.txt` ke **GitHub Releases**:
 
 ```bash
-git tag v1.3.1
-git push origin v1.3.1
+git tag v1.4.0
+git push origin v1.4.0
 ```
 
 ---

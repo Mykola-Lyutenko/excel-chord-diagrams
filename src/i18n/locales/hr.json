@@ -378,5 +378,10 @@
   "audio.preset.pianoPopAcomp": "Bas — Akord",
   "audio.preset.pianoWaltz": "Valcer (Bas — Gornji — Gornji)",
   "audio.preset.pianoRolling68": "6/8 kotrljajući",
-  "audio.preset.pianoMarch24": "Koračnica / Polka"
+  "audio.preset.pianoMarch24": "Koračnica / Polka",
+  "audio.targetAll": "Sve ({count})",
+  "audio.targetCells": "{count} ćel.",
+  "audio.selectAll": "Sve",
+  "audio.mixed": "Različito",
+  "audio.timelineSelHint": "Klik — takt • Shift — raspon • Ctrl — više • Naslov — odjeljak"
 }

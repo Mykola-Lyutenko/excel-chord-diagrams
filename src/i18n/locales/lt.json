@@ -378,5 +378,10 @@
   "audio.preset.pianoPopAcomp": "Bosas — Akordas",
   "audio.preset.pianoWaltz": "Valsas (Bosas — Viršus — Viršus)",
   "audio.preset.pianoRolling68": "6/8 banguojantis",
-  "audio.preset.pianoMarch24": "Maršas / Polka"
+  "audio.preset.pianoMarch24": "Maršas / Polka",
+  "audio.targetAll": "Visi ({count})",
+  "audio.targetCells": "{count} lang.",
+  "audio.selectAll": "Visi",
+  "audio.mixed": "Skirtingi",
+  "audio.timelineSelHint": "Spust. — taktas • Shift — sritis • Ctrl — keli • Antraštė — dalis"
 }

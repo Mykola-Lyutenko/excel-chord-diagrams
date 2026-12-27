@@ -142,14 +142,14 @@ Ukuthekelisa kwe-PDF okwakhelwe ku-Excel ne-*Microsoft Print to PDF* kucindezela
 
 Ithebhu ezinikele ye-**Audio** idlala amaseli e-Excel akhethiwe (kokubili imidwebo eguquliwe esebenzisa ukubamba amakhodi nokushuna kwazo okugcinweyo ngqo, kanye nombhalo ojwayelekile wamakhodi) futhi ithekelisa amafayela e-audio ngokuphelele ungaxhunyiwe ku-inthanethi ngaphandle kweseva yangemuva:
 
-- **1 iseli = 1 ibha nokuvula isakhiwo somculo**:
-  - Amakhodi amaningi ngaphakathi kweseli ahlukanisa ibha ngokulinganayo ngokujwayelekile, noma angalungiselwa ibha ngayinye (isib. `3 + 1` esikhundleni se-`2 + 2`).
+- **1 iseli = 1 ibha, ukufomatha kweseli ngayinye nokuvula isakhiwo somculo**:
+  - **I-Tempo ne-Time Signature** kanye **neSitayela sokudlala** kusebenza njengokufomatha kwamaseli e-Excel: kusebenza kukho konke okukhethiwe, eselini elilodwa, noma kunoma iliphi iqembu lamabha (ku-Excel noma kumugqa wesikhathi ngokuchofoza, u-`Shift`, u-`Ctrl`, noma ngokuchofoza isihloko sesigaba), futhi iseli ngayinye igcina i-BPM yayo, isiphawuli sesikhathi, ukuhlukaniswa kobude bamakhodi (`3 + 1`, njll.), kanye nesitayela sokudlala.
   - Ivula ngokuzenzakalelayo izimpawu zokuphinda (`|: ... :|`, `xN`), ama-volta eziphetho eziningi nafakwe ngaphakathi (`[1-2.]`, `[1.]`, `[2.] :|`, `[3.]`), `Segno`, `Coda`, `To Coda`, `D.S.` / `D.S. con rep.`, `D.C.` / `D.C. con rep.`, `Fine`, amakhefu (`N.C.`), nokuphinda ibha yesimile (`%`).
   - Isekela izimpawu zesikhathi ezilungisekayo (`4/4`, `3/4`, `2/4`, `6/8`, `12/8`, `5/4`, `7/8`, ezikhethelwe), ijubane (`BPM`), i-metronome, nokuqhakambisa ibha yamanje bukhoma ngesikhathi sokudlala.
 - **Izitayela zokudlala zezinsimbi ezinamafreti**:
   - **Ukubetha izintambo (Strum)** — izilungiselelo zangaphambilini ezakhelwe ngaphakathi nomhleli wegridi yezinyathelo (`↓`, `↓s`, `↑`, `✕`, `B`, ukuthulisa).
   - **Ukudlala ngeminwe (Fingerpicking)** — umhleli wematriksi yendima yentambo (`1`, `2`, `3`, `B2`, `B`).
-  - **Ukubetha kanye** noma **I-arpeggio** ekuqaleni kwekhodi ngayinye (phezulu / phansi ngesikhathi sokugingqa esilungisekayo).
+  - **Ukubetha** noma **I-arpeggio** — idlala kanye ekuqaleni kwekhodi **noma iphindaphinda ngobude besigqi obukhethiwe** (`1/1`, `1/2.`, `1/2`, `1/4.`, `1/4`, `1/8.`, `1/8`, `1/8T`, `1/16`), inesiqondiso nesikhathi sokugingqa esilungisekayo.
 - **Izitayela zokudlala zikapiyano**:
   - **Ikhodi eyibhulokhi**, **I-arpeggio**, noma **Ikhodi ephuliwe** (umhleli wematriksi yamazwi).
   - Imodi ngayinye idlala **kanye ekuqaleni kwekhodi ngayinye** noma **iphindaphinda ngobude besigqi obukhethiwe** (ubude be-whole, half, quarter, eighth, dotted, kanye ne-triplet).
@@ -190,8 +190,8 @@ npm run build:pages   # Yakha iphakethe elimile le-GitHub Pages + manifest.xml +
 2. Faka ithegi bese uphusha ukuze wakhe futhi unamathisele i-`ExcelChordDiagrams-Setup-win.exe`, `ExcelChordDiagrams-Installer-macos.dmg`, `manifest.xml`, kanye ne-`SHA256SUMS.txt` ku-**GitHub Releases**:
 
 ```bash
-git tag v1.3.1
-git push origin v1.3.1
+git tag v1.4.0
+git push origin v1.4.0
 ```
 
 ---

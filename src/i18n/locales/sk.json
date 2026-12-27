@@ -378,5 +378,10 @@
   "audio.preset.pianoPopAcomp": "Bas — Akord",
   "audio.preset.pianoWaltz": "Valčík (Bas — Vrchné — Vrchné)",
   "audio.preset.pianoRolling68": "6/8 plynulý",
-  "audio.preset.pianoMarch24": "Pochod / Polka"
+  "audio.preset.pianoMarch24": "Pochod / Polka",
+  "audio.targetAll": "Všetky ({count})",
+  "audio.targetCells": "{count} buniek",
+  "audio.selectAll": "Všetky",
+  "audio.mixed": "Rôzne",
+  "audio.timelineSelHint": "Klik — takt • Shift — rozsah • Ctrl — viac • Nadpis — sekcia"
 }

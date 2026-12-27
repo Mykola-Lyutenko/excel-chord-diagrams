@@ -378,5 +378,10 @@
   "audio.preset.pianoPopAcomp": "Bas — Cord",
   "audio.preset.pianoWaltz": "Walts (Bas — Uchaf — Uchaf)",
   "audio.preset.pianoRolling68": "Rholio 6/8",
-  "audio.preset.pianoMarch24": "Gorymdaith / Polca"
+  "audio.preset.pianoMarch24": "Gorymdaith / Polca",
+  "audio.targetAll": "Popeth ({count})",
+  "audio.targetCells": "{count} cell",
+  "audio.selectAll": "Popeth",
+  "audio.mixed": "Cymysg",
+  "audio.timelineSelHint": "Clic — bar • Shift — amrediad • Ctrl — lluosog • Pennawd — adran"
 }

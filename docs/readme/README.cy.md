@@ -142,14 +142,14 @@ Mae **Stiwdio PDF Fector** yn cynhyrchu **PDFau 100% fector** yn uniongyrchol o 
 
 Mae'r tab **Audio** pwrpasol yn chwarae celloedd Excel a ddewiswyd (diagramau wedi'u trosi gan ddefnyddio eu lleisiadau a'u tiwnio union a storiwyd, yn ogystal â thestun cordiau plaen) ac yn allforio ffeiliau sain yn llwyr all-lein heb unrhyw ôl-ben:
 
-- **1 gell = 1 bar a dadrolio ffurf gerddorol**:
-  - Mae sawl cord y tu mewn i gell yn rhannu'r bar yn gyfartal yn ddiofyn, neu gellir eu haddasu fesul bar (e.e. `3 + 1` yn lle `2 + 2`).
+- **1 gell = 1 bar, arddullio fesul cell a dadrolio ffurf gerddorol**:
+  - Mae **Tempo a Llofnod Amser** ac **Arddull Chwarae** yn ymddwyn fel fformatio celloedd Excel: maent yn berthnasol i'r dewisiad cyfan, i un gell, neu i unrhyw is-set o fariau (yn Excel neu yn y llinell amser drwy glicio, `Shift`, `Ctrl`, neu glicio ar bennawd adran), ac mae pob cell yn cadw ei BPM, ei llofnod amser, ei rhaniad hyd cordiau (`3 + 1`, ayyb.), a'i harddull chwarae ei hun.
   - Yn dadrolio ailadroddiadau (`|: ... :|`, `xN`), foltau aml-ddiweddglo ac wedi'u nythu (`[1-2.]`, `[1.]`, `[2.] :|`, `[3.]`), `Segno`, `Coda`, `To Coda`, `D.S.` / `D.S. con rep.`, `D.C.` / `D.C. con rep.`, `Fine`, seibiau (`N.C.`), ac ailadroddiadau bar simile (`%`) yn awtomatig.
   - Yn cefnogi arwyddion amser ffurfweddadwy (`4/4`, `3/4`, `2/4`, `6/8`, `12/8`, `5/4`, `7/8`, personol), tempo (`BPM`), metronom, ac amlygu'r bar presennol yn fyw.
 - **Arddulliau chwarae offerynnau â ffretiau**:
   - **Strymio (Strum)** — rhagosodiadau adeiledig a golygydd grid camau (`↓`, `↓s`, `↑`, `✕`, `B`, tewi).
   - **Pigo â bysedd (Fingerpicking)** — golygydd matrics rôl tannau (`1`, `2`, `3`, `B2`, `B`).
-  - **Un trawiad** neu **Arpeggio** ar ddechrau pob cord (i fyny / i lawr gydag amseriad rholio ffurfweddadwy).
+  - **Taro** neu **Arpegio** — unwaith ar ddechrau'r cord **neu'n ailadrodd yn ôl hyd rhythmig a ddewiswyd** (`1/1`, `1/2.`, `1/2`, `1/4.`, `1/4`, `1/8.`, `1/8`, `1/8T`, `1/16`), gyda chyfeiriad ac amseriad rholio ffurfweddadwy.
 - **Arddulliau chwarae piano**:
   - **Cord bloc**, **Arpeggio**, neu **Cord toredig** (golygydd matrics lleisiau).
   - Mae pob modd yn chwarae naill ai **unwaith ar ddechrau pob cord** neu'n **ailadrodd yn ôl hyd rhythmig a ddewiswyd** (hyd llawn, hanner, chwarter, wythfed, dotiog, a thripledi).
@@ -190,8 +190,8 @@ npm run build:pages   # Adeiladu bwndel GitHub Pages statig + manifest.xml + ver
 2. Tagiwch a gwthiwch i adeiladu ac atodi `ExcelChordDiagrams-Setup-win.exe`, `ExcelChordDiagrams-Installer-macos.dmg`, `manifest.xml`, a `SHA256SUMS.txt` i **GitHub Releases**:
 
 ```bash
-git tag v1.3.1
-git push origin v1.3.1
+git tag v1.4.0
+git push origin v1.4.0
 ```
 
 ---

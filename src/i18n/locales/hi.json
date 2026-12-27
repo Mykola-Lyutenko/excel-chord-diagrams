@@ -378,5 +378,10 @@
   "audio.preset.pianoPopAcomp": "बेस — कॉर्ड",
   "audio.preset.pianoWaltz": "वाल्ट्ज़ (बेस — शीर्ष — शीर्ष)",
   "audio.preset.pianoRolling68": "6/8 रोलिंग",
-  "audio.preset.pianoMarch24": "मार्च / पोल्का"
+  "audio.preset.pianoMarch24": "मार्च / पोल्का",
+  "audio.targetAll": "सभी ({count})",
+  "audio.targetCells": "{count} सेल",
+  "audio.selectAll": "सभी",
+  "audio.mixed": "मिश्रित",
+  "audio.timelineSelHint": "क्लिक — बार • Shift — सीमा • Ctrl — एकाधिक • शीर्षक — अनुभाग"
 }

@@ -378,5 +378,10 @@
   "audio.preset.pianoPopAcomp": "Ohùn ìsàlẹ̀ — Kọ́ọ̀dù",
   "audio.preset.pianoWaltz": "Waltz (Ohùn ìsàlẹ̀ — Òkè — Òkè)",
   "audio.preset.pianoRolling68": "Ìyípo 6/8",
-  "audio.preset.pianoMarch24": "March / Polka"
+  "audio.preset.pianoMarch24": "March / Polka",
+  "audio.targetAll": "Gbogbo ({count})",
+  "audio.targetCells": "sẹẹli {count}",
+  "audio.selectAll": "Gbogbo",
+  "audio.mixed": "Àdàpọ̀",
+  "audio.timelineSelHint": "Tẹ — baa • Shift — ibiti • Ctrl — pupọ • Akọle — apakan"
 }

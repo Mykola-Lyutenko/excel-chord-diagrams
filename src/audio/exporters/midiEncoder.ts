@@ -104,30 +104,34 @@ function encodeVlqArray(value: number): number[] {
 export function encodeScoreToMidi(score: CompiledAudioScore): Uint8Array {
   const tracks: number[][] = [];
 
-  // Calculate quarter-note BPM for MIDI tempo meta event (microseconds per quarter note)
-  const quarterBpm =
-    score.tempoUnit === "dotted_quarter" ? score.bpm * 1.5 : score.bpm;
-  const usPerQuarter = Math.max(100000, Math.round(60_000_000 / Math.max(20, quarterBpm)));
+  const makeTempoBytes = (bpm: number, tempoUnit: "quarter" | "dotted_quarter") => {
+    const qBpm = tempoUnit === "dotted_quarter" ? bpm * 1.5 : bpm;
+    const usPerQ = Math.max(100000, Math.round(60_000_000 / Math.max(20, qBpm)));
+    return [0xff, 0x51, 0x03, (usPerQ >> 16) & 0xff, (usPerQ >> 8) & 0xff, usPerQ & 0xff];
+  };
 
-  // --- Track 0: Conductor / Tempo / Time Signatures / Markers ---
+  // --- Track 0: Conductor / Tempo Map / Time Signatures / Markers ---
   const conductor: RawMidiEvent[] = [
     { tick: 0, priority: 0, bytes: makeMetaText(0x03, "Excel Chord Diagrams") },
     {
       tick: 0,
       priority: 1,
-      bytes: [
-        0xff,
-        0x51,
-        0x03,
-        (usPerQuarter >> 16) & 0xff,
-        (usPerQuarter >> 8) & 0xff,
-        usPerQuarter & 0xff,
-      ],
+      bytes: makeTempoBytes(score.bpm, score.tempoUnit),
     },
   ];
 
   let lastTsSig = "";
+  let lastTempoSig = `${score.bpm}:${score.tempoUnit}`;
   for (const exp of score.measures) {
+    const tSig = `${exp.bpm}:${exp.tempoUnit}`;
+    if (tSig !== lastTempoSig) {
+      conductor.push({
+        tick: Math.round(exp.startTick),
+        priority: 1,
+        bytes: makeTempoBytes(exp.bpm, exp.tempoUnit),
+      });
+      lastTempoSig = tSig;
+    }
     const sig = `${exp.timeSignature.numerator}/${exp.timeSignature.denominator}`;
     if (sig !== lastTsSig) {
       conductor.push({
@@ -148,10 +152,30 @@ export function encodeScoreToMidi(score: CompiledAudioScore): Uint8Array {
   }
   tracks.push(encodeTrack(conductor));
 
-  // Helper to convert seconds -> MIDI ticks accurately
-  const secPerTick =
-    score.totalTicks > 0 ? score.totalDurationSec / score.totalTicks : 60 / (quarterBpm * PPQN);
-  const secToTick = (sec: number) => Math.max(0, Math.round(sec / Math.max(1e-9, secPerTick)));
+  // Piecewise-linear seconds -> MIDI ticks converter respecting per-measure tempo changes
+  const defaultSecPerTick = 60 / (Math.max(20, score.tempoUnit === "dotted_quarter" ? score.bpm * 1.5 : score.bpm) * PPQN);
+  const secToTick = (sec: number): number => {
+    if (sec <= 0) return 0;
+    if (score.countInSec > 0 && sec < score.countInSec) {
+      return Math.round((sec / score.countInSec) * score.countInTicks);
+    }
+    for (let i = 0; i < score.measures.length; i++) {
+      const m = score.measures[i];
+      if (sec >= m.startSec && sec <= m.startSec + m.durationSec) {
+        const frac = (sec - m.startSec) / Math.max(1e-9, m.durationSec);
+        return Math.round(m.startTick + frac * m.durationTicks);
+      }
+    }
+    const last = score.measures[score.measures.length - 1];
+    if (last && sec > last.startSec + last.durationSec) {
+      const qBpm = last.tempoUnit === "dotted_quarter" ? last.bpm * 1.5 : last.bpm;
+      const spt = 60 / (Math.max(20, qBpm) * PPQN);
+      return Math.round(
+        last.startTick + last.durationTicks + (sec - (last.startSec + last.durationSec)) / spt
+      );
+    }
+    return Math.max(0, Math.round(sec / Math.max(1e-9, defaultSecPerTick)));
+  };
 
   // --- Melodic instrument tracks (1 track per unique SampleBankId) ---
   const melodicByBank = new Map<SampleBankId, RawMidiEvent[]>();

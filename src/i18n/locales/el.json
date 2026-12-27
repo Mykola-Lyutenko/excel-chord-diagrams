@@ -378,5 +378,10 @@
   "audio.preset.pianoPopAcomp": "Μπάσο — Συγχορδία",
   "audio.preset.pianoWaltz": "Βαλς (Μπάσο — Πάνω — Πάνω)",
   "audio.preset.pianoRolling68": "Κυλιόμενο 6/8",
-  "audio.preset.pianoMarch24": "Εμβατήριο / Πόλκα"
+  "audio.preset.pianoMarch24": "Εμβατήριο / Πόλκα",
+  "audio.targetAll": "Όλα ({count})",
+  "audio.targetCells": "{count} κελιά",
+  "audio.selectAll": "Όλα",
+  "audio.mixed": "Μικτά",
+  "audio.timelineSelHint": "Κλικ — μέτρο • Shift — εύρος • Ctrl — πολλαπλά • Τίτλος — ενότητα"
 }

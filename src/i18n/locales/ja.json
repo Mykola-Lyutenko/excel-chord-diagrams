@@ -378,5 +378,10 @@
   "audio.preset.pianoPopAcomp": "ベース — コード",
   "audio.preset.pianoWaltz": "ワルツ（ベース — トップ — トップ）",
   "audio.preset.pianoRolling68": "6/8 ローリング",
-  "audio.preset.pianoMarch24": "マーチ / ポルカ"
+  "audio.preset.pianoMarch24": "マーチ / ポルカ",
+  "audio.targetAll": "すべて ({count})",
+  "audio.targetCells": "{count} セル",
+  "audio.selectAll": "すべて",
+  "audio.mixed": "混在",
+  "audio.timelineSelHint": "クリック — 小節 • Shift — 範囲 • Ctrl — 複数 • 見出し — セクション"
 }

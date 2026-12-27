@@ -378,5 +378,10 @@
   "audio.preset.pianoPopAcomp": "ಬಾಸ್ — ಕಾರ್ಡ್",
   "audio.preset.pianoWaltz": "ವಾಲ್ಟ್ಜ್ (ಬಾಸ್ — ಮೇಲಿನ — ಮೇಲಿನ)",
   "audio.preset.pianoRolling68": "6/8 ರೋಲಿಂಗ್",
-  "audio.preset.pianoMarch24": "ಮಾರ್ಚ್ / ಪೋಲ್ಕಾ"
+  "audio.preset.pianoMarch24": "ಮಾರ್ಚ್ / ಪೋಲ್ಕಾ",
+  "audio.targetAll": "ಎಲ್ಲಾ ({count})",
+  "audio.targetCells": "{count} ಸೆಲ್‌ಗಳು",
+  "audio.selectAll": "ಎಲ್ಲಾ",
+  "audio.mixed": "ಮಿಶ್ರ",
+  "audio.timelineSelHint": "ಕ್ಲಿಕ್ — ಬಾರ್ • Shift — ಶ್ರೇಣಿ • Ctrl — ಬಹು • ಶೀರ್ಷಿಕೆ — ವಿಭಾಗ"
 }

@@ -378,5 +378,10 @@
   "audio.preset.pianoPopAcomp": "బేస్ — కార్డ్",
   "audio.preset.pianoWaltz": "వాల్ట్జ్ (బేస్ — పైవి — పైవి)",
   "audio.preset.pianoRolling68": "6/8 రోలింగ్",
-  "audio.preset.pianoMarch24": "మార్చ్ / పోల్కా"
+  "audio.preset.pianoMarch24": "మార్చ్ / పోల్కా",
+  "audio.targetAll": "అన్నీ ({count})",
+  "audio.targetCells": "{count} సెల్స్",
+  "audio.selectAll": "అన్నీ",
+  "audio.mixed": "మిశ్రమం",
+  "audio.timelineSelHint": "క్లిక్ — బార్ • Shift — పరిధి • Ctrl — బహుళ • శీర్షిక — విభాగం"
 }

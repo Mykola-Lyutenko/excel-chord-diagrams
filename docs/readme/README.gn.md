@@ -142,14 +142,14 @@ Excel ryepypegua PDF ñeguenohẽ ha *Microsoft Print to PDF* omoĩ jey sélda t
 
 **Áudio** rendaha ijeheguíva ombopu Excel sélda jeporavopyre (diagráma oñemoambuepyre oipurúva pópe ñemohenda ha afinasiõ hekopete oñeñongatúva, ha avei akórde moñe'ẽrã jepigua) ha oguenohẽ áudio aranduka internet'ỹre ha servidór'ỹre:
 
-- **1 sélda = 1 kompás ha purahéi ysaja jepysokue**:
-  - Heta akórde peteĩ sélda ryepýpe omboja'o kompás peteĩchagua ijehegui, térã ikatu oñemoambue kompás rehe (techapyrã `3 + 1`, `2 + 2` rãngue).
+- **1 sélda = 1 kompás, sélda reko ñemboheko ha purahéi ysaja jepysokue**:
+  - **Témpo ha Kompá Ra'ãnga** ha **Mbopu Reko** oiko Excel sélda ñembohekóicha: oñemoĩ opaite jeporavopyrére, peteĩ sélda rehe, térã oimeraẽ kompás aty rehe (Excel-pe térã ára tysýipe jopy, `Shift`, `Ctrl` térã peteĩ pehẽngue myakãha jopy rupive), ha peteĩteĩ sélda oñongatu imba'eteéva BPM, kompá ra'ãnga, akórde arekue ñemboja'o (`3 + 1`, ha mba'e) ha mbopu reko.
   - Oipyso ijehegui jejevykuéra (`|: ... :|`, `xN`), heta paha ha vólta oñembohyruva (`[1-2.]`, `[1.]`, `[2.] :|`, `[3.]`), `Segno`, `Coda`, `To Coda`, `D.S.` / `D.S. con rep.`, `D.C.` / `D.C. con rep.`, `Fine`, kirirĩ (`N.C.`), ha kompás jejevy (`%`).
   - Oipytyvõ kompás oñembohekóva (`4/4`, `3/4`, `2/4`, `6/8`, `12/8`, `5/4`, `7/8`, ñemopyenda), pya'ekue (`BPM`), metrómono, ha ohechauka umi kompás oikóva ko'ág̃aite.
 - **Tembipuru sã rehegua mbopu reko**:
   - **Rrasgeádo (Strum)** — ñemboheko ryepypegua ha ta'anga jehaiha (`↓`, `↓s`, `↑`, `✕`, `B`, pu joko).
   - **Kuãme mbopu (Fingerpicking)** — sã rembiapo jehaiha (`1`, `2`, `3`, `B2`, `B`).
-  - **Peteĩ mbopu** térã **Arpéhio** peteĩteĩ akórde ñepyrũme (yvate / yvy gotyo pya'ekue oñembohekóva ndive).
+  - **Jopi** térã **Arpégio** — peteĩ jey akórde ñepyrũme **térã ojejevývo púvo arekue jeporavopyrépe** (`1/1`, `1/2.`, `1/2`, `1/4.`, `1/4`, `1/8.`, `1/8`, `1/8T`, `1/16`), tape ha pya'ekue oñembohekóva ndive.
 - **Piáno mbopu reko**:
   - **Akórde aty**, **Arpéhio**, térã **Akórde pehẽngue** (pu ñemohendaha).
   - Peteĩteĩ reko ombopu **peteĩ jey akórde ñepyrũme** térã **ojejevy púvo arekue jeporavopyrépe** (pukukue, mbyte, irundyha, poapyha, púnto rehegua ha mbohapyha).
@@ -190,8 +190,8 @@ npm run build:pages   # Ejapo GitHub Pages aty + manifest.xml + version.json
 2. Emoĩ tag ha emondo ojapo ha ombojoaju hag̃ua `ExcelChordDiagrams-Setup-win.exe`, `ExcelChordDiagrams-Installer-macos.dmg`, `manifest.xml`, ha `SHA256SUMS.txt` **GitHub Releases**-pe:
 
 ```bash
-git tag v1.3.1
-git push origin v1.3.1
+git tag v1.4.0
+git push origin v1.4.0
 ```
 
 ---

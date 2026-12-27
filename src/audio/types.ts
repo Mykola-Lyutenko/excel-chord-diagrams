@@ -104,7 +104,8 @@ export interface FingerpickPattern {
 }
 
 export type PianoPlayMode = "block" | "arpeggio" | "broken_pattern";
-export type PianoRepeatMode = "once" | "repeat";
+export type RepeatPlayMode = "once" | "repeat";
+export type PianoRepeatMode = RepeatPlayMode;
 
 export type MusicalDurationId =
   | "1/1"
@@ -144,13 +145,21 @@ export interface PianoBrokenPattern {
 }
 
 export interface MeasurePlaybackOverride {
+  /** Per-cell tempo in BPM (30..240) */
+  bpm?: number;
+  /** Per-cell BPM beat unit (`quarter` or `dotted_quarter`) */
+  tempoUnit?: TempoUnit;
+  /** Optional per-cell time signature override (e.g., a 2/4 bar inside a 4/4 song) */
+  timeSignature?: TimeSignature;
   /** How chords inside this cell share the measure duration */
   durationMode?: "equal" | "custom";
   /** Explicit beat lengths per chord in denominator units (length matches cell slots) */
   chordBeats?: number[];
-  /** Optional per-cell time signature override (e.g., a 2/4 bar inside a 4/4 song) */
-  timeSignature?: TimeSignature;
-  /** Force a single strum/block chord for this cell (e.g., final ending chord) */
+  /** Granular per-cell fretted playing style overrides */
+  fretted?: Partial<FrettedAudioConfig>;
+  /** Granular per-cell piano playing style overrides */
+  piano?: Partial<PianoAudioConfig>;
+  /** Legacy v1.3.0 flag: force a single strum/block chord at onset */
   singleHitOnly?: boolean;
 }
 
@@ -185,6 +194,10 @@ export interface ExpandedSlotTiming {
   startTick: number;
   durationTicks: number;
   beats: number;
+  /** Absolute start time in seconds (populated by `compileAudioScore` using per-measure BPM) */
+  startSec?: number;
+  /** Exact duration in seconds (populated by `compileAudioScore` using per-measure BPM) */
+  durationSec?: number;
 }
 
 export interface ExpandedMeasure {
@@ -195,6 +208,14 @@ export interface ExpandedMeasure {
   sourceIndex: number;
   startTick: number;
   durationTicks: number;
+  /** Absolute start time in seconds (accounts for per-measure BPM changes) */
+  startSec: number;
+  /** Exact measure duration in seconds (accounts for per-measure BPM) */
+  durationSec: number;
+  /** Effective tempo in BPM for this measure */
+  bpm: number;
+  /** Effective BPM beat unit for this measure */
+  tempoUnit: TempoUnit;
   timeSignature: TimeSignature;
   slotTimings: ExpandedSlotTiming[];
 }
@@ -243,10 +264,14 @@ export interface FrettedAudioConfig {
   attackOnChordChange: boolean;
   singleStrumDirection: "down" | "up";
   strumSpreadMs: number;
+  singleStrumRepeatMode: RepeatPlayMode;
+  singleStrumRepeatDuration: MusicalDurationId;
   arpeggioDirection: "up" | "down" | "up_down";
   arpeggioSpeedMode: "ms" | "rhythmic";
   arpeggioStepMs: number;
   arpeggioRhythm: ArpeggioRhythm;
+  arpeggioRepeatMode: RepeatPlayMode;
+  arpeggioRepeatDuration: MusicalDurationId;
   activeStrumPatternId: string;
   activeFingerpickPatternId: string;
   customStrumPatterns: StrumPattern[];
@@ -332,10 +357,14 @@ export const DEFAULT_AUDIO_PLAYBACK_SETTINGS: AudioPlaybackSettings = {
     attackOnChordChange: true,
     singleStrumDirection: "down",
     strumSpreadMs: 24,
+    singleStrumRepeatMode: "once",
+    singleStrumRepeatDuration: "1/4",
     arpeggioDirection: "up",
     arpeggioSpeedMode: "ms",
     arpeggioStepMs: 85,
     arpeggioRhythm: "1/8",
+    arpeggioRepeatMode: "once",
+    arpeggioRepeatDuration: "1/4",
     activeStrumPatternId: "strum_44_six",
     activeFingerpickPatternId: "pick_44_eight",
     customStrumPatterns: [],
@@ -428,7 +457,17 @@ export function sanitizeAudioPlaybackSettings(
       ...def.fretted,
       ...(raw.fretted ?? {}),
       strumSpreadMs: clampNum(raw.fretted?.strumSpreadMs, 5, 80, def.fretted.strumSpreadMs),
+      singleStrumRepeatMode: raw.fretted?.singleStrumRepeatMode === "repeat" ? "repeat" : "once",
+      singleStrumRepeatDuration: sanitizeDurationId(
+        raw.fretted?.singleStrumRepeatDuration,
+        def.fretted.singleStrumRepeatDuration
+      ),
       arpeggioStepMs: clampNum(raw.fretted?.arpeggioStepMs, 20, 300, def.fretted.arpeggioStepMs),
+      arpeggioRepeatMode: raw.fretted?.arpeggioRepeatMode === "repeat" ? "repeat" : "once",
+      arpeggioRepeatDuration: sanitizeDurationId(
+        raw.fretted?.arpeggioRepeatDuration,
+        def.fretted.arpeggioRepeatDuration
+      ),
       customStrumPatterns: Array.isArray(raw.fretted?.customStrumPatterns)
         ? raw.fretted!.customStrumPatterns
         : [],
@@ -439,6 +478,8 @@ export function sanitizeAudioPlaybackSettings(
     piano: {
       ...def.piano,
       ...(raw.piano ?? {}),
+      repeatMode: raw.piano?.repeatMode === "repeat" ? "repeat" : "once",
+      repeatDuration: sanitizeDurationId(raw.piano?.repeatDuration, def.piano.repeatDuration),
       arpeggioStepMs: clampNum(raw.piano?.arpeggioStepMs, 15, 250, def.piano.arpeggioStepMs),
       customBrokenPatterns: Array.isArray(raw.piano?.customBrokenPatterns)
         ? raw.piano!.customBrokenPatterns
@@ -457,6 +498,164 @@ export function sanitizeAudioPlaybackSettings(
         Number.isInteger(repeatCount) && repeatCount >= 1 && repeatCount <= 8 ? repeatCount : 1,
     },
   };
+}
+
+const VALID_DURATION_IDS: ReadonlySet<string> = new Set([
+  "1/1",
+  "1/2.",
+  "1/2",
+  "1/4.",
+  "1/4",
+  "1/8.",
+  "1/8",
+  "1/8T",
+  "1/16",
+]);
+
+export function sanitizeDurationId(
+  raw: unknown,
+  fallback: MusicalDurationId = "1/4"
+): MusicalDurationId {
+  return typeof raw === "string" && VALID_DURATION_IDS.has(raw)
+    ? (raw as MusicalDurationId)
+    : fallback;
+}
+
+export interface EffectiveMeasureSettings {
+  bpm: number;
+  tempoUnit: TempoUnit;
+  timeSignature: TimeSignature;
+  fretted: FrettedAudioConfig;
+  piano: PianoAudioConfig;
+}
+
+function mergePatternsById<T extends { id: string }>(
+  primary: readonly T[] | undefined,
+  secondary: readonly T[] | undefined
+): T[] {
+  const seen = new Set<string>();
+  const out: T[] = [];
+  for (const list of [primary, secondary]) {
+    if (!Array.isArray(list)) continue;
+    for (const p of list) {
+      if (!p || !p.id || seen.has(p.id)) continue;
+      seen.add(p.id);
+      out.push(p);
+    }
+  }
+  return out;
+}
+
+/**
+ * Resolves the effective tempo, meter, and playing technique for a single cell/measure
+ * by layering granular per-cell overrides on top of base `AudioPlaybackSettings`.
+ */
+export function resolveEffectiveMeasureSettings(
+  settings: AudioPlaybackSettings,
+  override?: MeasurePlaybackOverride
+): EffectiveMeasureSettings {
+  const bpm =
+    override?.bpm !== undefined && Number.isFinite(override.bpm)
+      ? Math.max(30, Math.min(240, Math.round(override.bpm)))
+      : settings.bpm;
+  const tempoUnit: TempoUnit =
+    override?.tempoUnit === "dotted_quarter" || override?.tempoUnit === "quarter"
+      ? override.tempoUnit
+      : settings.tempoUnit;
+  const timeSignature = override?.timeSignature
+    ? sanitizeTimeSignature(override.timeSignature)
+    : settings.timeSignature;
+
+  const ovFr = override?.fretted;
+  const fretted: FrettedAudioConfig = {
+    ...settings.fretted,
+    ...(ovFr ?? {}),
+    customStrumPatterns: mergePatternsById(
+      ovFr?.customStrumPatterns,
+      settings.fretted.customStrumPatterns
+    ),
+    customFingerpickPatterns: mergePatternsById(
+      ovFr?.customFingerpickPatterns,
+      settings.fretted.customFingerpickPatterns
+    ),
+  };
+
+  const ovPn = override?.piano;
+  const piano: PianoAudioConfig = {
+    ...settings.piano,
+    ...(ovPn ?? {}),
+    customBrokenPatterns: mergePatternsById(
+      ovPn?.customBrokenPatterns,
+      settings.piano.customBrokenPatterns
+    ),
+  };
+
+  // Backwards compatibility with v1.3.0 `singleHitOnly` flag when no explicit mode override is set
+  if (override?.singleHitOnly) {
+    if (!ovFr?.mode) {
+      fretted.mode = "single_strum";
+      if (!ovFr?.singleStrumRepeatMode) fretted.singleStrumRepeatMode = "once";
+    }
+    if (!ovPn?.mode) {
+      piano.mode = "block";
+      if (!ovPn?.repeatMode) piano.repeatMode = "once";
+    }
+  }
+
+  return { bpm, tempoUnit, timeSignature, fretted, piano };
+}
+
+/**
+ * Returns true if a `MeasurePlaybackOverride` contains at least one active per-cell override.
+ */
+export function hasAnyMeasureOverride(ov: MeasurePlaybackOverride | undefined): boolean {
+  if (!ov) return false;
+  if (ov.bpm !== undefined) return true;
+  if (ov.tempoUnit !== undefined) return true;
+  if (ov.timeSignature !== undefined) return true;
+  if (ov.durationMode === "custom") return true;
+  if (ov.singleHitOnly) return true;
+  if (ov.fretted && Object.keys(ov.fretted).length > 0) return true;
+  if (ov.piano && Object.keys(ov.piano).length > 0) return true;
+  return false;
+}
+
+export function sanitizeMeasureOverride(raw: unknown): MeasurePlaybackOverride | null {
+  if (!raw || typeof raw !== "object") return null;
+  const r = raw as Record<string, unknown>;
+  const out: MeasurePlaybackOverride = {};
+
+  if (r.bpm !== undefined && Number.isFinite(Number(r.bpm))) {
+    out.bpm = Math.max(30, Math.min(240, Math.round(Number(r.bpm))));
+  }
+  if (r.tempoUnit === "quarter" || r.tempoUnit === "dotted_quarter") {
+    out.tempoUnit = r.tempoUnit;
+  }
+  if (r.timeSignature && typeof r.timeSignature === "object") {
+    out.timeSignature = sanitizeTimeSignature(r.timeSignature as Partial<TimeSignature>);
+  }
+  if (r.durationMode === "custom" && Array.isArray(r.chordBeats)) {
+    const beats = r.chordBeats
+      .map((b) => Number(b))
+      .filter((b) => Number.isFinite(b) && b > 0);
+    if (beats.length > 0) {
+      out.durationMode = "custom";
+      out.chordBeats = beats;
+    }
+  }
+  if (r.singleHitOnly === true) {
+    out.singleHitOnly = true;
+  }
+  if (r.fretted && typeof r.fretted === "object") {
+    const f = { ...(r.fretted as Partial<FrettedAudioConfig>) };
+    if (Object.keys(f).length > 0) out.fretted = f;
+  }
+  if (r.piano && typeof r.piano === "object") {
+    const p = { ...(r.piano as Partial<PianoAudioConfig>) };
+    if (Object.keys(p).length > 0) out.piano = p;
+  }
+
+  return hasAnyMeasureOverride(out) ? out : null;
 }
 
 function clampNum(v: unknown, min: number, max: number, fallback: number): number {

@@ -16,14 +16,17 @@ import {
   isCompoundMeter,
   measureDurationTicks,
   resolveMeasureSlotTimings,
+  secondsToTicks,
   subdivisionStepTicks,
   ticksPerDenominatorBeat,
   ticksToSeconds,
 } from "./timingEngine";
 import {
   PPQN,
+  resolveEffectiveMeasureSettings,
   type AudioPlaybackSettings,
   type CompiledAudioScore,
+  type EffectiveMeasureSettings,
   type ExpandedMeasure,
   type MeasurePlaybackOverride,
   type PianoBrokenTarget,
@@ -32,6 +35,7 @@ import {
   type ScoreChordSlot,
   type ScoreMeasure,
   type StrumStroke,
+  type TempoUnit,
   type TimeSignature,
 } from "./types";
 import {
@@ -105,12 +109,14 @@ function emitMetronomeBar(
   events: InternalMutableEvent[],
   nextSeq: () => number,
   barStartTick: number,
+  barStartSec: number,
   ts: TimeSignature,
-  settings: AudioPlaybackSettings,
+  bpm: number,
+  tempoUnit: TempoUnit,
   measurePlayIndex: number
 ): void {
   const useCompoundPulses =
-    isCompoundMeter(ts) && settings.tempoUnit === "dotted_quarter";
+    isCompoundMeter(ts) && tempoUnit === "dotted_quarter";
   const stepTicks = useCompoundPulses
     ? (PPQN * 3) / 2
     : ticksPerDenominatorBeat(ts);
@@ -118,9 +124,10 @@ function emitMetronomeBar(
   const clicks = Math.max(1, Math.round(barTicks / stepTicks));
 
   for (let b = 0; b < clicks; b++) {
-    const tick = barStartTick + b * stepTicks;
+    const localTick = b * stepTicks;
+    const tick = barStartTick + localTick;
     const isAccent = b === 0;
-    const startSec = ticksToSeconds(tick, settings.bpm, settings.tempoUnit);
+    const startSec = barStartSec + ticksToSeconds(localTick, bpm, tempoUnit);
     events.push({
       _seq: nextSeq(),
       kind: "metronome",
@@ -177,45 +184,67 @@ export function compileAudioScore(
     }
   }
 
-  const firstOverride = overrides[unrolled[0].measure.id];
-  const firstTs = firstOverride?.timeSignature ?? settings.timeSignature;
-  const countInTicks = includeCountIn ? measureDurationTicks(firstTs) : 0;
-  const countInSec = ticksToSeconds(countInTicks, settings.bpm, settings.tempoUnit);
+  const firstEff = resolveEffectiveMeasureSettings(settings, overrides[unrolled[0].measure.id]);
+  const countInTicks = includeCountIn ? measureDurationTicks(firstEff.timeSignature) : 0;
+  const countInSec = ticksToSeconds(countInTicks, firstEff.bpm, firstEff.tempoUnit);
 
   const events: InternalMutableEvent[] = [];
   let seqCounter = 0;
   const nextSeq = () => seqCounter++;
 
-  // Emit optional 1-bar count-in metronome
+  // Emit optional 1-bar count-in metronome using the opening bar's tempo & time signature
   if (includeCountIn) {
-    emitMetronomeBar(events, nextSeq, 0, firstTs, settings, -1);
+    emitMetronomeBar(
+      events,
+      nextSeq,
+      0,
+      0,
+      firstEff.timeSignature,
+      firstEff.bpm,
+      firstEff.tempoUnit,
+      -1
+    );
   }
 
-  // 2. Build ExpandedMeasures with exact PPQN ticks and chord slot spans
+  // 2. Build ExpandedMeasures with exact PPQN ticks and cumulative per-measure seconds
   const expandedMeasures: ExpandedMeasure[] = [];
+  const effectivePerPlayIndex: EffectiveMeasureSettings[] = [];
   let cursorTick = countInTicks;
+  let cursorSec = countInSec;
 
   for (let playIndex = 0; playIndex < unrolled.length; playIndex++) {
     const { measure, sourceIndex } = unrolled[playIndex];
     const ov = overrides[measure.id];
-    const ts = ov?.timeSignature ?? settings.timeSignature;
-    const durTicks = measureDurationTicks(ts);
-    const slotTimings = resolveMeasureSlotTimings(ts, measure.slots.length, ov);
+    const eff = resolveEffectiveMeasureSettings(settings, ov);
+    const durTicks = measureDurationTicks(eff.timeSignature);
+    const durSec = ticksToSeconds(durTicks, eff.bpm, eff.tempoUnit);
+    const rawSlotTimings = resolveMeasureSlotTimings(eff.timeSignature, measure.slots.length, ov);
+    const slotTimings = rawSlotTimings.map((st) => ({
+      ...st,
+      startSec: cursorSec + ticksToSeconds(st.startTick, eff.bpm, eff.tempoUnit),
+      durationSec: ticksToSeconds(st.durationTicks, eff.bpm, eff.tempoUnit),
+    }));
 
+    effectivePerPlayIndex.push(eff);
     expandedMeasures.push({
       measure,
       playIndex,
       sourceIndex,
       startTick: cursorTick,
       durationTicks: durTicks,
-      timeSignature: ts,
+      startSec: cursorSec,
+      durationSec: durSec,
+      bpm: eff.bpm,
+      tempoUnit: eff.tempoUnit,
+      timeSignature: eff.timeSignature,
       slotTimings,
     });
     cursorTick += durTicks;
+    cursorSec += durSec;
   }
 
   const totalTicks = cursorTick;
-  const totalDurationSec = ticksToSeconds(totalTicks, settings.bpm, settings.tempoUnit);
+  const totalDurationSec = cursorSec;
 
   // 3. Compile note & rhythm events for every measure
   const tracker: ActiveStringTracker = {
@@ -246,7 +275,11 @@ export function compileAudioScore(
     }
 
     const durSec = Math.max(0.04, maxEndSec - startSec);
-    const durTicks = Math.max(1, Math.round((durSec / Math.max(0.001, totalDurationSec)) * totalTicks));
+    const mEff = expandedMeasures[measurePlayIndex];
+    const durTicks = Math.max(
+      1,
+      Math.round(secondsToTicks(durSec, mEff?.bpm ?? settings.bpm, mEff?.tempoUnit ?? settings.tempoUnit))
+    );
 
     const ev: InternalMutableEvent = {
       _seq: nextSeq(),
@@ -290,7 +323,11 @@ export function compileAudioScore(
     }
 
     const durSec = Math.max(0.04, endSec - startSec);
-    const durTicks = Math.max(1, Math.round((durSec / Math.max(0.001, totalDurationSec)) * totalTicks));
+    const mEff = expandedMeasures[measurePlayIndex];
+    const durTicks = Math.max(
+      1,
+      Math.round(secondsToTicks(durSec, mEff?.bpm ?? settings.bpm, mEff?.tempoUnit ?? settings.tempoUnit))
+    );
 
     const ev: InternalMutableEvent = {
       _seq: nextSeq(),
@@ -385,9 +422,10 @@ export function compileAudioScore(
     });
   };
 
-  for (const exp of expandedMeasures) {
-    const { measure, playIndex, startTick, timeSignature } = exp;
-    const ov = overrides[measure.id];
+  for (let i = 0; i < expandedMeasures.length; i++) {
+    const exp = expandedMeasures[i];
+    const eff = effectivePerPlayIndex[i];
+    const { measure, playIndex, startTick, startSec, timeSignature } = exp;
     const profile = getInstrumentProfile(measure.instrument.instrumentId);
     const bankId = resolveSampleBankForInstrument(
       measure.instrument.instrumentId,
@@ -396,15 +434,24 @@ export function compileAudioScore(
     usedBanksSet.add(bankId);
 
     if (includeMetronome) {
-      emitMetronomeBar(events, nextSeq, startTick, timeSignature, settings, playIndex);
+      emitMetronomeBar(
+        events,
+        nextSeq,
+        startTick,
+        startSec,
+        timeSignature,
+        eff.bpm,
+        eff.tempoUnit,
+        playIndex
+      );
     }
 
     if (profile.kind === "fretted") {
       compileFrettedMeasure(
         exp,
+        eff,
         bankId,
         settings,
-        ov,
         tracker,
         emitStrumGesture,
         emitChuck,
@@ -414,9 +461,9 @@ export function compileAudioScore(
     } else {
       compilePianoMeasure(
         exp,
+        eff,
         bankId,
         settings,
-        ov,
         tracker,
         pushPianoNote,
         humanizeScale
@@ -437,17 +484,17 @@ export function compileAudioScore(
     countInSec,
     totalTicks,
     totalDurationSec,
-    bpm: settings.bpm,
-    tempoUnit: settings.tempoUnit,
+    bpm: firstEff.bpm,
+    tempoUnit: firstEff.tempoUnit,
     usedBanks: Array.from(usedBanksSet),
   };
 }
 
 function compileFrettedMeasure(
   exp: ExpandedMeasure,
+  eff: EffectiveMeasureSettings,
   bankId: SampleBankId,
   settings: AudioPlaybackSettings,
-  override: MeasurePlaybackOverride | undefined,
   tracker: ActiveStringTracker,
   emitStrumGesture: (
     bankId: SampleBankId,
@@ -479,9 +526,11 @@ function compileFrettedMeasure(
   ) => void,
   humanizeScale: number
 ): void {
-  const { measure, playIndex, startTick, timeSignature, slotTimings } = exp;
-  const fCfg = settings.fretted;
-  const effectiveMode = override?.singleHitOnly ? "single_strum" : fCfg.mode;
+  const { measure, playIndex, startTick, startSec: barStartSec, timeSignature, slotTimings } = exp;
+  const fCfg = eff.fretted;
+  const effectiveMode = fCfg.mode;
+  const localTickToSec = (localTick: number) =>
+    barStartSec + ticksToSeconds(localTick, eff.bpm, eff.tempoUnit);
 
   // Precompute string maps per slot
   const slotMaps: Array<FrettedStringMap | null> = measure.slots.map((slot) =>
@@ -490,40 +539,79 @@ function compileFrettedMeasure(
       : null
   );
 
-  // --- Mode 1 & 2: Per-chord one-shot gestures (single_strum / opening_arpeggio) ---
+  // --- Mode 1 & 2: Single strum & Arpeggio (once at onset OR repeating at chosen duration) ---
   if (effectiveMode === "single_strum" || effectiveMode === "opening_arpeggio") {
     for (let sIdx = 0; sIdx < slotTimings.length; sIdx++) {
       const timing = slotTimings[sIdx];
       const slot = measure.slots[sIdx];
-      const absStartTick = startTick + timing.startTick;
-      const absEndTick = absStartTick + timing.durationTicks;
-      const startSec = ticksToSeconds(absStartTick, settings.bpm, settings.tempoUnit);
-      const endSec = ticksToSeconds(absEndTick, settings.bpm, settings.tempoUnit);
+      const absSlotStartTick = startTick + timing.startTick;
+      const slotStartSec = localTickToSec(timing.startTick);
+      const slotEndSec = localTickToSec(timing.startTick + timing.durationTicks);
 
-      chokeAllFretted(tracker, startSec, 0.025);
+      chokeAllFretted(tracker, slotStartSec, 0.025);
       const strMap = slotMaps[sIdx];
       if (!slot || slot.kind === "rest" || !strMap || strMap.physicalStrings.length === 0) {
         continue;
       }
 
-      if (effectiveMode === "single_strum") {
-        emitStrumGesture(
-          bankId,
-          strMap,
-          fCfg.singleStrumDirection,
-          strMap.physicalStrings,
-          absStartTick,
-          startSec,
-          endSec,
-          0.86,
-          fCfg.strumSpreadMs,
-          playIndex,
-          sIdx,
-          sIdx === 0,
-          playIndex * 1009 + sIdx * 97
-        );
+      const isRepeat =
+        effectiveMode === "single_strum"
+          ? fCfg.singleStrumRepeatMode === "repeat"
+          : fCfg.arpeggioRepeatMode === "repeat";
+      const repeatDurId =
+        effectiveMode === "single_strum"
+          ? fCfg.singleStrumRepeatDuration
+          : fCfg.arpeggioRepeatDuration;
+      const repTicks = isRepeat
+        ? Math.max(PPQN / 4, durationIdToTicks(repeatDurId))
+        : timing.durationTicks;
+
+      const windows: Array<{ localInSlot: number; windowTicks: number; repIndex: number }> = [];
+      if (!isRepeat) {
+        windows.push({ localInSlot: 0, windowTicks: timing.durationTicks, repIndex: 0 });
       } else {
-        // opening_arpeggio: sequential roll once at chord onset, ringing until chord end
+        let cur = 0;
+        let repIdx = 0;
+        while (cur < timing.durationTicks) {
+          const swungCur = applySwingToTick(cur, repTicks, settings.swingPercent);
+          if (swungCur >= timing.durationTicks) break;
+          const nextCur = cur + repTicks;
+          const nextSwung =
+            nextCur < timing.durationTicks
+              ? Math.min(timing.durationTicks, applySwingToTick(nextCur, repTicks, settings.swingPercent))
+              : timing.durationTicks;
+          const w = Math.max(1, nextSwung - swungCur);
+          windows.push({ localInSlot: swungCur, windowTicks: w, repIndex: repIdx });
+          cur = nextCur;
+          repIdx++;
+        }
+      }
+
+      if (effectiveMode === "single_strum") {
+        for (const win of windows) {
+          const absTick = absSlotStartTick + win.localInSlot;
+          const winStartSec = localTickToSec(timing.startTick + win.localInSlot);
+          const winEndSec = localTickToSec(timing.startTick + win.localInSlot + win.windowTicks);
+          const isAccent = sIdx === 0 && win.repIndex === 0;
+          const vel = win.repIndex === 0 ? 0.86 : 0.75;
+          emitStrumGesture(
+            bankId,
+            strMap,
+            fCfg.singleStrumDirection,
+            strMap.physicalStrings,
+            absTick,
+            winStartSec,
+            Math.min(slotEndSec, winEndSec + 0.02),
+            vel,
+            fCfg.strumSpreadMs,
+            playIndex,
+            sIdx,
+            isAccent,
+            playIndex * 1009 + sIdx * 97 + win.repIndex * 29
+          );
+        }
+      } else {
+        // Arpeggio: sequential roll once at onset OR repeating at chosen interval
         let seq: FrettedStringPitch[];
         if (fCfg.arpeggioDirection === "down") {
           seq = [...strMap.acousticAsc].reverse();
@@ -535,33 +623,53 @@ function compileFrettedMeasure(
           seq = [...strMap.acousticAsc];
         }
 
-        const stepSec =
+        const rawStepSec =
           fCfg.arpeggioSpeedMode === "rhythmic"
             ? ticksToSeconds(
                 arpeggioRhythmToTicks(fCfg.arpeggioRhythm),
-                settings.bpm,
-                settings.tempoUnit
+                eff.bpm,
+                eff.tempoUnit
               )
             : fCfg.arpeggioStepMs / 1000;
 
-        for (let n = 0; n < seq.length; n++) {
-          const noteStart = startSec + n * stepSec;
-          if (noteStart >= endSec - 0.015) break;
-          const jitterVel =
-            deterministicJitter(playIndex * 701 + sIdx * 53 + n * 19) * 0.05 * humanizeScale;
-          const noteTick = absStartTick + Math.round((n * stepSec / Math.max(0.001, endSec - startSec)) * timing.durationTicks);
-          pushFrettedNote(
-            bankId,
-            seq[n],
-            strMap.stringCount,
-            noteTick,
-            noteStart,
-            endSec,
-            (n === 0 ? 0.85 : 0.74) + jitterVel,
-            playIndex,
-            sIdx,
-            n === 0
-          );
+        for (const win of windows) {
+          const absTick = absSlotStartTick + win.localInSlot;
+          const winStartSec = localTickToSec(timing.startTick + win.localInSlot);
+          const winEndSec = localTickToSec(timing.startTick + win.localInSlot + win.windowTicks);
+          const winDurSec = Math.max(0.03, winEndSec - winStartSec);
+
+          const stepSec =
+            isRepeat &&
+            fCfg.arpeggioSpeedMode === "ms" &&
+            seq.length > 1 &&
+            rawStepSec * (seq.length - 1) > winDurSec * 0.75
+              ? (winDurSec * 0.75) / (seq.length - 1)
+              : rawStepSec;
+
+          for (let n = 0; n < seq.length; n++) {
+            const noteStart = winStartSec + n * stepSec;
+            if (noteStart >= winEndSec - 0.012) break;
+            const jitterVel =
+              deterministicJitter(playIndex * 701 + sIdx * 53 + win.repIndex * 37 + n * 19) *
+              0.05 *
+              humanizeScale;
+            const noteTick =
+              absTick +
+              Math.round(((n * stepSec) / Math.max(0.001, winDurSec)) * win.windowTicks);
+            const baseVel = win.repIndex === 0 ? (n === 0 ? 0.85 : 0.74) : n === 0 ? 0.78 : 0.68;
+            pushFrettedNote(
+              bankId,
+              seq[n],
+              strMap.stringCount,
+              noteTick,
+              noteStart,
+              Math.min(slotEndSec, winEndSec + 0.025),
+              baseVel + jitterVel,
+              playIndex,
+              sIdx,
+              win.repIndex === 0 && n === 0
+            );
+          }
         }
       }
     }
@@ -642,12 +750,8 @@ function compileFrettedMeasure(
     for (let sIdx = 0; sIdx < slotTimings.length; sIdx++) {
       const timing = slotTimings[sIdx];
       const slot = measure.slots[sIdx];
-      const slotStartSec = ticksToSeconds(startTick + timing.startTick, settings.bpm, settings.tempoUnit);
-      const slotEndSec = ticksToSeconds(
-        startTick + timing.startTick + timing.durationTicks,
-        settings.bpm,
-        settings.tempoUnit
-      );
+      const slotStartSec = localTickToSec(timing.startTick);
+      const slotEndSec = localTickToSec(timing.startTick + timing.durationTicks);
 
       chokeAllFretted(tracker, slotStartSec, 0.022);
       const strMap = slotMaps[sIdx];
@@ -666,7 +770,7 @@ function compileFrettedMeasure(
           const swung = applySwingToTick(localInSlot, stepTicks, settings.swingPercent);
           if (swung >= timing.durationTicks) break;
           const absTick = startTick + timing.startTick + swung;
-          const sec = ticksToSeconds(absTick, settings.bpm, settings.tempoUnit);
+          const sec = localTickToSec(timing.startTick + swung);
           let stroke = barSteps[k % barSteps.length];
           if (k === 0 && stroke === "." && fCfg.attackOnChordChange) {
             stroke = "D";
@@ -686,7 +790,7 @@ function compileFrettedMeasure(
 
           const swungLocal = applySwingToTick(baseLocal, stepTicks, settings.swingPercent);
           const absTick = startTick + swungLocal;
-          const sec = ticksToSeconds(absTick, settings.bpm, settings.tempoUnit);
+          const sec = localTickToSec(swungLocal);
           let stroke = barSteps[k];
 
           if (firstStepInSlot) {
@@ -797,12 +901,8 @@ function compileFrettedMeasure(
   for (let sIdx = 0; sIdx < slotTimings.length; sIdx++) {
     const timing = slotTimings[sIdx];
     const slot = measure.slots[sIdx];
-    const slotStartSec = ticksToSeconds(startTick + timing.startTick, settings.bpm, settings.tempoUnit);
-    const slotEndSec = ticksToSeconds(
-      startTick + timing.startTick + timing.durationTicks,
-      settings.bpm,
-      settings.tempoUnit
-    );
+    const slotStartSec = localTickToSec(timing.startTick);
+    const slotEndSec = localTickToSec(timing.startTick + timing.durationTicks);
 
     chokeAllFretted(tracker, slotStartSec, 0.022);
     const strMap = slotMaps[sIdx];
@@ -820,7 +920,7 @@ function compileFrettedMeasure(
         const swung = applySwingToTick(localInSlot, stepTicks, settings.swingPercent);
         if (swung >= timing.durationTicks) break;
         const absTick = startTick + timing.startTick + swung;
-        const sec = ticksToSeconds(absTick, settings.bpm, settings.tempoUnit);
+        const sec = localTickToSec(timing.startTick + swung);
         const step = pickSteps[k % pickSteps.length];
         const roles = k === 0 && step.roles.length === 0 && !step.mute && fCfg.attackOnChordChange
           ? ["B"]
@@ -836,7 +936,7 @@ function compileFrettedMeasure(
         if (baseLocal < timing.startTick || baseLocal >= slotEndLocal) continue;
         const swungLocal = applySwingToTick(baseLocal, stepTicks, settings.swingPercent);
         const absTick = startTick + swungLocal;
-        const sec = ticksToSeconds(absTick, settings.bpm, settings.tempoUnit);
+        const sec = localTickToSec(swungLocal);
         const step = pickSteps[k];
         let roles = step.roles;
 
@@ -906,9 +1006,9 @@ function resolvePianoBrokenTargets(
 
 function compilePianoMeasure(
   exp: ExpandedMeasure,
+  eff: EffectiveMeasureSettings,
   bankId: SampleBankId,
   settings: AudioPlaybackSettings,
-  override: MeasurePlaybackOverride | undefined,
   tracker: ActiveStringTracker,
   pushPianoNote: (
     bankId: SampleBankId,
@@ -924,11 +1024,13 @@ function compilePianoMeasure(
   ) => void,
   humanizeScale: number
 ): void {
-  const { measure, playIndex, startTick, timeSignature, slotTimings } = exp;
-  const pCfg = settings.piano;
-  const effectiveMode = override?.singleHitOnly ? "block" : pCfg.mode;
-  const effectiveRepeat = override?.singleHitOnly ? "once" : pCfg.repeatMode;
+  const { measure, playIndex, startTick, startSec: barStartSec, timeSignature, slotTimings } = exp;
+  const pCfg = eff.piano;
+  const effectiveMode = pCfg.mode;
+  const effectiveRepeat = pCfg.repeatMode;
   const sustain = pCfg.sustainPedal;
+  const localTickToSec = (localTick: number) =>
+    barStartSec + ticksToSeconds(localTick, eff.bpm, eff.tempoUnit);
 
   const brokenPattern =
     effectiveMode === "broken_pattern"
@@ -995,9 +1097,8 @@ function compilePianoMeasure(
     const timing = slotTimings[sIdx];
     const slot: ScoreChordSlot | undefined = measure.slots[sIdx];
     const absSlotStart = startTick + timing.startTick;
-    const absSlotEnd = absSlotStart + timing.durationTicks;
-    const slotStartSec = ticksToSeconds(absSlotStart, settings.bpm, settings.tempoUnit);
-    const slotEndSec = ticksToSeconds(absSlotEnd, settings.bpm, settings.tempoUnit);
+    const slotStartSec = localTickToSec(timing.startTick);
+    const slotEndSec = localTickToSec(timing.startTick + timing.durationTicks);
 
     // Cleanly release sustain pedal at chord change
     chokeAllPiano(tracker, slotStartSec, 0.03);
@@ -1031,8 +1132,8 @@ function compilePianoMeasure(
     if (effectiveMode === "block") {
       for (const win of windows) {
         const absTick = absSlotStart + win.localTick;
-        const sec = ticksToSeconds(absTick, settings.bpm, settings.tempoUnit);
-        const winEndSec = ticksToSeconds(absTick + win.windowTicks, settings.bpm, settings.tempoUnit);
+        const sec = localTickToSec(timing.startTick + win.localTick);
+        const winEndSec = localTickToSec(timing.startTick + win.localTick + win.windowTicks);
         const noteEndSec = sustain ? Math.min(slotEndSec, winEndSec + 0.04) : sec + (winEndSec - sec) * 0.9;
         const isAccent = win.repIndex === 0;
         const vel = isAccent ? 0.84 : 0.72;
@@ -1072,15 +1173,15 @@ function compilePianoMeasure(
         pCfg.arpeggioSpeedMode === "rhythmic"
           ? ticksToSeconds(
               arpeggioRhythmToTicks(pCfg.arpeggioRhythm),
-              settings.bpm,
-              settings.tempoUnit
+              eff.bpm,
+              eff.tempoUnit
             )
           : pCfg.arpeggioStepMs / 1000;
 
       for (const win of windows) {
         const absTick = absSlotStart + win.localTick;
-        const winStartSec = ticksToSeconds(absTick, settings.bpm, settings.tempoUnit);
-        const winEndSec = ticksToSeconds(absTick + win.windowTicks, settings.bpm, settings.tempoUnit);
+        const winStartSec = localTickToSec(timing.startTick + win.localTick);
+        const winEndSec = localTickToSec(timing.startTick + win.localTick + win.windowTicks);
         const winDurSec = Math.max(0.03, winEndSec - winStartSec);
 
         // If repeating fast and arpeggio is ms-based, gently cap spacing so the full roll fits inside the repeat interval
@@ -1121,9 +1222,10 @@ function compilePianoMeasure(
 
     // --- Mode C: Broken Chord Pattern (`broken_pattern`) ---
     for (const win of windows) {
+      const winLocalStart = timing.startTick + win.localTick;
+      const winLocalEnd = winLocalStart + win.windowTicks;
       const winStartTick = absSlotStart + win.localTick;
-      const winEndTick = winStartTick + win.windowTicks;
-      const winEndSec = ticksToSeconds(winEndTick, settings.bpm, settings.tempoUnit);
+      const winEndSec = localTickToSec(winLocalEnd);
 
       // Inside each window, run brokenSteps starting from step 0 until window ends (or 1 pattern cycle if `once`)
       const maxSteps =
@@ -1138,7 +1240,7 @@ function compilePianoMeasure(
         if (swung >= win.windowTicks) break;
 
         const absTick = winStartTick + swung;
-        const sec = ticksToSeconds(absTick, settings.bpm, settings.tempoUnit);
+        const sec = localTickToSec(winLocalStart + swung);
         const step = brokenSteps[k % brokenSteps.length];
 
         if (step.mute) {
@@ -1148,11 +1250,7 @@ function compilePianoMeasure(
         if (step.targets.length === 0) continue;
 
         const notesToPlay = resolvePianoBrokenTargets(step.targets, chordNotes);
-        const nextStepSec = ticksToSeconds(
-          Math.min(winEndTick, absTick + brokenStepTicks),
-          settings.bpm,
-          settings.tempoUnit
-        );
+        const nextStepSec = localTickToSec(Math.min(winLocalEnd, winLocalStart + swung + brokenStepTicks));
         const noteEnd = sustain ? Math.min(slotEndSec, winEndSec) : Math.max(sec + 0.06, nextStepSec * 0.94);
         const isAccent = Boolean(step.accent) && win.repIndex === 0;
         const vel = isAccent ? 0.85 : step.accent ? 0.78 : 0.7;

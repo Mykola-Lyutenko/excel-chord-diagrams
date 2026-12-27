@@ -142,14 +142,14 @@ Excels innebygde PDF-eksport og *Microsoft Print to PDF* komprimerer cellebilder
 
 Den dedikerte **Lyd**-fanen spiller av merkede Excel-celler (både konverterte diagrammer med eksakte lagrede grep og stemming, og ren akkordtekst) og eksporterer lydfiler helt frakoblet uten server:
 
-- **1 celle = 1 takt og utfolding av musikalsk form**:
-  - Flere akkorder i én celle deler takten likt som standard, eller kan tilpasses per takt (f.eks. `3 + 1` i stedet for `2 + 2`).
+- **1 celle = 1 takt, cellebasert stil og utfolding av musikalsk form**:
+  - **Tempo og taktart** og **Spillestil** fungerer som celleformatering i Excel: de gjelder for hele merkingen, én enkelt celle eller en hvilken som helst delmengde av takter (i Excel eller i tidslinjen via klikk, `Shift`, `Ctrl` eller ved å klikke på en seksjonsoverskrift), og hver celle beholder sin egen BPM, taktart, fordeling av akkordvarighet (`3 + 1` osv.) og spillestil.
   - Folder automatisk ut repriser (`|: ... :|`, `xN`), flerslutt- og nestede volter (`[1-2.]`, `[1.]`, `[2.] :|`, `[3.]`), `Segno`, `Coda`, `To Coda`, `D.S.` / `D.S. con rep.`, `D.C.` / `D.C. con rep.`, `Fine`, pauser (`N.C.`) og takt-gjentakelser (`%`).
   - Støtter konfigurerbare taktarter (`4/4`, `3/4`, `2/4`, `6/8`, `12/8`, `5/4`, `7/8`, egendefinert), tempo (`BPM`), metronom og direkte utheving av gjeldende takt.
 - **Spillestiler for strengeinstrumenter**:
   - **Klimpring (Strum)** — innebygde forhåndsinnstillinger og trinn-rutenettredigering (`↓`, `↓s`, `↑`, `✕`, `B`, demping).
   - **Fingerspill (Fingerpicking)** — matriseredigering for strengeroller (`1`, `2`, `3`, `B2`, `B`).
-  - **Enkeltslag (Single hit)** eller **Arpeggio** i starten av hver akkord (opp / ned med konfigurerbar rulletid).
+  - **Enkeltslag** eller **Arpeggio** — spilles én gang ved akkordstart **eller gjentas med valgt rytmisk varighet** (`1/1`, `1/2.`, `1/2`, `1/4.`, `1/4`, `1/8.`, `1/8`, `1/8T`, `1/16`), med konfigurerbar retning og rulletid.
 - **Spillestiler for piano**:
   - **Blokkakkord**, **Arpeggio** eller **Brutt akkord** (stemmematriseredigering).
   - Hver modus spilles enten **én gang i starten av hver akkord** eller **gjentas med valgt rytmisk varighet** (hel-, halv-, fjerdedels-, åttendedels-, punkterte og triolvarigheter).
@@ -190,8 +190,8 @@ npm run build:pages   # Bygg statisk GitHub Pages-pakke + manifest.xml + version
 2. Tagg og push for å bygge og legge ved `ExcelChordDiagrams-Setup-win.exe`, `ExcelChordDiagrams-Installer-macos.dmg`, `manifest.xml` og `SHA256SUMS.txt` til **GitHub Releases**:
 
 ```bash
-git tag v1.3.1
-git push origin v1.3.1
+git tag v1.4.0
+git push origin v1.4.0
 ```
 
 ---

@@ -142,14 +142,14 @@ Fitar da PDF da ke cikin Excel da *Microsoft Print to PDF* suna sake matse hotun
 
 Shafin **Audio** na musamman yana kunna sel ɗin Excel da aka zaɓa (duka zane-zanen da aka juya suna amfani da ainihin salon riƙo da daidaita sautin da aka adana, da kuma rubutun kord na yau da kullum) kuma yana fitar da fayilolin sauti gaba ɗaya ba tare da intanet ba kuma ba tare da uwar garken baya ba:
 
-- **Sel 1 = bar 1 da warware tsarin kiɗa**:
-  - Kord da yawa a cikin sel ɗaya suna raba bar daidai wa daida ta asali, ko kuma ana iya keɓance su a kowane bar (misali `3 + 1` maimakon `2 + 2`).
+- **Sel 1 = bar 1, salon kowane sel da warware tsarin kiɗa**:
+  - **Sauri da Alamar Lokaci** da **Salon Kaɗawa** suna aiki kamar tsarin rubutun sel na Excel: suna shafar dukkan zaɓin, sel guda ɗaya, ko kowane ɓangare na bar (a cikin Excel ko a kan layin lokaci ta hanyar danna, `Shift`, `Ctrl`, ko danna kanun sashe), kuma kowane sel yana riƙe da nasa BPM, alamar lokaci, rarraba tsawon kord (`3 + 1`, da sauransu), da salon kaɗawa.
   - Yana warware maimaitawa (`|: ... :|`, `xN`), volta masu ƙarshe da yawa da masu shige juna (`[1-2.]`, `[1.]`, `[2.] :|`, `[3.]`), `Segno`, `Coda`, `To Coda`, `D.S.` / `D.S. con rep.`, `D.C.` / `D.C. con rep.`, `Fine`, hutu (`N.C.`), da maimaitawar bar na simile (`%`) ta atomatik.
   - Yana goyan bayan alamomin lokaci masu daidaitawa (`4/4`, `3/4`, `2/4`, `6/8`, `12/8`, `5/4`, `7/8`, na musamman), gudu (`BPM`), metronome, da haskaka bar na yanzu kai tsaye.
 - **Salon kaɗa kayan kiɗa masu fret**:
   - **Strum** — saitunan da ke ciki da editan grid na matakai (`↓`, `↓s`, `↑`, `✕`, `B`, hana sauti).
   - **Fingerpicking** — editan matrix na aikin igiyoyi (`1`, `2`, `3`, `B2`, `B`).
-  - **Single hit** ko **Arpeggio** a farkon kowane kord (sama / ƙasa tare da lokacin birgima mai daidaitawa).
+  - **Bugu** ko **Arpeggio** — sau ɗaya a farkon kord **ko yana maimaitawa a tsawon lokacin rhythm da aka zaɓa** (`1/1`, `1/2.`, `1/2`, `1/4.`, `1/4`, `1/8.`, `1/8`, `1/8T`, `1/16`), tare da hanya da lokacin birgima masu daidaitawa.
 - **Salon kaɗa fiyano**:
   - **Block chord**, **Arpeggio**, ko **Broken chord** (editan matrix na sauti).
   - Kowanne yanayi yana kunnawa ko dai **sau ɗaya a farkon kowane kord** ko **yana maimaitawa a tsawon lokacin rhythm da aka zaɓa** (duka, rabi, kwata, takwas, mai digo, da tsawon lokacin triplet).
@@ -190,8 +190,8 @@ npm run build:pages   # Gina fakitin GitHub Pages + manifest.xml + version.json
 2. Saka alama (tag) kuma tura don gina da haɗa `ExcelChordDiagrams-Setup-win.exe`, `ExcelChordDiagrams-Installer-macos.dmg`, `manifest.xml`, da `SHA256SUMS.txt` zuwa **GitHub Releases**:
 
 ```bash
-git tag v1.3.1
-git push origin v1.3.1
+git tag v1.4.0
+git push origin v1.4.0
 ```
 
 ---

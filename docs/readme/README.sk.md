@@ -142,14 +142,14 @@ Vstavaný export do PDF v Exceli aj *Microsoft Print to PDF* opätovne komprimuj
 
 Samostatná karta **Audio** prehráva vybrané bunky Excelu (prevedené diagramy s ich presne uloženými hmatmi a ladením, aj čistý text akordov) a exportuje zvukové súbory úplne offline bez servera:
 
-- **1 bunka = 1 takt a rozvinutie hudobnej formy**:
-  - Viacero akordov v jednej bunke rozdelí takt predvolene rovnomerne, alebo si ich možno prispôsobiť pre jednotlivé takty (napr. `3 + 1` namiesto `2 + 2`).
+- **1 bunka = 1 takt, formátovanie jednotlivých buniek a rozvinutie hudobnej formy**:
+  - **Tempo a taktové označenie** a **Štýl hry** sa správajú ako formátovanie buniek v Exceli: použijú sa na celý výber, jednu bunku alebo ľubovoľnú podmnožinu taktov (v Exceli alebo na časovej osi kliknutím, klávesmi `Shift`, `Ctrl` či kliknutím na nadpis sekcie) a každá bunka si uchová vlastné BPM, taktové označenie, rozdelenie trvania akordov (`3 + 1` atď.) a štýl hry.
   - Automaticky rozvíja repetície (`|: ... :|`, `xN`), viacnásobné a vnorené volty (`[1-2.]`, `[1.]`, `[2.] :|`, `[3.]`), `Segno`, `Coda`, `To Coda`, `D.S.` / `D.S. con rep.`, `D.C.` / `D.C. con rep.`, `Fine`, pomlčky (`N.C.`) a znaky opakovania taktu (`%`).
   - Podporuje nastaviteľné taktové označenia (`4/4`, `3/4`, `2/4`, `6/8`, `12/8`, `5/4`, `7/8`, vlastné), tempo (`BPM`), metronóm a živé zvýrazňovanie aktuálneho taktu.
 - **Štýly hry pre strunové nástroje**:
   - **Brnkanie (Strum)** — vstavané predvoľby a krokový mriežkový editor (`↓`, `↓s`, `↑`, `✕`, `B`, tlmenie).
   - **Vybrnkávanie (Fingerpicking)** — maticový editor rolí strún (`1`, `2`, `3`, `B2`, `B`).
-  - **Jednotlivý úder** alebo **Arpeggio** na začiatku každého akordu (nahor / nadol s nastaviteľným časovaním rozkladu).
+  - **Úder** alebo **Arpeggio** — zahrá buď raz na začiatku akordu, **alebo sa opakuje vo zvolenej rytmickej hodnote** (`1/1`, `1/2.`, `1/2`, `1/4.`, `1/4`, `1/8.`, `1/8`, `1/8T`, `1/16`), s nastaviteľným smerom a časovaním rozkladu.
 - **Štýly hry pre klavír**:
   - **Blokový akord**, **Arpeggio** alebo **Rozložený akord** (maticový editor hlasov).
   - Každý režim hrá buď **raz na začiatku každého akordu**, alebo sa **opakuje vo zvolenej rytmickej hodnote** (celá, polová, štvrťová, osminová, bodkovaná a triolová hodnota).
@@ -190,8 +190,8 @@ npm run build:pages   # Zostaviť statický balík GitHub Pages + manifest.xml +
 2. Vytvorte tag a odošlite ho, čím sa zostavia a pripoja `ExcelChordDiagrams-Setup-win.exe`, `ExcelChordDiagrams-Installer-macos.dmg`, `manifest.xml` a `SHA256SUMS.txt` do **GitHub Releases**:
 
 ```bash
-git tag v1.3.1
-git push origin v1.3.1
+git tag v1.4.0
+git push origin v1.4.0
 ```
 
 ---

@@ -378,5 +378,10 @@
   "audio.preset.pianoPopAcomp": "Basso — Sointu",
   "audio.preset.pianoWaltz": "Valssi (Basso — Ylä-äänet — Ylä-äänet)",
   "audio.preset.pianoRolling68": "6/8 rullaava",
-  "audio.preset.pianoMarch24": "Marssi / Polkka"
+  "audio.preset.pianoMarch24": "Marssi / Polkka",
+  "audio.targetAll": "Kaikki ({count})",
+  "audio.targetCells": "{count} solua",
+  "audio.selectAll": "Kaikki",
+  "audio.mixed": "Eri",
+  "audio.timelineSelHint": "Klikkaus — tahti • Shift — alue • Ctrl — useita • Otsikko — osio"
 }

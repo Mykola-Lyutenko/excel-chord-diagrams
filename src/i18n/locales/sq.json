@@ -378,5 +378,10 @@
   "audio.preset.pianoPopAcomp": "Bas — Akord",
   "audio.preset.pianoWaltz": "Vals (Bas — Lart — Lart)",
   "audio.preset.pianoRolling68": "Rrëshqitje 6/8",
-  "audio.preset.pianoMarch24": "Marsh / Polka"
+  "audio.preset.pianoMarch24": "Marsh / Polka",
+  "audio.targetAll": "Të gjitha ({count})",
+  "audio.targetCells": "{count} qeliza",
+  "audio.selectAll": "Të gjitha",
+  "audio.mixed": "Përzier",
+  "audio.timelineSelHint": "Kliko — masë • Shift — varg • Ctrl — shumë • Titulli — seksion"
 }

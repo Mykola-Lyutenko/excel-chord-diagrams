@@ -378,5 +378,10 @@
   "audio.preset.pianoPopAcomp": "เบส — คอร์ด",
   "audio.preset.pianoWaltz": "วอลทซ์ (เบส — เสียงบน — เสียงบน)",
   "audio.preset.pianoRolling68": "ไล่โน้ต 6/8",
-  "audio.preset.pianoMarch24": "มาร์ช / โพลกา"
+  "audio.preset.pianoMarch24": "มาร์ช / โพลกา",
+  "audio.targetAll": "ทั้งหมด ({count})",
+  "audio.targetCells": "{count} เซลล์",
+  "audio.selectAll": "ทั้งหมด",
+  "audio.mixed": "ผสม",
+  "audio.timelineSelHint": "คลิก — ห้อง • Shift — ช่วง • Ctrl — หลายช่อง • หัวข้อ — ท่อน"
 }

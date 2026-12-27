@@ -378,5 +378,10 @@
   "audio.preset.pianoPopAcomp": "Feo ambany — Akora",
   "audio.preset.pianoWaltz": "Valsa (Feo ambany — Ambony — Ambony)",
   "audio.preset.pianoRolling68": "Mikoriana 6/8",
-  "audio.preset.pianoMarch24": "Diabe / Polka"
+  "audio.preset.pianoMarch24": "Diabe / Polka",
+  "audio.targetAll": "Rehetra ({count})",
+  "audio.targetCells": "sela {count}",
+  "audio.selectAll": "Rehetra",
+  "audio.mixed": "Mifangaro",
+  "audio.timelineSelHint": "Tsindrio — fepetra • Shift — elanelana • Ctrl — maromaro • Lohateny — fizarana"
 }

@@ -16,22 +16,25 @@ import {
   fitPianoBrokenStepsToMeasure,
   fitStrumStepsToMeasure,
   getQuickSplitPresets,
+  hasAnyMeasureOverride,
   isCompoundMeter,
   LiveAudioPlayer,
   pickBestFingerpickPresetForMeter,
   pickBestPianoBrokenPresetForMeter,
   pickBestStrumPresetForMeter,
   renderScoreToStereoPcm,
+  resolveEffectiveMeasureSettings,
   SAMPLE_BANK_CATALOG,
   SampleBankLoader,
   saveAudioBytesToDisk,
-  ticksToSeconds,
   type ArpeggioDirection,
   type ArpeggioRhythm,
   type AudioExportFormat,
   type AudioPlaybackSettings,
   type CompiledAudioScore,
+  type EffectiveMeasureSettings,
   type FingerpickPattern,
+  type FrettedAudioConfig,
   type FrettedPlayMode,
   type LiveAudioContextInfo,
   type LiveSampleRateMode,
@@ -39,11 +42,12 @@ import {
   type Mp3BitrateKbps,
   type Mp3SampleRateValue,
   type MusicalDurationId,
+  type PianoAudioConfig,
   type PianoBrokenPattern,
   type PianoBrokenTarget,
   type PianoPlayMode,
-  type PianoRepeatMode,
   type PlaybackPositionUpdate,
+  type RepeatPlayMode,
   type SampleRateValue,
   type ScoreMeasure,
   type StringRole,
@@ -102,7 +106,11 @@ const PICK_ROWS: ReadonlyArray<{ role: StringRole; label: string }> = [
   { role: "B", label: "Б" },
 ];
 
-const PIANO_BROKEN_ROWS: ReadonlyArray<{ target: PianoBrokenTarget; labelKey?: string; label?: string }> = [
+const PIANO_BROKEN_ROWS: ReadonlyArray<{
+  target: PianoBrokenTarget;
+  labelKey?: string;
+  label?: string;
+}> = [
   { target: "all", labelKey: "audio.piano.rowAll" },
   { target: "upper", labelKey: "audio.piano.rowUpper" },
   { target: 3, label: "4" },
@@ -135,6 +143,15 @@ function formatKhz(rate: number): string {
   return Number.isInteger(khz) ? `${khz}` : khz.toFixed(2).replace(/0$/, "");
 }
 
+function shortPatternHash(sig: string): string {
+  let h = 2166136261;
+  for (let i = 0; i < sig.length; i++) {
+    h ^= sig.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return (h >>> 0).toString(36).slice(0, 6);
+}
+
 function el<T extends HTMLElement>(id: string): T {
   return document.getElementById(id) as T;
 }
@@ -147,7 +164,10 @@ export class AudioPageController {
   private sourceMeasures: ScoreMeasure[] = [];
   private compiledScore: CompiledAudioScore | null = null;
   private overrides: Record<string, MeasurePlaybackOverride> = {};
-  private selectedMeasureId: string | null = null;
+  /** Empty set = all measures in `sourceMeasures` are targeted for edits. */
+  private selectedMeasureIds = new Set<string>();
+  private lastClickedMeasureId: string | null = null;
+  private lastSourceKey = "";
   private activeFamilyTab: "fretted" | "piano" = "fretted";
   private lastPosition: PlaybackPositionUpdate = {
     state: "stopped",
@@ -160,7 +180,7 @@ export class AudioPageController {
   private scrubbing = false;
   private busyExport = false;
 
-  // DOM Elements
+  // DOM Elements — Source, Transport & Timeline
   private readonly scopeEl = el<HTMLSelectElement>("aud-scope");
   private readonly btnRefresh = el<HTMLButtonElement>("aud-btn-refresh");
   private readonly summaryEl = el<HTMLDivElement>("aud-summary");
@@ -175,9 +195,16 @@ export class AudioPageController {
   private readonly timeTotEl = el<HTMLSpanElement>("aud-time-tot");
   private readonly scrubberEl = el<HTMLInputElement>("aud-scrubber");
   private readonly statusEl = el<HTMLDivElement>("aud-status");
+  private readonly tlToolbarEl = el<HTMLDivElement>("aud-tl-toolbar");
+  private readonly tlTargetEl = el<HTMLSpanElement>("aud-tl-target");
+  private readonly btnTlSelectAll = el<HTMLButtonElement>("aud-tl-select-all");
+  private readonly btnTlResetSel = el<HTMLButtonElement>("aud-tl-reset-sel");
   private readonly timelineEl = el<HTMLDivElement>("aud-timeline");
+  private readonly tlHintEl = el<HTMLDivElement>("aud-tl-hint");
 
-  // Tempo & Meter
+  // Tempo, Meter & Integrated Multi-Chord Duration Split
+  private readonly tempoMixedEl = el<HTMLSpanElement>("aud-tempo-mixed");
+  private readonly tempoScopeBadgeEl = el<HTMLSpanElement>("aud-tempo-scope-badge");
   private readonly bpmInput = el<HTMLInputElement>("aud-bpm");
   private readonly bpmSlider = el<HTMLInputElement>("aud-bpm-slider");
   private readonly btnTap = el<HTMLButtonElement>("aud-btn-tap");
@@ -187,9 +214,19 @@ export class AudioPageController {
   private readonly tsDenEl = el<HTMLSelectElement>("aud-ts-den");
   private readonly tempoUnitRow = el<HTMLLabelElement>("aud-tempo-unit-row");
   private readonly tempoUnitEl = el<HTMLSelectElement>("aud-tempo-unit");
+  private readonly measMultiWrap = el<HTMLDivElement>("aud-meas-multi-wrap");
+  private readonly btnDurEqual = el<HTMLButtonElement>("aud-dur-equal");
+  private readonly btnDurCustom = el<HTMLButtonElement>("aud-dur-custom");
+  private readonly durCustomPanel = el<HTMLDivElement>("aud-dur-custom-panel");
+  private readonly durPresetsEl = el<HTMLDivElement>("aud-dur-presets");
+  private readonly durSlotsEl = el<HTMLDivElement>("aud-dur-slots");
+  private readonly durBarEl = el<HTMLDivElement>("aud-dur-bar");
+  private readonly durSumEl = el<HTMLDivElement>("aud-dur-sum");
   private readonly respectFormEl = el<HTMLInputElement>("aud-respect-form");
 
   // Technique family & Fretted controls
+  private readonly techMixedEl = el<HTMLSpanElement>("aud-tech-mixed");
+  private readonly techScopeBadgeEl = el<HTMLSpanElement>("aud-tech-scope-badge");
   private readonly familySwitchEl = el<HTMLDivElement>("aud-family-switch");
   private readonly btnFamFretted = el<HTMLButtonElement>("aud-fam-fretted");
   private readonly btnFamPiano = el<HTMLButtonElement>("aud-fam-piano");
@@ -197,10 +234,16 @@ export class AudioPageController {
   private readonly pianoPanelEl = el<HTMLDivElement>("aud-piano-panel");
   private readonly frettedModesEl = el<HTMLDivElement>("aud-fretted-modes");
   private readonly frSingleOpts = el<HTMLDivElement>("aud-fr-single-opts");
+  private readonly frSingleRepMode = el<HTMLSelectElement>("aud-fr-single-rep-mode");
+  private readonly frSingleRepDurRow = el<HTMLLabelElement>("aud-fr-single-rep-dur-row");
+  private readonly frSingleRepDur = el<HTMLSelectElement>("aud-fr-single-rep-dur");
   private readonly frSingleDir = el<HTMLSelectElement>("aud-fr-single-dir");
   private readonly frSpread = el<HTMLInputElement>("aud-fr-spread");
   private readonly frSpreadVal = el<HTMLSpanElement>("aud-fr-spread-val");
   private readonly frArpOpts = el<HTMLDivElement>("aud-fr-arp-opts");
+  private readonly frArpRepMode = el<HTMLSelectElement>("aud-fr-arp-rep-mode");
+  private readonly frArpRepDurRow = el<HTMLLabelElement>("aud-fr-arp-rep-dur-row");
+  private readonly frArpRepDur = el<HTMLSelectElement>("aud-fr-arp-rep-dur");
   private readonly frArpDir = el<HTMLSelectElement>("aud-fr-arp-dir");
   private readonly frArpSpeedMode = el<HTMLSelectElement>("aud-fr-arp-speed-mode");
   private readonly frArpMsRow = el<HTMLLabelElement>("aud-fr-arp-ms-row");
@@ -242,24 +285,6 @@ export class AudioPageController {
   private readonly pnBrokenMatrix = el<HTMLDivElement>("aud-pn-broken-matrix");
   private readonly pnSustain = el<HTMLInputElement>("aud-pn-sustain");
   private readonly pnBassOct = el<HTMLInputElement>("aud-pn-bass-oct");
-
-  // Per-Cell / Measure Override Editor
-  private readonly measureCard = el<HTMLElement>("aud-measure-card");
-  private readonly measAddrEl = el<HTMLSpanElement>("aud-meas-addr");
-  private readonly measMultiWrap = el<HTMLDivElement>("aud-meas-multi-wrap");
-  private readonly btnDurEqual = el<HTMLButtonElement>("aud-dur-equal");
-  private readonly btnDurCustom = el<HTMLButtonElement>("aud-dur-custom");
-  private readonly durCustomPanel = el<HTMLDivElement>("aud-dur-custom-panel");
-  private readonly durPresetsEl = el<HTMLDivElement>("aud-dur-presets");
-  private readonly durSlotsEl = el<HTMLDivElement>("aud-dur-slots");
-  private readonly durBarEl = el<HTMLDivElement>("aud-dur-bar");
-  private readonly durSumEl = el<HTMLDivElement>("aud-dur-sum");
-  private readonly measTsOverrideEl = el<HTMLInputElement>("aud-meas-ts-override");
-  private readonly measTsRow = el<HTMLDivElement>("aud-meas-ts-row");
-  private readonly measTsNumEl = el<HTMLInputElement>("aud-meas-ts-num");
-  private readonly measTsDenEl = el<HTMLSelectElement>("aud-meas-ts-den");
-  private readonly measSingleHitEl = el<HTMLInputElement>("aud-meas-single-hit");
-  private readonly btnMeasReset = el<HTMLButtonElement>("aud-meas-reset");
 
   // Sound & Live Sample Rate
   private readonly timbreEl = el<HTMLSelectElement>("aud-timbre");
@@ -337,7 +362,6 @@ export class AudioPageController {
   onGlobalSettingsChanged(): void {
     this.syncSettingsToUi();
     if (!this.bridge.isExcelHost() && this.active) {
-      // In standalone browser preview, regenerate demo score with the new active instrument
       void this.refreshScoreFromSource();
     } else if (this.active) {
       this.recompileAndRender();
@@ -348,7 +372,6 @@ export class AudioPageController {
     this.populateStaticDropdowns();
     this.syncSettingsToUi();
     this.renderTimeline();
-    this.renderSelectedMeasureEditor();
     this.renderLiveContextInfo(this.player.getContextInfo());
   }
 
@@ -366,6 +389,198 @@ export class AudioPageController {
     }
   }
 
+  /** Returns the currently targeted cell measures (all loaded cells, or the timeline sub-selection). */
+  private getTargetMeasures(): ScoreMeasure[] {
+    if (this.selectedMeasureIds.size === 0) {
+      return this.sourceMeasures;
+    }
+    return this.sourceMeasures.filter((m) => this.selectedMeasureIds.has(m.id));
+  }
+
+  /** Resolves effective settings for each targeted cell, falling back to global settings if empty. */
+  private getTargetEffectiveList(): EffectiveMeasureSettings[] {
+    const a = this.getAudio();
+    const targets = this.getTargetMeasures();
+    if (targets.length === 0) {
+      return [resolveEffectiveMeasureSettings(a)];
+    }
+    return targets.map((m) => resolveEffectiveMeasureSettings(a, this.overrides[m.id]));
+  }
+
+  private getLeadEffective(): EffectiveMeasureSettings {
+    return this.getTargetEffectiveList()[0];
+  }
+
+  /** Compact human-readable scope badge (e.g. `D11`, `A2–D3 (8)`, `Усі (68)`). */
+  private getTargetBadgeText(targets: ScoreMeasure[]): string {
+    if (targets.length === 0) return "";
+    if (targets.length === 1) return targets[0].cellAddress;
+    if (this.selectedMeasureIds.size === 0 && targets.length === this.sourceMeasures.length) {
+      return t("audio.targetAll", { count: targets.length });
+    }
+    // Check if targets form a contiguous range in sourceMeasures
+    const indices = targets.map((m) => this.sourceMeasures.indexOf(m)).filter((i) => i >= 0);
+    const isContiguous =
+      indices.length >= 2 &&
+      indices[indices.length - 1] - indices[0] + 1 === indices.length;
+    if (isContiguous) {
+      return `${targets[0].cellAddress}–${targets[targets.length - 1].cellAddress} (${targets.length})`;
+    }
+    return t("audio.targetCells", { count: targets.length });
+  }
+
+  /**
+   * Applies a granular per-cell edit to every measure in the current target selection.
+   * Only the touched field is written into each cell's `MeasurePlaybackOverride`, preserving
+   * unrelated per-cell edits (e.g., changing BPM never erases a cell's custom picking pattern or chord split).
+   * In `selection` scope, global defaults are intentionally NOT overwritten so untouched cells
+   * outside the selection keep their own settings.
+   */
+  private applyToTargetMeasures(
+    patchCell: (ov: MeasurePlaybackOverride, measure: ScoreMeasure) => void,
+    patchGlobalWhenFullSheet?: (draft: AudioPlaybackSettings) => void
+  ): void {
+    const targets = this.getTargetMeasures();
+    const a = this.getAudio();
+
+    if (targets.length === 0) {
+      if (patchGlobalWhenFullSheet) {
+        this.mutateAudio(patchGlobalWhenFullSheet);
+      }
+      return;
+    }
+
+    for (const m of targets) {
+      const prev = this.overrides[m.id];
+      const next: MeasurePlaybackOverride = prev
+        ? (JSON.parse(JSON.stringify(prev)) as MeasurePlaybackOverride)
+        : {};
+      patchCell(next, m);
+      if (next.fretted?.mode || next.piano?.mode) {
+        delete next.singleHitOnly;
+      }
+      if (hasAnyMeasureOverride(next)) {
+        this.overrides[m.id] = next;
+      } else {
+        delete this.overrides[m.id];
+      }
+    }
+
+    void persistAudioOverrides(this.overrides);
+
+    if (a.scope === "sheet" && this.selectedMeasureIds.size === 0 && patchGlobalWhenFullSheet) {
+      this.mutateAudio(patchGlobalWhenFullSheet, true);
+    } else {
+      this.syncSettingsToUi();
+      this.recompileAndRender();
+    }
+  }
+
+  private applyFrettedToTargets(
+    patchFretted: (fr: Partial<FrettedAudioConfig>, measure: ScoreMeasure) => void,
+    patchGlobal?: (fr: FrettedAudioConfig) => void
+  ): void {
+    this.applyToTargetMeasures(
+      (ov, m) => {
+        if (!ov.fretted) ov.fretted = {};
+        patchFretted(ov.fretted, m);
+      },
+      patchGlobal
+        ? (draft) => {
+            patchGlobal(draft.fretted);
+          }
+        : undefined
+    );
+  }
+
+  private applyPianoToTargets(
+    patchPiano: (pn: Partial<PianoAudioConfig>, measure: ScoreMeasure) => void,
+    patchGlobal?: (pn: PianoAudioConfig) => void
+  ): void {
+    this.applyToTargetMeasures(
+      (ov, m) => {
+        if (!ov.piano) ov.piano = {};
+        patchPiano(ov.piano, m);
+      },
+      patchGlobal
+        ? (draft) => {
+            patchGlobal(draft.piano);
+          }
+        : undefined
+    );
+  }
+
+  private applyTimeSignatureToTargets(nextTs: TimeSignature): void {
+    const bestStrum = pickBestStrumPresetForMeter(nextTs).id;
+    const bestPick = pickBestFingerpickPresetForMeter(nextTs).id;
+    const bestBroken = pickBestPianoBrokenPresetForMeter(nextTs).id;
+    const base = this.getAudio();
+
+    this.applyToTargetMeasures(
+      (ov) => {
+        const effBefore = resolveEffectiveMeasureSettings(base, ov);
+        ov.timeSignature = { ...nextTs };
+        if (!isCompoundMeter(nextTs)) {
+          ov.tempoUnit = "quarter";
+        }
+        if (!effBefore.fretted.activeStrumPatternId.startsWith("custom_")) {
+          if (!ov.fretted) ov.fretted = {};
+          ov.fretted.activeStrumPatternId = bestStrum;
+        }
+        if (!effBefore.fretted.activeFingerpickPatternId.startsWith("custom_")) {
+          if (!ov.fretted) ov.fretted = {};
+          ov.fretted.activeFingerpickPatternId = bestPick;
+        }
+        if (!effBefore.piano.activeBrokenPatternId.startsWith("custom_")) {
+          if (!ov.piano) ov.piano = {};
+          ov.piano.activeBrokenPatternId = bestBroken;
+        }
+      },
+      (d) => {
+        d.timeSignature = { ...nextTs };
+        if (!isCompoundMeter(nextTs)) {
+          d.tempoUnit = "quarter";
+        }
+        if (!d.fretted.activeStrumPatternId.startsWith("custom_")) {
+          d.fretted.activeStrumPatternId = bestStrum;
+        }
+        if (!d.fretted.activeFingerpickPatternId.startsWith("custom_")) {
+          d.fretted.activeFingerpickPatternId = bestPick;
+        }
+        if (!d.piano.activeBrokenPatternId.startsWith("custom_")) {
+          d.piano.activeBrokenPatternId = bestBroken;
+        }
+      }
+    );
+  }
+
+  private collectAllCustomPatterns(): {
+    strum: StrumPattern[];
+    pick: FingerpickPattern[];
+    broken: PianoBrokenPattern[];
+  } {
+    const a = this.getAudio();
+    const strumMap = new Map<string, StrumPattern>();
+    const pickMap = new Map<string, FingerpickPattern>();
+    const brokenMap = new Map<string, PianoBrokenPattern>();
+
+    for (const p of a.fretted.customStrumPatterns) strumMap.set(p.id, p);
+    for (const p of a.fretted.customFingerpickPatterns) pickMap.set(p.id, p);
+    for (const p of a.piano.customBrokenPatterns) brokenMap.set(p.id, p);
+
+    for (const ov of Object.values(this.overrides)) {
+      for (const p of ov.fretted?.customStrumPatterns ?? []) strumMap.set(p.id, p);
+      for (const p of ov.fretted?.customFingerpickPatterns ?? []) pickMap.set(p.id, p);
+      for (const p of ov.piano?.customBrokenPatterns ?? []) brokenMap.set(p.id, p);
+    }
+
+    return {
+      strum: Array.from(strumMap.values()),
+      pick: Array.from(pickMap.values()),
+      broken: Array.from(brokenMap.values()),
+    };
+  }
+
   private showAudioStatus(msg: string, kind: "ok" | "warn" | "err"): void {
     this.statusEl.textContent = msg;
     this.statusEl.className = `status-banner ${kind}`;
@@ -376,6 +591,9 @@ export class AudioPageController {
   }
 
   private populateStaticDropdowns(): void {
+    const lead = this.getLeadEffective();
+    const customs = this.collectAllCustomPatterns();
+
     // 1. Timbre select
     const prevTimbre = this.getAudio().timbreOverride;
     this.timbreEl.innerHTML = "";
@@ -395,31 +613,41 @@ export class AudioPageController {
     this.populatePatternSelect(
       this.strumPresetEl,
       BUILTIN_STRUM_PATTERNS,
-      this.getAudio().fretted.customStrumPatterns,
-      this.getAudio().fretted.activeStrumPatternId
+      customs.strum,
+      lead.fretted.activeStrumPatternId
     );
 
     // 3. Fingerpick presets
     this.populatePatternSelect(
       this.pickPresetEl,
       BUILTIN_FINGERPICK_PATTERNS,
-      this.getAudio().fretted.customFingerpickPatterns,
-      this.getAudio().fretted.activeFingerpickPatternId
+      customs.pick,
+      lead.fretted.activeFingerpickPatternId
     );
 
     // 4. Piano broken presets
     this.populatePatternSelect(
       this.pnBrokenPreset,
       BUILTIN_PIANO_BROKEN_PATTERNS,
-      this.getAudio().piano.customBrokenPatterns,
-      this.getAudio().piano.activeBrokenPatternId
+      customs.broken,
+      lead.piano.activeBrokenPatternId
     );
   }
 
   private populatePatternSelect(
     selectEl: HTMLSelectElement,
-    builtins: Array<{ id: string; nameKey?: string; customName?: string; timeSignature: TimeSignature }>,
-    customs: Array<{ id: string; nameKey?: string; customName?: string; timeSignature: TimeSignature }>,
+    builtins: Array<{
+      id: string;
+      nameKey?: string;
+      customName?: string;
+      timeSignature: TimeSignature;
+    }>,
+    customs: Array<{
+      id: string;
+      nameKey?: string;
+      customName?: string;
+      timeSignature: TimeSignature;
+    }>,
     selectedId: string
   ): void {
     selectEl.innerHTML = "";
@@ -475,23 +703,32 @@ export class AudioPageController {
       this.sourceMeasures = [];
     }
 
-    // Preserve selected measure if still present, else pick first multi-chord measure or bar 0
-    if (
-      !this.selectedMeasureId ||
-      !this.sourceMeasures.some((m) => m.id === this.selectedMeasureId)
-    ) {
-      const firstMulti = this.sourceMeasures.find((m) => m.slots.length > 1);
-      this.selectedMeasureId = firstMulti?.id ?? this.sourceMeasures[0]?.id ?? null;
+    // If the Excel selection/range changed, reset timeline sub-selection so all newly loaded cells are targeted
+    const newSourceKey = this.sourceMeasures.map((m) => m.id).join("|");
+    if (newSourceKey !== this.lastSourceKey) {
+      this.selectedMeasureIds.clear();
+      this.lastClickedMeasureId = null;
+      this.lastSourceKey = newSourceKey;
+    } else {
+      // Prune any disappeared IDs
+      const validIds = new Set(this.sourceMeasures.map((m) => m.id));
+      for (const id of Array.from(this.selectedMeasureIds)) {
+        if (!validIds.has(id)) this.selectedMeasureIds.delete(id);
+      }
     }
 
+    this.populateStaticDropdowns();
     this.updateActiveFamilyVisibility();
+    this.syncSettingsToUi();
     this.recompileAndRender();
   }
 
   private updateActiveFamilyVisibility(): void {
+    const targets = this.getTargetMeasures();
+    const pool = targets.length > 0 ? targets : this.sourceMeasures;
     let hasFretted = false;
     let hasPiano = false;
-    for (const m of this.sourceMeasures) {
+    for (const m of pool) {
       const kind = getInstrumentProfile(m.instrument.instrumentId).kind;
       if (kind === "piano") hasPiano = true;
       else hasFretted = true;
@@ -524,7 +761,6 @@ export class AudioPageController {
 
     this.updateSummaryUi();
     this.renderTimeline();
-    this.renderSelectedMeasureEditor();
     this.timeTotEl.textContent = formatTime(this.compiledScore.totalDurationSec);
 
     const hasMusic = this.compiledScore.measures.length > 0;
@@ -567,15 +803,66 @@ export class AudioPageController {
 
   private syncSettingsToUi(): void {
     const a = this.getAudio();
+    const targets = this.getTargetMeasures();
+    const effList = this.getTargetEffectiveList();
+    const lead = effList[0];
+
     this.scopeEl.value = a.scope;
     this.btnLoop.classList.toggle("active", a.loop);
     this.btnMetro.classList.toggle("active", a.metronome);
     this.btnCountIn.classList.toggle("active", a.countIn);
 
-    this.bpmInput.value = String(a.bpm);
-    this.bpmSlider.value = String(a.bpm);
+    // Scope badges & timeline toolbar
+    const badgeText = this.getTargetBadgeText(targets);
+    const hasTargets = targets.length > 0;
+    const anyOverrideInTargets = targets.some((m) => hasAnyMeasureOverride(this.overrides[m.id]));
 
-    const tsStr = `${a.timeSignature.numerator}/${a.timeSignature.denominator}`;
+    this.tlToolbarEl.classList.toggle("hidden", !hasTargets);
+    this.tlTargetEl.textContent = badgeText || "—";
+    this.btnTlSelectAll.classList.toggle("hidden", this.selectedMeasureIds.size === 0);
+    this.btnTlResetSel.classList.toggle("hidden", !anyOverrideInTargets);
+    this.tlHintEl.classList.toggle("hidden", this.sourceMeasures.length <= 1);
+
+    this.tempoScopeBadgeEl.textContent = badgeText;
+    this.tempoScopeBadgeEl.classList.toggle("hidden", !badgeText);
+    this.techScopeBadgeEl.textContent = badgeText;
+    this.techScopeBadgeEl.classList.toggle("hidden", !badgeText);
+
+    // Detect mixed values across targeted measures
+    const bpmSet = new Set(effList.map((e) => e.bpm));
+    const tsSet = new Set(
+      effList.map((e) => `${e.timeSignature.numerator}/${e.timeSignature.denominator}`)
+    );
+    const tempoUnitSet = new Set(effList.map((e) => e.tempoUnit));
+    const tempoMixed = bpmSet.size > 1 || tsSet.size > 1 || tempoUnitSet.size > 1;
+    this.tempoMixedEl.classList.toggle("hidden", !tempoMixed);
+
+    const frettedModesSet = new Set(effList.map((e) => e.fretted.mode));
+    const pianoModesSet = new Set(effList.map((e) => e.piano.mode));
+    const frettedDetailMixed =
+      frettedModesSet.size > 1 ||
+      new Set(effList.map((e) => e.fretted.activeStrumPatternId)).size > 1 ||
+      new Set(effList.map((e) => e.fretted.activeFingerpickPatternId)).size > 1 ||
+      new Set(effList.map((e) => e.fretted.singleStrumRepeatMode)).size > 1 ||
+      new Set(effList.map((e) => e.fretted.singleStrumRepeatDuration)).size > 1 ||
+      new Set(effList.map((e) => e.fretted.arpeggioRepeatMode)).size > 1 ||
+      new Set(effList.map((e) => e.fretted.arpeggioRepeatDuration)).size > 1;
+    const pianoDetailMixed =
+      pianoModesSet.size > 1 ||
+      new Set(effList.map((e) => e.piano.repeatMode)).size > 1 ||
+      new Set(effList.map((e) => e.piano.repeatDuration)).size > 1 ||
+      new Set(effList.map((e) => e.piano.activeBrokenPatternId)).size > 1;
+
+    this.updateActiveFamilyVisibility();
+    const techMixed =
+      this.activeFamilyTab === "piano" ? pianoDetailMixed : frettedDetailMixed;
+    this.techMixedEl.classList.toggle("hidden", !techMixed);
+
+    // Tempo & Time Signature inputs (showing lead cell's effective values)
+    this.bpmInput.value = String(lead.bpm);
+    this.bpmSlider.value = String(lead.bpm);
+
+    const tsStr = `${lead.timeSignature.numerator}/${lead.timeSignature.denominator}`;
     if (STANDARD_TS_PRESETS.has(tsStr)) {
       this.tsPresetEl.value = tsStr;
       this.tsCustomRow.classList.add("hidden");
@@ -583,88 +870,110 @@ export class AudioPageController {
       this.tsPresetEl.value = "custom";
       this.tsCustomRow.classList.remove("hidden");
     }
-    this.tsNumEl.value = String(a.timeSignature.numerator);
-    this.tsDenEl.value = String(a.timeSignature.denominator);
+    this.tsNumEl.value = String(lead.timeSignature.numerator);
+    this.tsDenEl.value = String(lead.timeSignature.denominator);
 
-    const compound = isCompoundMeter(a.timeSignature);
+    const compound = isCompoundMeter(lead.timeSignature);
     this.tempoUnitRow.classList.toggle("hidden", !compound);
-    this.tempoUnitEl.value = compound ? a.tempoUnit : "quarter";
+    this.tempoUnitEl.value = compound ? lead.tempoUnit : "quarter";
     this.respectFormEl.checked = a.respectFormMarks;
 
-    // Fretted controls
+    // Integrated Per-Cell Multi-Chord Duration Split inside Tempo & Meter card
+    this.renderChordSplitEditor(targets, lead.timeSignature);
+
+    // Fretted controls (showing lead cell's effective fretted config)
+    const fr = lead.fretted;
     for (const btn of this.frettedModesEl.querySelectorAll<HTMLButtonElement>(".mode-pill")) {
-      btn.classList.toggle("active", btn.dataset.mode === a.fretted.mode);
+      const m = btn.dataset.mode as FrettedPlayMode;
+      const isExact = frettedModesSet.size === 1 && m === fr.mode;
+      const isMixed = frettedModesSet.size > 1 && frettedModesSet.has(m);
+      btn.classList.toggle("active", isExact);
+      btn.classList.toggle("mixed", isMixed);
     }
-    this.frSingleOpts.classList.toggle("hidden", a.fretted.mode !== "single_strum");
-    this.frArpOpts.classList.toggle("hidden", a.fretted.mode !== "opening_arpeggio");
-    this.frStrumOpts.classList.toggle("hidden", a.fretted.mode !== "strum_pattern");
-    this.frPickOpts.classList.toggle("hidden", a.fretted.mode !== "fingerpick_pattern");
+
+    this.frSingleOpts.classList.toggle("hidden", fr.mode !== "single_strum");
+    this.frArpOpts.classList.toggle("hidden", fr.mode !== "opening_arpeggio");
+    this.frStrumOpts.classList.toggle("hidden", fr.mode !== "strum_pattern");
+    this.frPickOpts.classList.toggle("hidden", fr.mode !== "fingerpick_pattern");
     this.frPatternShared.classList.toggle(
       "hidden",
-      a.fretted.mode !== "strum_pattern" && a.fretted.mode !== "fingerpick_pattern"
+      fr.mode !== "strum_pattern" && fr.mode !== "fingerpick_pattern"
     );
 
-    this.frSingleDir.value = a.fretted.singleStrumDirection;
-    this.frSpread.value = String(a.fretted.strumSpreadMs);
-    this.frSpreadVal.textContent = String(a.fretted.strumSpreadMs);
+    this.frSingleRepMode.value = fr.singleStrumRepeatMode;
+    this.frSingleRepDurRow.classList.toggle("hidden", fr.singleStrumRepeatMode !== "repeat");
+    this.frSingleRepDur.value = fr.singleStrumRepeatDuration;
+    this.frSingleDir.value = fr.singleStrumDirection;
+    this.frSpread.value = String(fr.strumSpreadMs);
+    this.frSpreadVal.textContent = String(fr.strumSpreadMs);
 
-    this.frArpDir.value = a.fretted.arpeggioDirection;
-    this.frArpSpeedMode.value = a.fretted.arpeggioSpeedMode;
-    this.frArpMsRow.classList.toggle("hidden", a.fretted.arpeggioSpeedMode !== "ms");
-    this.frArpRhythmRow.classList.toggle("hidden", a.fretted.arpeggioSpeedMode !== "rhythmic");
-    this.frArpMs.value = String(a.fretted.arpeggioStepMs);
-    this.frArpMsVal.textContent = String(a.fretted.arpeggioStepMs);
-    this.frArpRhythm.value = a.fretted.arpeggioRhythm;
+    this.frArpRepMode.value = fr.arpeggioRepeatMode;
+    this.frArpRepDurRow.classList.toggle("hidden", fr.arpeggioRepeatMode !== "repeat");
+    this.frArpRepDur.value = fr.arpeggioRepeatDuration;
+    this.frArpDir.value = fr.arpeggioDirection;
+    this.frArpSpeedMode.value = fr.arpeggioSpeedMode;
+    this.frArpMsRow.classList.toggle("hidden", fr.arpeggioSpeedMode !== "ms");
+    this.frArpRhythmRow.classList.toggle("hidden", fr.arpeggioSpeedMode !== "rhythmic");
+    this.frArpMs.value = String(fr.arpeggioStepMs);
+    this.frArpMsVal.textContent = String(fr.arpeggioStepMs);
+    this.frArpRhythm.value = fr.arpeggioRhythm;
 
-    const activeStrum = findStrumPatternById(
-      a.fretted.activeStrumPatternId,
-      a.fretted.customStrumPatterns
-    );
+    const allCustoms = this.collectAllCustomPatterns();
+    const activeStrum = findStrumPatternById(fr.activeStrumPatternId, [
+      ...fr.customStrumPatterns,
+      ...allCustoms.strum,
+    ]);
     this.strumPresetEl.value = activeStrum.id;
     this.strumSubdivEl.value = String(activeStrum.subdivision);
-    this.renderStrumStepGrid(activeStrum, a.timeSignature);
+    this.renderStrumStepGrid(activeStrum, lead.timeSignature);
 
-    const activePick = findFingerpickPatternById(
-      a.fretted.activeFingerpickPatternId,
-      a.fretted.customFingerpickPatterns
-    );
+    const activePick = findFingerpickPatternById(fr.activeFingerpickPatternId, [
+      ...fr.customFingerpickPatterns,
+      ...allCustoms.pick,
+    ]);
     this.pickPresetEl.value = activePick.id;
     this.pickSubdivEl.value = String(activePick.subdivision);
-    this.renderFingerpickMatrix(activePick, a.timeSignature);
+    this.renderFingerpickMatrix(activePick, lead.timeSignature);
 
-    this.frAlignEl.value = a.fretted.patternAlignment;
-    this.frAttackChangeEl.checked = a.fretted.attackOnChordChange;
+    this.frAlignEl.value = fr.patternAlignment;
+    this.frAttackChangeEl.checked = fr.attackOnChordChange;
 
-    // Piano controls
+    // Piano controls (showing lead cell's effective piano config)
+    const pn = lead.piano;
     for (const btn of this.pianoModesEl.querySelectorAll<HTMLButtonElement>(".mode-pill")) {
-      btn.classList.toggle("active", btn.dataset.mode === a.piano.mode);
+      const m = btn.dataset.mode as PianoPlayMode;
+      const isExact = pianoModesSet.size === 1 && m === pn.mode;
+      const isMixed = pianoModesSet.size > 1 && pianoModesSet.has(m);
+      btn.classList.toggle("active", isExact);
+      btn.classList.toggle("mixed", isMixed);
     }
-    this.pnRepeatMode.value = a.piano.repeatMode;
-    this.pnRepeatDurRow.classList.toggle("hidden", a.piano.repeatMode !== "repeat");
-    this.pnRepeatDur.value = a.piano.repeatDuration;
 
-    this.pnArpOpts.classList.toggle("hidden", a.piano.mode !== "arpeggio");
-    this.pnBrokenOpts.classList.toggle("hidden", a.piano.mode !== "broken_pattern");
-    this.pnArpDir.value = a.piano.arpeggioDirection;
-    this.pnArpSpeedMode.value = a.piano.arpeggioSpeedMode;
-    this.pnArpMsRow.classList.toggle("hidden", a.piano.arpeggioSpeedMode !== "ms");
-    this.pnArpRhythmRow.classList.toggle("hidden", a.piano.arpeggioSpeedMode !== "rhythmic");
-    this.pnArpMs.value = String(a.piano.arpeggioStepMs);
-    this.pnArpMsVal.textContent = String(a.piano.arpeggioStepMs);
-    this.pnArpRhythm.value = a.piano.arpeggioRhythm;
+    this.pnRepeatMode.value = pn.repeatMode;
+    this.pnRepeatDurRow.classList.toggle("hidden", pn.repeatMode !== "repeat");
+    this.pnRepeatDur.value = pn.repeatDuration;
 
-    const activeBroken = findPianoBrokenPatternById(
-      a.piano.activeBrokenPatternId,
-      a.piano.customBrokenPatterns
-    );
+    this.pnArpOpts.classList.toggle("hidden", pn.mode !== "arpeggio");
+    this.pnBrokenOpts.classList.toggle("hidden", pn.mode !== "broken_pattern");
+    this.pnArpDir.value = pn.arpeggioDirection;
+    this.pnArpSpeedMode.value = pn.arpeggioSpeedMode;
+    this.pnArpMsRow.classList.toggle("hidden", pn.arpeggioSpeedMode !== "ms");
+    this.pnArpRhythmRow.classList.toggle("hidden", pn.arpeggioSpeedMode !== "rhythmic");
+    this.pnArpMs.value = String(pn.arpeggioStepMs);
+    this.pnArpMsVal.textContent = String(pn.arpeggioStepMs);
+    this.pnArpRhythm.value = pn.arpeggioRhythm;
+
+    const activeBroken = findPianoBrokenPatternById(pn.activeBrokenPatternId, [
+      ...pn.customBrokenPatterns,
+      ...allCustoms.broken,
+    ]);
     this.pnBrokenPreset.value = activeBroken.id;
     this.pnBrokenSubdiv.value = String(activeBroken.subdivision);
-    this.renderPianoBrokenMatrix(activeBroken, a.timeSignature);
+    this.renderPianoBrokenMatrix(activeBroken, lead.timeSignature);
 
-    this.pnSustain.checked = a.piano.sustainPedal;
-    this.pnBassOct.checked = a.piano.addBassOctave;
+    this.pnSustain.checked = pn.sustainPedal;
+    this.pnBassOct.checked = pn.addBassOctave;
 
-    // Sound & Live Sample Rate
+    // Sound & Live Sample Rate (global)
     this.timbreEl.value = a.timbreOverride;
     const volPct = Math.round(a.masterVolume * 100);
     this.volEl.value = String(volPct);
@@ -682,7 +991,7 @@ export class AudioPageController {
     this.liveSrManualEl.value = String(a.liveManualSampleRate);
     this.renderLiveContextInfo(this.player.getContextInfo());
 
-    // Export controls
+    // Export controls (global)
     this.expFormatEl.value = a.export.format;
     const isMidi = a.export.format === "midi";
     const isMp3 = a.export.format === "mp3";
@@ -690,7 +999,6 @@ export class AudioPageController {
     this.expWavBitsRow.classList.toggle("hidden", a.export.format !== "wav");
     this.expMp3BrRow.classList.toggle("hidden", !isMp3);
 
-    // Disable 88.2 / 96 kHz options when MP3 is selected (MPEG-1 max is 48 kHz)
     for (const opt of Array.from(this.expSrEl.options)) {
       const rate = Number(opt.value);
       opt.disabled = isMp3 && rate > 48000;
@@ -701,8 +1009,97 @@ export class AudioPageController {
     this.expMp3BrEl.value = String(a.export.mp3Bitrate);
     this.expRepeatsEl.value = String(a.export.repeatSongCount);
     this.expMetroEl.checked = a.export.includeMetronome;
+  }
 
-    this.updateActiveFamilyVisibility();
+  private renderChordSplitEditor(targets: ScoreMeasure[], effTs: TimeSignature): void {
+    const slotCount = targets.length > 0 ? targets[0].slots.length : 0;
+    const uniformMulti =
+      targets.length >= 1 &&
+      slotCount >= 2 &&
+      targets.every((m) => m.slots.length === slotCount);
+
+    this.measMultiWrap.classList.toggle("hidden", !uniformMulti);
+    if (!uniformMulti) return;
+
+    const lead = targets[0];
+    const leadOv = this.overrides[lead.id] ?? {};
+    const isCustom = leadOv.durationMode === "custom";
+    this.btnDurEqual.classList.toggle("active", !isCustom);
+    this.btnDurCustom.classList.toggle("active", isCustom);
+    this.durCustomPanel.classList.toggle("hidden", !isCustom);
+
+    if (!isCustom) return;
+
+    const defaultBeats = lead.slots.map(() =>
+      Number((effTs.numerator / slotCount).toFixed(2))
+    );
+    const currentBeats =
+      leadOv.chordBeats && leadOv.chordBeats.length === slotCount
+        ? [...leadOv.chordBeats]
+        : defaultBeats;
+
+    this.durPresetsEl.innerHTML = "";
+    for (const preset of getQuickSplitPresets(effTs, slotCount)) {
+      const chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = "split-chip";
+      chip.textContent = preset.label;
+      chip.addEventListener("click", () => {
+        this.applyToTargetMeasures((ov) => {
+          ov.durationMode = "custom";
+          ov.chordBeats = [...preset.beats];
+        });
+      });
+      this.durPresetsEl.appendChild(chip);
+    }
+
+    this.durSlotsEl.innerHTML = "";
+    this.durBarEl.innerHTML = "";
+    const sum = currentBeats.reduce((acc, b) => acc + b, 0);
+
+    lead.slots.forEach((slot, idx) => {
+      const row = document.createElement("div");
+      row.className = "dur-slot-row";
+
+      const allSameLabel = targets.every((m) => m.slots[idx]?.label === slot.label);
+      const nameSpan = document.createElement("span");
+      nameSpan.className = "dur-slot-name";
+      nameSpan.textContent = allSameLabel ? slot.label : `#${idx + 1}`;
+      nameSpan.style.color = PROP_BAR_COLORS[idx % PROP_BAR_COLORS.length];
+
+      const input = document.createElement("input");
+      input.type = "number";
+      input.className = "num-compact";
+      input.min = "0.25";
+      input.max = String(effTs.numerator * 2);
+      input.step = "0.25";
+      input.value = String(Number(currentBeats[idx].toFixed(2)));
+      input.addEventListener("change", () => {
+        const val = Math.max(0.25, Number(input.value) || 0.25);
+        const nextBeats = [...currentBeats];
+        nextBeats[idx] = val;
+        this.applyToTargetMeasures((ov) => {
+          ov.durationMode = "custom";
+          ov.chordBeats = [...nextBeats];
+        });
+      });
+
+      row.append(nameSpan, input);
+      this.durSlotsEl.appendChild(row);
+
+      const seg = document.createElement("div");
+      seg.className = "dur-prop-seg";
+      seg.style.flexGrow = String(Math.max(0.05, currentBeats[idx]));
+      seg.style.background = PROP_BAR_COLORS[idx % PROP_BAR_COLORS.length];
+      this.durBarEl.appendChild(seg);
+    });
+
+    const sumFormatted = Number(sum.toFixed(2));
+    this.durSumEl.textContent = t("audio.durSum", {
+      sum: sumFormatted,
+      total: effTs.numerator,
+      den: effTs.denominator,
+    });
   }
 
   private renderLiveContextInfo(info: LiveAudioContextInfo | null): void {
@@ -762,22 +1159,38 @@ export class AudioPageController {
     subdivision: 8 | 16,
     ts: TimeSignature
   ): void {
-    const customId = "custom_strum_user";
+    const sig = `${ts.numerator}/${ts.denominator}_${subdivision}_${steps.join("")}`;
+    const customId = `custom_strum_${shortPatternHash(sig)}`;
     const customPat: StrumPattern = {
       id: customId,
-      customName: t("audio.customPattern"),
+      customName: `${t("audio.customPattern")} #${customId.slice(-3).toUpperCase()}`,
       timeSignature: { ...ts },
       subdivision,
       steps,
       accentSteps: [0],
     };
-    this.mutateAudio((draft) => {
-      draft.fretted.customStrumPatterns = [
-        ...draft.fretted.customStrumPatterns.filter((p) => p.id !== customId),
-        customPat,
-      ];
-      draft.fretted.activeStrumPatternId = customId;
-    });
+
+    // Keep pattern available in global dropdown registry (capped at 12)
+    this.mutateAudio(
+      (draft) => {
+        const filtered = draft.fretted.customStrumPatterns.filter((p) => p.id !== customId);
+        draft.fretted.customStrumPatterns = [...filtered.slice(-11), customPat];
+      },
+      false
+    );
+
+    this.applyFrettedToTargets(
+      (fr) => {
+        fr.mode = "strum_pattern";
+        fr.activeStrumPatternId = customId;
+        fr.customStrumPatterns = [customPat];
+      },
+      (fr) => {
+        fr.mode = "strum_pattern";
+        fr.activeStrumPatternId = customId;
+      }
+    );
+
     this.populateStaticDropdowns();
     this.strumPresetEl.value = customId;
   }
@@ -841,21 +1254,36 @@ export class AudioPageController {
     subdivision: 8 | 12 | 16,
     ts: TimeSignature
   ): void {
-    const customId = "custom_pick_user";
+    const sig = `${ts.numerator}/${ts.denominator}_${subdivision}_${steps.map((s) => s.roles.join(",")).join("|")}`;
+    const customId = `custom_pick_${shortPatternHash(sig)}`;
     const customPat: FingerpickPattern = {
       id: customId,
-      customName: t("audio.customPattern"),
+      customName: `${t("audio.customPattern")} #${customId.slice(-3).toUpperCase()}`,
       timeSignature: { ...ts },
       subdivision,
       steps,
     };
-    this.mutateAudio((draft) => {
-      draft.fretted.customFingerpickPatterns = [
-        ...draft.fretted.customFingerpickPatterns.filter((p) => p.id !== customId),
-        customPat,
-      ];
-      draft.fretted.activeFingerpickPatternId = customId;
-    });
+
+    this.mutateAudio(
+      (draft) => {
+        const filtered = draft.fretted.customFingerpickPatterns.filter((p) => p.id !== customId);
+        draft.fretted.customFingerpickPatterns = [...filtered.slice(-11), customPat];
+      },
+      false
+    );
+
+    this.applyFrettedToTargets(
+      (fr) => {
+        fr.mode = "fingerpick_pattern";
+        fr.activeFingerpickPatternId = customId;
+        fr.customFingerpickPatterns = [customPat];
+      },
+      (fr) => {
+        fr.mode = "fingerpick_pattern";
+        fr.activeFingerpickPatternId = customId;
+      }
+    );
+
     this.populateStaticDropdowns();
     this.pickPresetEl.value = customId;
   }
@@ -919,23 +1347,102 @@ export class AudioPageController {
     subdivision: 8 | 12 | 16,
     ts: TimeSignature
   ): void {
-    const customId = "custom_piano_user";
+    const sig = `${ts.numerator}/${ts.denominator}_${subdivision}_${steps.map((s) => s.targets.join(",")).join("|")}`;
+    const customId = `custom_piano_${shortPatternHash(sig)}`;
     const customPat: PianoBrokenPattern = {
       id: customId,
-      customName: t("audio.customPattern"),
+      customName: `${t("audio.customPattern")} #${customId.slice(-3).toUpperCase()}`,
       timeSignature: { ...ts },
       subdivision,
       steps,
     };
-    this.mutateAudio((draft) => {
-      draft.piano.customBrokenPatterns = [
-        ...draft.piano.customBrokenPatterns.filter((p) => p.id !== customId),
-        customPat,
-      ];
-      draft.piano.activeBrokenPatternId = customId;
-    });
+
+    this.mutateAudio(
+      (draft) => {
+        const filtered = draft.piano.customBrokenPatterns.filter((p) => p.id !== customId);
+        draft.piano.customBrokenPatterns = [...filtered.slice(-11), customPat];
+      },
+      false
+    );
+
+    this.applyPianoToTargets(
+      (pn) => {
+        pn.mode = "broken_pattern";
+        pn.activeBrokenPatternId = customId;
+        pn.customBrokenPatterns = [customPat];
+      },
+      (pn) => {
+        pn.mode = "broken_pattern";
+        pn.activeBrokenPatternId = customId;
+      }
+    );
+
     this.populateStaticDropdowns();
     this.pnBrokenPreset.value = customId;
+  }
+
+  /** Groups `sourceMeasures` by their section heading so clicking a section selects all its bars. */
+  private buildSectionMap(): Map<string, string[]> {
+    const map = new Map<string, string[]>();
+    let currentSection = "";
+    for (const m of this.sourceMeasures) {
+      if (m.sectionTitle) {
+        currentSection = m.sectionTitle;
+      }
+      if (currentSection) {
+        const list = map.get(currentSection) ?? [];
+        list.push(m.id);
+        map.set(currentSection, list);
+      }
+    }
+    return map;
+  }
+
+  private describeCellOverrideTooltip(m: ScoreMeasure): string {
+    const ov = this.overrides[m.id];
+    if (!hasAnyMeasureOverride(ov)) return "";
+    const eff = resolveEffectiveMeasureSettings(this.getAudio(), ov);
+    const kind = getInstrumentProfile(m.instrument.instrumentId).kind;
+    const parts: string[] = [
+      `${eff.bpm} BPM`,
+      `${eff.timeSignature.numerator}/${eff.timeSignature.denominator}`,
+    ];
+    if (kind === "piano") {
+      const modeMap: Record<PianoPlayMode, string> = {
+        block: t("audio.piano.block"),
+        arpeggio: t("audio.piano.arp"),
+        broken_pattern: t("audio.piano.broken"),
+      };
+      parts.push(
+        eff.piano.repeatMode === "repeat"
+          ? `${modeMap[eff.piano.mode]} (${eff.piano.repeatDuration})`
+          : modeMap[eff.piano.mode]
+      );
+    } else {
+      const modeMap: Record<FrettedPlayMode, string> = {
+        strum_pattern: t("audio.fretted.strum"),
+        fingerpick_pattern: t("audio.fretted.pick"),
+        single_strum: t("audio.fretted.single"),
+        opening_arpeggio: t("audio.fretted.arp"),
+      };
+      let label = modeMap[eff.fretted.mode];
+      if (
+        eff.fretted.mode === "single_strum" &&
+        eff.fretted.singleStrumRepeatMode === "repeat"
+      ) {
+        label += ` (${eff.fretted.singleStrumRepeatDuration})`;
+      } else if (
+        eff.fretted.mode === "opening_arpeggio" &&
+        eff.fretted.arpeggioRepeatMode === "repeat"
+      ) {
+        label += ` (${eff.fretted.arpeggioRepeatDuration})`;
+      }
+      parts.push(label);
+    }
+    if (ov?.durationMode === "custom" && ov.chordBeats?.length) {
+      parts.push(ov.chordBeats.join("+"));
+    }
+    return `${m.cellAddress}: ${parts.join(" · ")}`;
   }
 
   private renderTimeline(): void {
@@ -946,16 +1453,38 @@ export class AudioPageController {
     }
     this.timelineEl.classList.remove("hidden");
 
+    const sectionMap = this.buildSectionMap();
     const { measures } = this.compiledScore;
     let lastSection: string | undefined;
 
     for (const exp of measures) {
       if (exp.measure.sectionTitle && exp.measure.sectionTitle !== lastSection) {
-        const secEl = document.createElement("div");
-        secEl.className = "tl-section-badge";
-        secEl.textContent = exp.measure.sectionTitle;
-        this.timelineEl.appendChild(secEl);
-        lastSection = exp.measure.sectionTitle;
+        const secName = exp.measure.sectionTitle;
+        const secIds = sectionMap.get(secName) ?? [];
+        const secSelected =
+          secIds.length > 0 &&
+          this.selectedMeasureIds.size === secIds.length &&
+          secIds.every((id) => this.selectedMeasureIds.has(id));
+
+        const secBtn = document.createElement("button");
+        secBtn.type = "button";
+        secBtn.className = secSelected
+          ? "tl-section-badge section-selected"
+          : "tl-section-badge";
+        secBtn.textContent = secName;
+        secBtn.addEventListener("click", () => {
+          if (secSelected) {
+            this.selectedMeasureIds.clear();
+          } else {
+            this.selectedMeasureIds = new Set(secIds);
+            this.lastClickedMeasureId = secIds[0] ?? null;
+          }
+          this.populateStaticDropdowns();
+          this.syncSettingsToUi();
+          this.renderTimeline();
+        });
+        this.timelineEl.appendChild(secBtn);
+        lastSection = secName;
       }
 
       const btn = document.createElement("button");
@@ -963,10 +1492,15 @@ export class AudioPageController {
       btn.className = "tl-bar";
       btn.dataset.playIndex = String(exp.playIndex);
       btn.dataset.measureId = exp.measure.id;
-      if (exp.measure.id === this.selectedMeasureId) btn.classList.add("selected");
+      if (this.selectedMeasureIds.has(exp.measure.id)) {
+        btn.classList.add("selected");
+      }
       if (exp.playIndex === this.lastPosition.activeMeasurePlayIndex) {
         btn.classList.add("playing");
       }
+
+      const tooltip = this.describeCellOverrideTooltip(exp.measure);
+      if (tooltip) btn.title = tooltip;
 
       const meta = document.createElement("div");
       meta.className = "tl-bar-meta";
@@ -985,10 +1519,10 @@ export class AudioPageController {
       addrSpan.textContent = `${markPrefix}${exp.measure.cellAddress}${markSuffix}`;
       meta.appendChild(addrSpan);
 
-      if (this.hasActiveOverride(exp.measure.id)) {
+      if (hasAnyMeasureOverride(this.overrides[exp.measure.id])) {
         const dot = document.createElement("span");
         dot.className = "tl-bar-custom-dot";
-        dot.title = t("audio.customMeasureDot");
+        dot.title = tooltip || t("audio.customMeasureDot");
         meta.appendChild(dot);
       }
 
@@ -1009,161 +1543,52 @@ export class AudioPageController {
 
       btn.append(meta, chordsDiv);
 
-      btn.addEventListener("click", () => {
-        this.selectedMeasureId = exp.measure.id;
+      btn.addEventListener("click", (ev: MouseEvent) => {
+        const clickedId = exp.measure.id;
+        if (ev.shiftKey && this.lastClickedMeasureId) {
+          const idxA = this.sourceMeasures.findIndex((m) => m.id === this.lastClickedMeasureId);
+          const idxB = this.sourceMeasures.findIndex((m) => m.id === clickedId);
+          if (idxA >= 0 && idxB >= 0) {
+            const lo = Math.min(idxA, idxB);
+            const hi = Math.max(idxA, idxB);
+            this.selectedMeasureIds = new Set(
+              this.sourceMeasures.slice(lo, hi + 1).map((m) => m.id)
+            );
+          } else {
+            this.selectedMeasureIds = new Set([clickedId]);
+          }
+        } else if (ev.ctrlKey || ev.metaKey) {
+          if (this.selectedMeasureIds.has(clickedId)) {
+            this.selectedMeasureIds.delete(clickedId);
+          } else {
+            this.selectedMeasureIds.add(clickedId);
+          }
+          this.lastClickedMeasureId = clickedId;
+        } else {
+          if (this.selectedMeasureIds.size === 1 && this.selectedMeasureIds.has(clickedId)) {
+            this.selectedMeasureIds.clear();
+          } else {
+            this.selectedMeasureIds = new Set([clickedId]);
+            this.lastClickedMeasureId = clickedId;
+          }
+        }
+
+        this.populateStaticDropdowns();
+        this.syncSettingsToUi();
         this.renderTimeline();
-        this.renderSelectedMeasureEditor();
+
         if (this.compiledScore && this.player.getState() === "playing") {
-          const sec = ticksToSeconds(
-            exp.startTick,
-            this.compiledScore.bpm,
-            this.compiledScore.tempoUnit
-          );
-          void this.player.seekToSec(sec, this.compiledScore, this.getAudio());
+          void this.player.seekToSec(exp.startSec, this.compiledScore, this.getAudio());
         }
       });
 
       btn.addEventListener("dblclick", () => {
         if (!this.compiledScore) return;
-        const sec = ticksToSeconds(
-          exp.startTick,
-          this.compiledScore.bpm,
-          this.compiledScore.tempoUnit
-        );
-        void this.player.play(this.compiledScore, this.getAudio(), sec);
+        void this.player.play(this.compiledScore, this.getAudio(), exp.startSec);
       });
 
       this.timelineEl.appendChild(btn);
     }
-  }
-
-  private hasActiveOverride(measureId: string): boolean {
-    const ov = this.overrides[measureId];
-    if (!ov) return false;
-    return Boolean(
-      ov.durationMode === "custom" || ov.timeSignature || ov.singleHitOnly
-    );
-  }
-
-  private renderSelectedMeasureEditor(): void {
-    const measure = this.sourceMeasures.find((m) => m.id === this.selectedMeasureId);
-    if (!measure) {
-      this.measureCard.classList.add("hidden");
-      return;
-    }
-    this.measureCard.classList.remove("hidden");
-
-    const audio = this.getAudio();
-    const ov = this.overrides[measure.id] ?? {};
-    const effTs = ov.timeSignature ?? audio.timeSignature;
-    const labels = measure.slots.map((s) => s.label).join(" · ");
-    this.measAddrEl.textContent = `${measure.cellAddress}: ${labels}`;
-
-    const isMulti = measure.slots.length > 1;
-    this.measMultiWrap.classList.toggle("hidden", !isMulti);
-
-    if (isMulti) {
-      const isCustom = ov.durationMode === "custom";
-      this.btnDurEqual.classList.toggle("active", !isCustom);
-      this.btnDurCustom.classList.toggle("active", isCustom);
-      this.durCustomPanel.classList.toggle("hidden", !isCustom);
-
-      if (isCustom) {
-        const defaultBeats = measure.slots.map(() =>
-          Number((effTs.numerator / measure.slots.length).toFixed(2))
-        );
-        const currentBeats =
-          ov.chordBeats && ov.chordBeats.length === measure.slots.length
-            ? [...ov.chordBeats]
-            : defaultBeats;
-
-        // Quick split presets
-        this.durPresetsEl.innerHTML = "";
-        for (const preset of getQuickSplitPresets(effTs, measure.slots.length)) {
-          const chip = document.createElement("button");
-          chip.type = "button";
-          chip.className = "split-chip";
-          chip.textContent = preset.label;
-          chip.addEventListener("click", () => {
-            this.updateMeasureOverride(measure.id, {
-              ...ov,
-              durationMode: "custom",
-              chordBeats: [...preset.beats],
-            });
-          });
-          this.durPresetsEl.appendChild(chip);
-        }
-
-        // Per-slot numeric steppers
-        this.durSlotsEl.innerHTML = "";
-        this.durBarEl.innerHTML = "";
-        const sum = currentBeats.reduce((a, b) => a + b, 0);
-
-        measure.slots.forEach((slot, idx) => {
-          const row = document.createElement("div");
-          row.className = "dur-slot-row";
-
-          const nameSpan = document.createElement("span");
-          nameSpan.className = "dur-slot-name";
-          nameSpan.textContent = slot.label;
-          nameSpan.style.color = PROP_BAR_COLORS[idx % PROP_BAR_COLORS.length];
-
-          const input = document.createElement("input");
-          input.type = "number";
-          input.className = "num-compact";
-          input.min = "0.25";
-          input.max = String(effTs.numerator * 2);
-          input.step = "0.25";
-          input.value = String(Number(currentBeats[idx].toFixed(2)));
-          input.addEventListener("change", () => {
-            const val = Math.max(0.25, Number(input.value) || 0.25);
-            const nextBeats = [...currentBeats];
-            nextBeats[idx] = val;
-            this.updateMeasureOverride(measure.id, {
-              ...ov,
-              durationMode: "custom",
-              chordBeats: nextBeats,
-            });
-          });
-
-          row.append(nameSpan, input);
-          this.durSlotsEl.appendChild(row);
-
-          const seg = document.createElement("div");
-          seg.className = "dur-prop-seg";
-          seg.style.flexGrow = String(Math.max(0.05, currentBeats[idx]));
-          seg.style.background = PROP_BAR_COLORS[idx % PROP_BAR_COLORS.length];
-          this.durBarEl.appendChild(seg);
-        });
-
-        const sumFormatted = Number(sum.toFixed(2));
-        this.durSumEl.textContent = t("audio.durSum", {
-          sum: sumFormatted,
-          total: effTs.numerator,
-          den: effTs.denominator,
-        });
-      }
-    }
-
-    const hasTsOv = Boolean(ov.timeSignature);
-    this.measTsOverrideEl.checked = hasTsOv;
-    this.measTsRow.classList.toggle("hidden", !hasTsOv);
-    this.measTsNumEl.value = String(effTs.numerator);
-    this.measTsDenEl.value = String(effTs.denominator);
-    this.measSingleHitEl.checked = Boolean(ov.singleHitOnly);
-  }
-
-  private updateMeasureOverride(
-    measureId: string,
-    next: MeasurePlaybackOverride | null
-  ): void {
-    if (!next || (!next.durationMode && !next.timeSignature && !next.singleHitOnly)) {
-      delete this.overrides[measureId];
-    } else {
-      this.overrides[measureId] = next;
-    }
-    void persistAudioOverrides(this.overrides);
-    this.recompileAndRender();
   }
 
   private handlePositionUpdate(pos: PlaybackPositionUpdate): void {
@@ -1307,29 +1732,15 @@ export class AudioPageController {
       }
       const avgMs = totalInterval / (this.tapTimes.length - 1);
       const bpm = Math.max(30, Math.min(240, Math.round(60000 / avgMs)));
-      this.mutateAudio((d) => {
-        d.bpm = bpm;
-      });
+      this.applyToTargetMeasures(
+        (ov) => {
+          ov.bpm = bpm;
+        },
+        (d) => {
+          d.bpm = bpm;
+        }
+      );
     }
-  }
-
-  private applyGlobalTimeSignature(nextTs: TimeSignature): void {
-    this.mutateAudio((d) => {
-      d.timeSignature = nextTs;
-      if (!isCompoundMeter(nextTs)) {
-        d.tempoUnit = "quarter";
-      }
-      // Auto-select a matching built-in preset if the user wasn't using a custom edited pattern
-      if (!d.fretted.activeStrumPatternId.startsWith("custom_")) {
-        d.fretted.activeStrumPatternId = pickBestStrumPresetForMeter(nextTs).id;
-      }
-      if (!d.fretted.activeFingerpickPatternId.startsWith("custom_")) {
-        d.fretted.activeFingerpickPatternId = pickBestFingerpickPresetForMeter(nextTs).id;
-      }
-      if (!d.piano.activeBrokenPatternId.startsWith("custom_")) {
-        d.piano.activeBrokenPatternId = pickBestPianoBrokenPresetForMeter(nextTs).id;
-      }
-    });
   }
 
   private bindEvents(): void {
@@ -1342,6 +1753,25 @@ export class AudioPageController {
 
     this.btnRefresh.addEventListener("click", () => {
       void this.refreshScoreFromSource();
+    });
+
+    // Timeline selection toolbar
+    this.btnTlSelectAll.addEventListener("click", () => {
+      this.selectedMeasureIds.clear();
+      this.populateStaticDropdowns();
+      this.syncSettingsToUi();
+      this.renderTimeline();
+    });
+
+    this.btnTlResetSel.addEventListener("click", () => {
+      const targets = this.getTargetMeasures();
+      for (const m of targets) {
+        delete this.overrides[m.id];
+      }
+      void persistAudioOverrides(this.overrides);
+      this.populateStaticDropdowns();
+      this.syncSettingsToUi();
+      this.recompileAndRender();
     });
 
     // Transport buttons
@@ -1395,21 +1825,32 @@ export class AudioPageController {
       void this.player.seekToSec(target, this.compiledScore, this.getAudio());
     });
 
-    // Tempo & Meter
+    // Tempo & Meter — Applied per-cell to the current target selection
     this.bpmInput.addEventListener("change", () => {
       const v = Math.max(30, Math.min(240, Math.round(Number(this.bpmInput.value) || 100)));
-      this.mutateAudio((d) => {
-        d.bpm = v;
-      });
+      this.applyToTargetMeasures(
+        (ov) => {
+          ov.bpm = v;
+        },
+        (d) => {
+          d.bpm = v;
+        }
+      );
     });
     this.bpmSlider.addEventListener("input", () => {
       const v = Number(this.bpmSlider.value);
       this.bpmInput.value = String(v);
     });
     this.bpmSlider.addEventListener("change", () => {
-      this.mutateAudio((d) => {
-        d.bpm = Number(this.bpmSlider.value);
-      });
+      const v = Number(this.bpmSlider.value);
+      this.applyToTargetMeasures(
+        (ov) => {
+          ov.bpm = v;
+        },
+        (d) => {
+          d.bpm = v;
+        }
+      );
     });
     this.btnTap.addEventListener("click", () => this.handleTapTempo());
 
@@ -1420,7 +1861,7 @@ export class AudioPageController {
         return;
       }
       const [nStr, dStr] = val.split("/");
-      this.applyGlobalTimeSignature({
+      this.applyTimeSignatureToTargets({
         numerator: Number(nStr),
         denominator: Number(dStr) as TimeSignatureDenominator,
       });
@@ -1429,14 +1870,40 @@ export class AudioPageController {
     const onCustomTsChange = () => {
       const num = Math.max(1, Math.min(16, Math.round(Number(this.tsNumEl.value) || 4)));
       const den = Number(this.tsDenEl.value) as TimeSignatureDenominator;
-      this.applyGlobalTimeSignature({ numerator: num, denominator: den });
+      this.applyTimeSignatureToTargets({ numerator: num, denominator: den });
     };
     this.tsNumEl.addEventListener("change", onCustomTsChange);
     this.tsDenEl.addEventListener("change", onCustomTsChange);
 
     this.tempoUnitEl.addEventListener("change", () => {
-      this.mutateAudio((d) => {
-        d.tempoUnit = this.tempoUnitEl.value as TempoUnit;
+      const unit = this.tempoUnitEl.value as TempoUnit;
+      this.applyToTargetMeasures(
+        (ov) => {
+          ov.tempoUnit = unit;
+        },
+        (d) => {
+          d.tempoUnit = unit;
+        }
+      );
+    });
+
+    // Integrated Multi-Chord Duration Split inside Tempo & Meter card
+    this.btnDurEqual.addEventListener("click", () => {
+      this.applyToTargetMeasures((ov) => {
+        delete ov.durationMode;
+        delete ov.chordBeats;
+      });
+    });
+
+    this.btnDurCustom.addEventListener("click", () => {
+      const base = this.getAudio();
+      this.applyToTargetMeasures((ov, m) => {
+        if (m.slots.length < 2) return;
+        const ts = resolveEffectiveMeasureSettings(base, ov).timeSignature;
+        ov.durationMode = "custom";
+        if (!ov.chordBeats || ov.chordBeats.length !== m.slots.length) {
+          ov.chordBeats = m.slots.map(() => Number((ts.numerator / m.slots.length).toFixed(2)));
+        }
       });
     });
 
@@ -1449,251 +1916,410 @@ export class AudioPageController {
     // Family switcher (for mixed guitar + piano sheets)
     this.btnFamFretted.addEventListener("click", () => {
       this.activeFamilyTab = "fretted";
-      this.updateActiveFamilyVisibility();
+      this.syncSettingsToUi();
     });
     this.btnFamPiano.addEventListener("click", () => {
       this.activeFamilyTab = "piano";
-      this.updateActiveFamilyVisibility();
+      this.syncSettingsToUi();
     });
 
-    // Fretted mode buttons & options
+    // Fretted mode buttons & options — Applied per-cell to the current target selection
     for (const btn of this.frettedModesEl.querySelectorAll<HTMLButtonElement>(".mode-pill")) {
       btn.addEventListener("click", () => {
         const mode = btn.dataset.mode as FrettedPlayMode;
-        this.mutateAudio((d) => {
-          d.fretted.mode = mode;
-        });
+        this.applyFrettedToTargets(
+          (fr) => {
+            fr.mode = mode;
+          },
+          (fr) => {
+            fr.mode = mode;
+          }
+        );
       });
     }
 
+    this.frSingleRepMode.addEventListener("change", () => {
+      const rm = this.frSingleRepMode.value as RepeatPlayMode;
+      this.applyFrettedToTargets(
+        (fr) => {
+          fr.mode = "single_strum";
+          fr.singleStrumRepeatMode = rm;
+        },
+        (fr) => {
+          fr.singleStrumRepeatMode = rm;
+        }
+      );
+    });
+    this.frSingleRepDur.addEventListener("change", () => {
+      const dur = this.frSingleRepDur.value as MusicalDurationId;
+      this.applyFrettedToTargets(
+        (fr) => {
+          fr.mode = "single_strum";
+          fr.singleStrumRepeatMode = "repeat";
+          fr.singleStrumRepeatDuration = dur;
+        },
+        (fr) => {
+          fr.singleStrumRepeatDuration = dur;
+        }
+      );
+    });
     this.frSingleDir.addEventListener("change", () => {
-      this.mutateAudio((d) => {
-        d.fretted.singleStrumDirection = this.frSingleDir.value === "up" ? "up" : "down";
-      });
+      const dir = this.frSingleDir.value === "up" ? "up" : "down";
+      this.applyFrettedToTargets(
+        (fr) => {
+          fr.singleStrumDirection = dir;
+        },
+        (fr) => {
+          fr.singleStrumDirection = dir;
+        }
+      );
     });
     this.frSpread.addEventListener("input", () => {
       this.frSpreadVal.textContent = this.frSpread.value;
     });
     this.frSpread.addEventListener("change", () => {
-      this.mutateAudio((d) => {
-        d.fretted.strumSpreadMs = Number(this.frSpread.value);
-      });
+      const ms = Number(this.frSpread.value);
+      this.applyFrettedToTargets(
+        (fr) => {
+          fr.strumSpreadMs = ms;
+        },
+        (fr) => {
+          fr.strumSpreadMs = ms;
+        }
+      );
     });
 
+    this.frArpRepMode.addEventListener("change", () => {
+      const rm = this.frArpRepMode.value as RepeatPlayMode;
+      this.applyFrettedToTargets(
+        (fr) => {
+          fr.mode = "opening_arpeggio";
+          fr.arpeggioRepeatMode = rm;
+        },
+        (fr) => {
+          fr.arpeggioRepeatMode = rm;
+        }
+      );
+    });
+    this.frArpRepDur.addEventListener("change", () => {
+      const dur = this.frArpRepDur.value as MusicalDurationId;
+      this.applyFrettedToTargets(
+        (fr) => {
+          fr.mode = "opening_arpeggio";
+          fr.arpeggioRepeatMode = "repeat";
+          fr.arpeggioRepeatDuration = dur;
+        },
+        (fr) => {
+          fr.arpeggioRepeatDuration = dur;
+        }
+      );
+    });
     this.frArpDir.addEventListener("change", () => {
-      this.mutateAudio((d) => {
-        d.fretted.arpeggioDirection = this.frArpDir.value as "up" | "down" | "up_down";
-      });
+      const dir = this.frArpDir.value as "up" | "down" | "up_down";
+      this.applyFrettedToTargets(
+        (fr) => {
+          fr.arpeggioDirection = dir;
+        },
+        (fr) => {
+          fr.arpeggioDirection = dir;
+        }
+      );
     });
     this.frArpSpeedMode.addEventListener("change", () => {
-      this.mutateAudio((d) => {
-        d.fretted.arpeggioSpeedMode =
-          this.frArpSpeedMode.value === "rhythmic" ? "rhythmic" : "ms";
-      });
+      const sm = this.frArpSpeedMode.value === "rhythmic" ? "rhythmic" : "ms";
+      this.applyFrettedToTargets(
+        (fr) => {
+          fr.arpeggioSpeedMode = sm;
+        },
+        (fr) => {
+          fr.arpeggioSpeedMode = sm;
+        }
+      );
     });
     this.frArpMs.addEventListener("input", () => {
       this.frArpMsVal.textContent = this.frArpMs.value;
     });
     this.frArpMs.addEventListener("change", () => {
-      this.mutateAudio((d) => {
-        d.fretted.arpeggioStepMs = Number(this.frArpMs.value);
-      });
+      const ms = Number(this.frArpMs.value);
+      this.applyFrettedToTargets(
+        (fr) => {
+          fr.arpeggioStepMs = ms;
+        },
+        (fr) => {
+          fr.arpeggioStepMs = ms;
+        }
+      );
     });
     this.frArpRhythm.addEventListener("change", () => {
-      this.mutateAudio((d) => {
-        d.fretted.arpeggioRhythm = this.frArpRhythm.value as ArpeggioRhythm;
-      });
+      const r = this.frArpRhythm.value as ArpeggioRhythm;
+      this.applyFrettedToTargets(
+        (fr) => {
+          fr.arpeggioRhythm = r;
+        },
+        (fr) => {
+          fr.arpeggioRhythm = r;
+        }
+      );
     });
 
     this.strumPresetEl.addEventListener("change", () => {
-      this.mutateAudio((d) => {
-        d.fretted.activeStrumPatternId = this.strumPresetEl.value;
-      });
+      const id = this.strumPresetEl.value;
+      const customMatch = this.collectAllCustomPatterns().strum.find((p) => p.id === id);
+      this.applyFrettedToTargets(
+        (fr) => {
+          fr.mode = "strum_pattern";
+          fr.activeStrumPatternId = id;
+          if (customMatch) fr.customStrumPatterns = [customMatch];
+        },
+        (fr) => {
+          fr.activeStrumPatternId = id;
+        }
+      );
     });
     this.strumSubdivEl.addEventListener("change", () => {
+      const lead = this.getLeadEffective();
       const subdiv = Number(this.strumSubdivEl.value) === 16 ? 16 : 8;
-      const cur = findStrumPatternById(
-        this.getAudio().fretted.activeStrumPatternId,
-        this.getAudio().fretted.customStrumPatterns
-      );
+      const cur = findStrumPatternById(lead.fretted.activeStrumPatternId, [
+        ...lead.fretted.customStrumPatterns,
+        ...this.collectAllCustomPatterns().strum,
+      ]);
       const nextSteps = fitStrumStepsToMeasure(
         { ...cur, subdivision: subdiv },
-        this.getAudio().timeSignature
+        lead.timeSignature
       );
-      this.saveCustomStrumSteps(nextSteps, subdiv, this.getAudio().timeSignature);
+      this.saveCustomStrumSteps(nextSteps, subdiv, lead.timeSignature);
     });
     this.btnStrumReset.addEventListener("click", () => {
-      const best = pickBestStrumPresetForMeter(this.getAudio().timeSignature);
-      this.mutateAudio((d) => {
-        d.fretted.activeStrumPatternId = best.id;
-      });
+      const lead = this.getLeadEffective();
+      const best = pickBestStrumPresetForMeter(lead.timeSignature);
+      this.applyFrettedToTargets(
+        (fr) => {
+          fr.mode = "strum_pattern";
+          fr.activeStrumPatternId = best.id;
+          delete fr.customStrumPatterns;
+        },
+        (fr) => {
+          fr.activeStrumPatternId = best.id;
+        }
+      );
     });
 
     this.pickPresetEl.addEventListener("change", () => {
-      this.mutateAudio((d) => {
-        d.fretted.activeFingerpickPatternId = this.pickPresetEl.value;
-      });
+      const id = this.pickPresetEl.value;
+      const customMatch = this.collectAllCustomPatterns().pick.find((p) => p.id === id);
+      this.applyFrettedToTargets(
+        (fr) => {
+          fr.mode = "fingerpick_pattern";
+          fr.activeFingerpickPatternId = id;
+          if (customMatch) fr.customFingerpickPatterns = [customMatch];
+        },
+        (fr) => {
+          fr.activeFingerpickPatternId = id;
+        }
+      );
     });
     this.pickSubdivEl.addEventListener("change", () => {
+      const lead = this.getLeadEffective();
       const subRaw = Number(this.pickSubdivEl.value);
       const subdiv: 8 | 12 | 16 = subRaw === 16 ? 16 : subRaw === 12 ? 12 : 8;
-      const cur = findFingerpickPatternById(
-        this.getAudio().fretted.activeFingerpickPatternId,
-        this.getAudio().fretted.customFingerpickPatterns
-      );
+      const cur = findFingerpickPatternById(lead.fretted.activeFingerpickPatternId, [
+        ...lead.fretted.customFingerpickPatterns,
+        ...this.collectAllCustomPatterns().pick,
+      ]);
       const nextSteps = fitFingerpickStepsToMeasure(
         { ...cur, subdivision: subdiv },
-        this.getAudio().timeSignature
+        lead.timeSignature
       );
-      this.saveCustomFingerpickSteps(nextSteps, subdiv, this.getAudio().timeSignature);
+      this.saveCustomFingerpickSteps(nextSteps, subdiv, lead.timeSignature);
     });
     this.btnPickReset.addEventListener("click", () => {
-      const best = pickBestFingerpickPresetForMeter(this.getAudio().timeSignature);
-      this.mutateAudio((d) => {
-        d.fretted.activeFingerpickPatternId = best.id;
-      });
+      const lead = this.getLeadEffective();
+      const best = pickBestFingerpickPresetForMeter(lead.timeSignature);
+      this.applyFrettedToTargets(
+        (fr) => {
+          fr.mode = "fingerpick_pattern";
+          fr.activeFingerpickPatternId = best.id;
+          delete fr.customFingerpickPatterns;
+        },
+        (fr) => {
+          fr.activeFingerpickPatternId = best.id;
+        }
+      );
     });
 
     this.frAlignEl.addEventListener("change", () => {
-      this.mutateAudio((d) => {
-        d.fretted.patternAlignment = this.frAlignEl.value === "chord" ? "chord" : "measure";
-      });
+      const align = this.frAlignEl.value === "chord" ? "chord" : "measure";
+      this.applyFrettedToTargets(
+        (fr) => {
+          fr.patternAlignment = align;
+        },
+        (fr) => {
+          fr.patternAlignment = align;
+        }
+      );
     });
     this.frAttackChangeEl.addEventListener("change", () => {
-      this.mutateAudio((d) => {
-        d.fretted.attackOnChordChange = this.frAttackChangeEl.checked;
-      });
+      const checked = this.frAttackChangeEl.checked;
+      this.applyFrettedToTargets(
+        (fr) => {
+          fr.attackOnChordChange = checked;
+        },
+        (fr) => {
+          fr.attackOnChordChange = checked;
+        }
+      );
     });
 
-    // Piano mode buttons & options
+    // Piano mode buttons & options — Applied per-cell to the current target selection
     for (const btn of this.pianoModesEl.querySelectorAll<HTMLButtonElement>(".mode-pill")) {
       btn.addEventListener("click", () => {
         const mode = btn.dataset.mode as PianoPlayMode;
-        this.mutateAudio((d) => {
-          d.piano.mode = mode;
-        });
+        this.applyPianoToTargets(
+          (pn) => {
+            pn.mode = mode;
+          },
+          (pn) => {
+            pn.mode = mode;
+          }
+        );
       });
     }
     this.pnRepeatMode.addEventListener("change", () => {
-      this.mutateAudio((d) => {
-        d.piano.repeatMode = this.pnRepeatMode.value as PianoRepeatMode;
-      });
+      const rm = this.pnRepeatMode.value as RepeatPlayMode;
+      this.applyPianoToTargets(
+        (pn) => {
+          pn.repeatMode = rm;
+        },
+        (pn) => {
+          pn.repeatMode = rm;
+        }
+      );
     });
     this.pnRepeatDur.addEventListener("change", () => {
-      this.mutateAudio((d) => {
-        d.piano.repeatDuration = this.pnRepeatDur.value as MusicalDurationId;
-      });
+      const dur = this.pnRepeatDur.value as MusicalDurationId;
+      this.applyPianoToTargets(
+        (pn) => {
+          pn.repeatMode = "repeat";
+          pn.repeatDuration = dur;
+        },
+        (pn) => {
+          pn.repeatDuration = dur;
+        }
+      );
     });
     this.pnArpDir.addEventListener("change", () => {
-      this.mutateAudio((d) => {
-        d.piano.arpeggioDirection = this.pnArpDir.value as ArpeggioDirection;
-      });
+      const dir = this.pnArpDir.value as ArpeggioDirection;
+      this.applyPianoToTargets(
+        (pn) => {
+          pn.arpeggioDirection = dir;
+        },
+        (pn) => {
+          pn.arpeggioDirection = dir;
+        }
+      );
     });
     this.pnArpSpeedMode.addEventListener("change", () => {
-      this.mutateAudio((d) => {
-        d.piano.arpeggioSpeedMode =
-          this.pnArpSpeedMode.value === "rhythmic" ? "rhythmic" : "ms";
-      });
+      const sm = this.pnArpSpeedMode.value === "rhythmic" ? "rhythmic" : "ms";
+      this.applyPianoToTargets(
+        (pn) => {
+          pn.arpeggioSpeedMode = sm;
+        },
+        (pn) => {
+          pn.arpeggioSpeedMode = sm;
+        }
+      );
     });
     this.pnArpMs.addEventListener("input", () => {
       this.pnArpMsVal.textContent = this.pnArpMs.value;
     });
     this.pnArpMs.addEventListener("change", () => {
-      this.mutateAudio((d) => {
-        d.piano.arpeggioStepMs = Number(this.pnArpMs.value);
-      });
+      const ms = Number(this.pnArpMs.value);
+      this.applyPianoToTargets(
+        (pn) => {
+          pn.arpeggioStepMs = ms;
+        },
+        (pn) => {
+          pn.arpeggioStepMs = ms;
+        }
+      );
     });
     this.pnArpRhythm.addEventListener("change", () => {
-      this.mutateAudio((d) => {
-        d.piano.arpeggioRhythm = this.pnArpRhythm.value as ArpeggioRhythm;
-      });
+      const r = this.pnArpRhythm.value as ArpeggioRhythm;
+      this.applyPianoToTargets(
+        (pn) => {
+          pn.arpeggioRhythm = r;
+        },
+        (pn) => {
+          pn.arpeggioRhythm = r;
+        }
+      );
     });
     this.pnBrokenPreset.addEventListener("change", () => {
-      this.mutateAudio((d) => {
-        d.piano.activeBrokenPatternId = this.pnBrokenPreset.value;
-      });
+      const id = this.pnBrokenPreset.value;
+      const customMatch = this.collectAllCustomPatterns().broken.find((p) => p.id === id);
+      this.applyPianoToTargets(
+        (pn) => {
+          pn.mode = "broken_pattern";
+          pn.activeBrokenPatternId = id;
+          if (customMatch) pn.customBrokenPatterns = [customMatch];
+        },
+        (pn) => {
+          pn.activeBrokenPatternId = id;
+        }
+      );
     });
     this.pnBrokenSubdiv.addEventListener("change", () => {
+      const lead = this.getLeadEffective();
       const subRaw = Number(this.pnBrokenSubdiv.value);
       const subdiv: 8 | 12 | 16 = subRaw === 16 ? 16 : subRaw === 12 ? 12 : 8;
-      const cur = findPianoBrokenPatternById(
-        this.getAudio().piano.activeBrokenPatternId,
-        this.getAudio().piano.customBrokenPatterns
-      );
+      const cur = findPianoBrokenPatternById(lead.piano.activeBrokenPatternId, [
+        ...lead.piano.customBrokenPatterns,
+        ...this.collectAllCustomPatterns().broken,
+      ]);
       const nextSteps = fitPianoBrokenStepsToMeasure(
         { ...cur, subdivision: subdiv },
-        this.getAudio().timeSignature
+        lead.timeSignature
       );
-      this.saveCustomPianoBrokenSteps(nextSteps, subdiv, this.getAudio().timeSignature);
+      this.saveCustomPianoBrokenSteps(nextSteps, subdiv, lead.timeSignature);
     });
     this.btnPnBrokenReset.addEventListener("click", () => {
-      const best = pickBestPianoBrokenPresetForMeter(this.getAudio().timeSignature);
-      this.mutateAudio((d) => {
-        d.piano.activeBrokenPatternId = best.id;
-      });
+      const lead = this.getLeadEffective();
+      const best = pickBestPianoBrokenPresetForMeter(lead.timeSignature);
+      this.applyPianoToTargets(
+        (pn) => {
+          pn.mode = "broken_pattern";
+          pn.activeBrokenPatternId = best.id;
+          delete pn.customBrokenPatterns;
+        },
+        (pn) => {
+          pn.activeBrokenPatternId = best.id;
+        }
+      );
     });
     this.pnSustain.addEventListener("change", () => {
-      this.mutateAudio((d) => {
-        d.piano.sustainPedal = this.pnSustain.checked;
-      });
+      const checked = this.pnSustain.checked;
+      this.applyPianoToTargets(
+        (pn) => {
+          pn.sustainPedal = checked;
+        },
+        (pn) => {
+          pn.sustainPedal = checked;
+        }
+      );
     });
     this.pnBassOct.addEventListener("change", () => {
-      this.mutateAudio((d) => {
-        d.piano.addBassOctave = this.pnBassOct.checked;
-      });
+      const checked = this.pnBassOct.checked;
+      this.applyPianoToTargets(
+        (pn) => {
+          pn.addBassOctave = checked;
+        },
+        (pn) => {
+          pn.addBassOctave = checked;
+        }
+      );
     });
 
-    // Selected Measure Override controls
-    this.btnDurEqual.addEventListener("click", () => {
-      if (!this.selectedMeasureId) return;
-      const ov = { ...(this.overrides[this.selectedMeasureId] ?? {}) };
-      delete ov.durationMode;
-      delete ov.chordBeats;
-      this.updateMeasureOverride(this.selectedMeasureId, ov);
-    });
-    this.btnDurCustom.addEventListener("click", () => {
-      if (!this.selectedMeasureId) return;
-      const m = this.sourceMeasures.find((x) => x.id === this.selectedMeasureId);
-      if (!m || m.slots.length < 2) return;
-      const ov = { ...(this.overrides[this.selectedMeasureId] ?? {}) };
-      const ts = ov.timeSignature ?? this.getAudio().timeSignature;
-      ov.durationMode = "custom";
-      if (!ov.chordBeats || ov.chordBeats.length !== m.slots.length) {
-        ov.chordBeats = m.slots.map(() => Number((ts.numerator / m.slots.length).toFixed(2)));
-      }
-      this.updateMeasureOverride(this.selectedMeasureId, ov);
-    });
-
-    const onMeasTsChange = () => {
-      if (!this.selectedMeasureId) return;
-      const ov = { ...(this.overrides[this.selectedMeasureId] ?? {}) };
-      if (!this.measTsOverrideEl.checked) {
-        delete ov.timeSignature;
-      } else {
-        ov.timeSignature = {
-          numerator: Math.max(1, Math.min(16, Math.round(Number(this.measTsNumEl.value) || 4))),
-          denominator: Number(this.measTsDenEl.value) as TimeSignatureDenominator,
-        };
-      }
-      this.updateMeasureOverride(this.selectedMeasureId, ov);
-    };
-    this.measTsOverrideEl.addEventListener("change", onMeasTsChange);
-    this.measTsNumEl.addEventListener("change", onMeasTsChange);
-    this.measTsDenEl.addEventListener("change", onMeasTsChange);
-
-    this.measSingleHitEl.addEventListener("change", () => {
-      if (!this.selectedMeasureId) return;
-      const ov = { ...(this.overrides[this.selectedMeasureId] ?? {}) };
-      ov.singleHitOnly = this.measSingleHitEl.checked ? true : undefined;
-      this.updateMeasureOverride(this.selectedMeasureId, ov);
-    });
-
-    this.btnMeasReset.addEventListener("click", () => {
-      if (!this.selectedMeasureId) return;
-      this.updateMeasureOverride(this.selectedMeasureId, null);
-    });
-
-    // Sound & Live Sample Rate
+    // Sound & Live Sample Rate (global)
     this.timbreEl.addEventListener("change", () => {
       this.mutateAudio((d) => {
         d.timbreOverride = this.timbreEl.value as TimbreSelection;
@@ -1741,7 +2367,6 @@ export class AudioPageController {
       this.mutateAudio((d) => {
         d.liveSampleRateMode = mode;
       }, false);
-      // Recreate AudioContext cleanly on next play or immediately if playing
       const wasPlaying = this.player.getState() === "playing";
       const curSec = this.player.getCurrentTimeSec();
       void this.player.disposeContext().then(() => {

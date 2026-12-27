@@ -378,5 +378,10 @@
   "audio.preset.pianoPopAcomp": "Bas — Acord",
   "audio.preset.pianoWaltz": "Vals (Bas — Înalte — Înalte)",
   "audio.preset.pianoRolling68": "Rulaj 6/8",
-  "audio.preset.pianoMarch24": "Marș / Polcă"
+  "audio.preset.pianoMarch24": "Marș / Polcă",
+  "audio.targetAll": "Toate ({count})",
+  "audio.targetCells": "{count} celule",
+  "audio.selectAll": "Toate",
+  "audio.mixed": "Mixt",
+  "audio.timelineSelHint": "Clic — măsură • Shift — interval • Ctrl — multiplu • Titlu — secțiune"
 }

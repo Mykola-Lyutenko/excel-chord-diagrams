@@ -142,14 +142,14 @@ Ekspòtasyon PDF entegre Excel la ak *Microsoft Print to PDF* re-konprese imaj s
 
 Onglè **Audio** dedye a jwe selil Excel ki seleksyone yo (toude dyagram konvèti yo ki itilize pozisyon ak akòdaj egzak ki anrejistre yo, ak tèks akò senp) epi li ekspòte fichye odyo totalman san entènèt ak zewo sèvè:
 
-- **1 selil = 1 mezi ak dewoulman fòm mizikal la**:
-  - Plizyè akò anndan yon selil separe mezi a egalego pa defo, oswa yo ka pèsonalize pou chak mezi (pa egz. `3 + 1` olye de `2 + 2`).
+- **1 selil = 1 mezi, estil pa selil ak dewoulman fòm mizikal la**:
+  - **Tenpo ak Mezi** ak **Stil Jwe** fonksyone menm jan ak fòmataj selil Excel: yo aplike sou tout seleksyon an, sou yon sèl selil oswa sou nenpòt gwoup mezi (nan Excel oswa nan liy tan an ak yon klik, `Shift`, `Ctrl`, oswa lè w klike sou tit yon seksyon), epi chak selil konsève pwòp BPM li, mezi li, divizyon dire akò li (`3 + 1`, elatriye) ak stil jwe li.
   - Dewoule otomatikman repetisyon yo (`|: ... :|`, `xN`), vòlta ki gen plizyè fen ak vòlta anbrike (`[1-2.]`, `[1.]`, `[2.] :|`, `[3.]`), `Segno`, `Coda`, `To Coda`, `D.S.` / `D.S. con rep.`, `D.C.` / `D.C. con rep.`, `Fine`, pòz (`N.C.`), ak repetisyon mezi simile (`%`).
   - Sipòte siyati tan reglab (`4/4`, `3/4`, `2/4`, `6/8`, `12/8`, `5/4`, `7/8`, pèsonalize), tanpo (`BPM`), metwonòm, ak souliyaj an dirèk mezi aktyèl la.
 - **Estil jwe enstriman ak kòd frete**:
   - **Strum** — prereglaj entegre ak editè griy etap (`↓`, `↓s`, `↑`, `✕`, `B`, bèbè).
   - **Fingerpicking** — editè matris wòl kòd yo (`1`, `2`, `3`, `B2`, `B`).
-  - **Single hit** oswa **Arpeggio** nan kòmansman chak akò (anwo / anba ak tan woulman reglab).
+  - **Frape** oswa **Apèj** — jwe yon fwa nan kòmansman akò a **oswa repete selon yon dire ritmik ki chwazi** (`1/1`, `1/2.`, `1/2`, `1/4.`, `1/4`, `1/8.`, `1/8`, `1/8T`, `1/16`), ak direksyon ak tan woulman reglabl.
 - **Estil jwe pyano**:
   - **Block chord**, **Arpeggio**, oswa **Broken chord** (editè matris vwa).
   - Chak mòd jwe swa **yon fwa nan kòmansman chak akò** oswa **repete selon yon dire ritmik ki chwazi** (wonn, blanch, nwa, kwoch, pwenté, ak triyolè).
@@ -190,8 +190,8 @@ npm run build:pages   # Bati pake estatik GitHub Pages + manifest.xml + version.
 2. Mete tag epi pouse pou bati epi atache `ExcelChordDiagrams-Setup-win.exe`, `ExcelChordDiagrams-Installer-macos.dmg`, `manifest.xml`, ak `SHA256SUMS.txt` sou **GitHub Releases**:
 
 ```bash
-git tag v1.3.1
-git push origin v1.3.1
+git tag v1.4.0
+git push origin v1.4.0
 ```
 
 ---

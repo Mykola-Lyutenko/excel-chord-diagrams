@@ -378,5 +378,10 @@
   "audio.preset.pianoPopAcomp": "جهير — تآلف",
   "audio.preset.pianoWaltz": "فالس (جهير — أعلى — أعلى)",
   "audio.preset.pianoRolling68": "متدحرج 6/8",
-  "audio.preset.pianoMarch24": "مارش / بولكا"
+  "audio.preset.pianoMarch24": "مارش / بولكا",
+  "audio.targetAll": "الكل ({count})",
+  "audio.targetCells": "{count} خلايا",
+  "audio.selectAll": "الكل",
+  "audio.mixed": "مختلط",
+  "audio.timelineSelHint": "نقر — مازورة • Shift — نطاق • Ctrl — متعدد • العنوان — قسم"
 }

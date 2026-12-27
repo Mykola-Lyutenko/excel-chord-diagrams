@@ -142,14 +142,14 @@ Tính năng xuất PDF tích hợp của Excel và *Microsoft Print to PDF* nén
 
 Tab **Audio** chuyên biệt phát các ô Excel đã chọn (cả biểu đồ đã chuyển đổi sử dụng đúng thế bấm và cách lên dây đã lưu, lẫn văn bản hợp âm thuần) và xuất tệp âm thanh hoàn toàn ngoại tuyến mà không cần backend:
 
-- **1 ô = 1 ô nhịp & triển khai cấu trúc bản nhạc**:
-  - Nhiều hợp âm trong một ô mặc định chia đều ô nhịp, hoặc có thể tùy chỉnh theo từng ô nhịp (ví dụ `3 + 1` thay cho `2 + 2`).
+- **1 ô = 1 ô nhịp, định dạng theo từng ô & triển khai cấu trúc bản nhạc**:
+  - **Nhịp độ & Số chỉ nhịp** và **Kiểu chơi** hoạt động giống như định dạng ô trong Excel: áp dụng cho toàn bộ vùng chọn, một ô đơn lẻ hoặc bất kỳ nhóm ô nhịp nào (trong Excel hoặc trên dòng thời gian bằng cách nhấp chuột, giữ `Shift`, `Ctrl` hay nhấp vào tiêu đề đoạn), và mỗi ô đều lưu riêng BPM, số chỉ nhịp, tỷ lệ chia thời lượng hợp âm (`3 + 1`, v.v.) và kiểu chơi của chính nó.
   - Tự động triển khai dấu lặp (`|: ... :|`, `xN`), khung volta nhiều lần kết và lồng nhau (`[1-2.]`, `[1.]`, `[2.] :|`, `[3.]`), `Segno`, `Coda`, `To Coda`, `D.S.` / `D.S. con rep.`, `D.C.` / `D.C. con rep.`, `Fine`, dấu nghỉ (`N.C.`) và dấu lặp ô nhịp simile (`%`).
   - Hỗ trợ tùy chỉnh nhịp (`4/4`, `3/4`, `2/4`, `6/8`, `12/8`, `5/4`, `7/8`, tùy chỉnh), tốc độ (`BPM`), máy đếm nhịp và đánh dấu trực tiếp ô nhịp đang phát.
 - **Kiểu chơi cho nhạc cụ có phím đàn**:
   - **Quạt chả (Strum)** — các mẫu có sẵn và trình chỉnh sửa lưới bước (`↓`, `↓s`, `↑`, `✕`, `B`, ngắt tiếng).
   - **Rải ngón (Fingerpicking)** — trình chỉnh sửa ma trận vai trò dây (`1`, `2`, `3`, `B2`, `B`).
-  - **Đánh đơn (Single hit)** hoặc **Rải (Arpeggio)** ở đầu mỗi hợp âm (lên / xuống với thời gian lướt dây tùy chỉnh).
+  - **Đánh đơn** hoặc **Rải hợp âm (Arpeggio)** — phát một lần ở đầu mỗi hợp âm **hoặc lặp lại theo trường độ tiết tấu đã chọn** (`1/1`, `1/2.`, `1/2`, `1/4.`, `1/4`, `1/8.`, `1/8`, `1/8T`, `1/16`), với hướng đánh và thời gian lướt dây tùy chỉnh.
 - **Kiểu chơi cho Piano**:
   - **Hợp âm khối (Block chord)**, **Rải (Arpeggio)** hoặc **Hợp âm tách nốt (Broken chord)** (trình chỉnh sửa ma trận bè).
   - Mỗi chế độ có thể phát **một lần ở đầu mỗi hợp âm** hoặc **lặp lại theo trường độ tiết tấu đã chọn** (tròn, trắng, đen, móc đơn, nốt chấm dôi và liên ba).
@@ -190,8 +190,8 @@ npm run build:pages   # Đóng gói tĩnh cho GitHub Pages + manifest.xml + vers
 2. Tạo tag và push để xây dựng và đính kèm `ExcelChordDiagrams-Setup-win.exe`, `ExcelChordDiagrams-Installer-macos.dmg`, `manifest.xml` và `SHA256SUMS.txt` vào **GitHub Releases**:
 
 ```bash
-git tag v1.3.1
-git push origin v1.3.1
+git tag v1.4.0
+git push origin v1.4.0
 ```
 
 ---

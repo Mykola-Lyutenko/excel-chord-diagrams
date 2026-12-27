@@ -142,14 +142,14 @@ Ugrađeni Excel izvoz u PDF i *Microsoft Print to PDF* ponovo kompresuju slike u
 
 Namjenska kartica **Audio** reproducira odabrane Excel ćelije (kako pretvorene dijagrame koristeći njihove tačno sačuvane hvatove i štim, tako i običan tekst akorda) i izvozi audio datoteke potpuno offline bez ikakvog servera:
 
-- **1 ćelija = 1 takt i razmotavanje muzičke forme**:
-  - Više akorda unutar jedne ćelije zadano dijele takt jednako, ili se mogu prilagoditi po taktu (npr. `3 + 1` umjesto `2 + 2`).
+- **1 ćelija = 1 takt, stilizovanje po ćeliji i razmotavanje muzičke forme**:
+  - **Tempo i mjera takta** i **Stil sviranja** ponašaju se kao formatiranje ćelija u Excelu: primjenjuju se na cijeli odabir, pojedinačnu ćeliju ili bilo koji podskup taktova (u Excelu ili na vremenskoj traci klikom, tipkama `Shift`, `Ctrl` ili klikom na naslov sekcije), pri čemu svaka ćelija zadržava vlastiti BPM, mjeru takta, podjelu trajanja akorda (`3 + 1` itd.) i stil sviranja.
   - Automatski razmotava reprize (`|: ... :|`, `xN`), višestruke završetke i ugniježđene volte (`[1-2.]`, `[1.]`, `[2.] :|`, `[3.]`), `Segno`, `Coda`, `To Coda`, `D.S.` / `D.S. con rep.`, `D.C.` / `D.C. con rep.`, `Fine`, pauze (`N.C.`) i oznake ponavljanja prethodnog takta (`%`).
   - Podržava podesive mjere (`4/4`, `3/4`, `2/4`, `6/8`, `12/8`, `5/4`, `7/8`, prilagođene), tempo (`BPM`), metronom i isticanje trenutnog takta uživo.
 - **Stilovi sviranja za žičane instrumente s pragovima**:
   - **Trzanje (Strum)** — ugrađeni šabloni i uređivač mreže koraka (`↓`, `↓s`, `↑`, `✕`, `B`, prigušenje).
   - **Fingerpicking** — matrični uređivač uloga žica (`1`, `2`, `3`, `B2`, `B`).
-  - **Jedan udar** ili **Arpeggio** na početku svakog akorda (naviše / naniže uz podesivo trajanje razlaganja).
+  - **Udarac** ili **Arpeđo** — jednom na početku akorda **ili se ponavlja u odabranom ritmičkom trajanju** (`1/1`, `1/2.`, `1/2`, `1/4.`, `1/4`, `1/8.`, `1/8`, `1/8T`, `1/16`), uz podesiv smjer i trajanje razlaganja.
 - **Stilovi sviranja za klavir**:
   - **Blok akord**, **Arpeggio** ili **Razloženi akord** (uređivač matrice glasova).
   - Svaki način svira ili **jednom na početku svakog akorda** ili se **ponavlja u odabranom ritmičkom trajanju** (cijela, polovina, četvrtina, osmina, punktirana i triolna trajanja).
@@ -190,8 +190,8 @@ npm run build:pages   # Izgradi statički GitHub Pages paket + manifest.xml + ve
 2. Kreirajte oznaku (tag) i pošaljite je da bi se izgradili i priložili `ExcelChordDiagrams-Setup-win.exe`, `ExcelChordDiagrams-Installer-macos.dmg`, `manifest.xml` i `SHA256SUMS.txt` na **GitHub Releases**:
 
 ```bash
-git tag v1.3.1
-git push origin v1.3.1
+git tag v1.4.0
+git push origin v1.4.0
 ```
 
 ---

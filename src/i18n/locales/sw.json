@@ -378,5 +378,10 @@
   "audio.preset.pianoPopAcomp": "Besi — Kodi",
   "audio.preset.pianoWaltz": "Waltz (Besi — Juu — Juu)",
   "audio.preset.pianoRolling68": "Mtiririko wa 6/8",
-  "audio.preset.pianoMarch24": "Machi / Polka"
+  "audio.preset.pianoMarch24": "Machi / Polka",
+  "audio.targetAll": "Zote ({count})",
+  "audio.targetCells": "seli {count}",
+  "audio.selectAll": "Zote",
+  "audio.mixed": "Mchanganyiko",
+  "audio.timelineSelHint": "Bofya — baa • Shift — masafa • Ctrl — nyingi • Kichwa — sehemu"
 }

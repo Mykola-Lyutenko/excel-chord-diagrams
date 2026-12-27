@@ -378,5 +378,10 @@
   "audio.preset.pianoPopAcomp": "ဘေ့စ် — ကော့ဒ်",
   "audio.preset.pianoWaltz": "ဝေါ့ဇ် (ဘေ့စ် — အပေါ် — အပေါ်)",
   "audio.preset.pianoRolling68": "6/8 လှိမ့်တီး",
-  "audio.preset.pianoMarch24": "ချီတက်တေး / ပိုလ်ကာ"
+  "audio.preset.pianoMarch24": "ချီတက်တေး / ပိုလ်ကာ",
+  "audio.targetAll": "အားလုံး ({count})",
+  "audio.targetCells": "{count} ဆဲလ်",
+  "audio.selectAll": "အားလုံး",
+  "audio.mixed": "ရောနှော",
+  "audio.timelineSelHint": "နှိပ် — ဘား • Shift — အပိုင်းအခြား • Ctrl — များစွာ • ခေါင်းစဉ် — အပိုင်း"
 }

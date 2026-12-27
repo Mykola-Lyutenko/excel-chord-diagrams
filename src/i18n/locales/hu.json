@@ -378,5 +378,10 @@
   "audio.preset.pianoPopAcomp": "Basszus — Akkord",
   "audio.preset.pianoWaltz": "Keringő (Basszus — Felső — Felső)",
   "audio.preset.pianoRolling68": "6/8-os gördülő",
-  "audio.preset.pianoMarch24": "Induló / Polka"
+  "audio.preset.pianoMarch24": "Induló / Polka",
+  "audio.targetAll": "Mind ({count})",
+  "audio.targetCells": "{count} cella",
+  "audio.selectAll": "Mind",
+  "audio.mixed": "Vegyes",
+  "audio.timelineSelHint": "Kattintás — ütem • Shift — tartomány • Ctrl — több • Cím — szakasz"
 }

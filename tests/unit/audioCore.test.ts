@@ -454,6 +454,112 @@ describe("Pattern Compiler — Fretted & Piano Modes", () => {
     expect(compiled.events.filter((e) => e.kind === "metronome" && e.measurePlayIndex === -1)).toHaveLength(4);
   });
 
+  it("supports fretted single_strum and opening_arpeggio repetition at chosen note durations", () => {
+    const measures = extractScoreFromTextGrid([["Am"]], makePluginSettings("guitar-6"));
+
+    // 1. Single strum: once vs repeat every 1/4 (4 strums in 4/4)
+    const sOnce = cloneAudioSettings({ bpm: 120 });
+    sOnce.fretted.mode = "single_strum";
+    sOnce.fretted.singleStrumRepeatMode = "once";
+    const cOnce = compileAudioScore(measures, sOnce);
+
+    const sRep = cloneAudioSettings({ bpm: 120 });
+    sRep.fretted.mode = "single_strum";
+    sRep.fretted.singleStrumRepeatMode = "repeat";
+    sRep.fretted.singleStrumRepeatDuration = "1/4";
+    const cRep = compileAudioScore(measures, sRep);
+
+    // Am has 5 sounding strings -> once = 5 notes, repeat 1/4 = 20 notes (4x)
+    expect(cOnce.events.length).toBe(5);
+    expect(cRep.events.length).toBe(20);
+
+    // 2. Arpeggio: once vs repeat every 1/2 (2 arpeggio rolls in 4/4)
+    const aOnce = cloneAudioSettings({ bpm: 120 });
+    aOnce.fretted.mode = "opening_arpeggio";
+    aOnce.fretted.arpeggioRepeatMode = "once";
+    aOnce.fretted.arpeggioDirection = "up";
+    aOnce.fretted.arpeggioStepMs = 60;
+    const caOnce = compileAudioScore(measures, aOnce);
+
+    const aRep = cloneAudioSettings({ bpm: 120 });
+    aRep.fretted.mode = "opening_arpeggio";
+    aRep.fretted.arpeggioRepeatMode = "repeat";
+    aRep.fretted.arpeggioRepeatDuration = "1/2";
+    aRep.fretted.arpeggioDirection = "up";
+    aRep.fretted.arpeggioStepMs = 60;
+    const caRep = compileAudioScore(measures, aRep);
+
+    expect(caOnce.events.length).toBe(5);
+    expect(caRep.events.length).toBe(10);
+    // Second roll begins around beat 3 (1.0s at 120 BPM)
+    expect(caRep.events[5].startSec).toBeCloseTo(1.0, 2);
+  });
+
+  it("supports per-cell tempo (BPM), time signature, chord durations, and independent playing styles across bars", async () => {
+    const { encodeScoreToMidi } = await import("../../src/audio");
+    const measures = extractScoreFromTextGrid(
+      [["Am", "G C", "F"]],
+      makePluginSettings("guitar-6")
+    );
+    const overrides: Record<string, MeasurePlaybackOverride> = {
+      // Bar 0: Fingerpicking at 60 BPM (4/4 = 4.0s)
+      [measures[0].id]: {
+        bpm: 60,
+        fretted: { mode: "fingerpick_pattern", activeFingerpickPatternId: "pick_44_eight" },
+      },
+      // Bar 1: Repeating 1/4 single strum at 120 BPM (4/4 = 2.0s) with 3+1 custom chord split
+      [measures[1].id]: {
+        bpm: 120,
+        durationMode: "custom",
+        chordBeats: [3, 1],
+        fretted: {
+          mode: "single_strum",
+          singleStrumRepeatMode: "repeat",
+          singleStrumRepeatDuration: "1/4",
+        },
+      },
+      // Bar 2: Single opening arpeggio at 120 BPM in 2/4 (= 1.0s)
+      [measures[2].id]: {
+        bpm: 120,
+        timeSignature: { numerator: 2, denominator: 4 },
+        fretted: { mode: "opening_arpeggio", arpeggioRepeatMode: "once", arpeggioStepMs: 50 },
+      },
+    };
+
+    const base = cloneAudioSettings({ bpm: 100 });
+    base.fretted.mode = "strum_pattern";
+    const compiled = compileAudioScore(measures, base, overrides);
+
+    // Exact per-bar cumulative seconds: 4.0s + 2.0s + 1.0s = 7.0s
+    expect(compiled.measures[0].startSec).toBeCloseTo(0.0, 4);
+    expect(compiled.measures[0].durationSec).toBeCloseTo(4.0, 4);
+    expect(compiled.measures[0].bpm).toBe(60);
+    expect(compiled.measures[1].startSec).toBeCloseTo(4.0, 4);
+    expect(compiled.measures[1].durationSec).toBeCloseTo(2.0, 4);
+    expect(compiled.measures[1].bpm).toBe(120);
+    expect(compiled.measures[2].startSec).toBeCloseTo(6.0, 4);
+    expect(compiled.measures[2].durationSec).toBeCloseTo(1.0, 4);
+    expect(compiled.totalDurationSec).toBeCloseTo(7.0, 4);
+
+    // Bar 0: fingerpick 8 notes; Bar 1: G (3 beats -> 3 strums) + C (1 beat -> 1 strum); Bar 2: arpeggio roll
+    const bar0Notes = compiled.events.filter((e) => e.measurePlayIndex === 0);
+    expect(bar0Notes.length).toBe(8);
+    const bar1Slot0 = compiled.events.filter((e) => e.measurePlayIndex === 1 && e.slotIndex === 0);
+    const bar1Slot1 = compiled.events.filter((e) => e.measurePlayIndex === 1 && e.slotIndex === 1);
+    expect(bar1Slot0.length).toBeGreaterThan(bar1Slot1.length * 2);
+    expect(bar1Slot1[0].startSec).toBeCloseTo(5.5, 1); // 4.0 + 3 beats at 120 BPM (1.5s) = 5.5s
+
+    // MIDI export emits multiple Set Tempo meta events (0xFF 0x51 0x03) for 60 BPM and 120 BPM
+    const midi = encodeScoreToMidi(compiled);
+    let tempoMetaCount = 0;
+    for (let i = 0; i < midi.length - 2; i++) {
+      if (midi[i] === 0xff && midi[i + 1] === 0x51 && midi[i + 2] === 0x03) {
+        tempoMetaCount++;
+      }
+    }
+    expect(tempoMetaCount).toBeGreaterThanOrEqual(2);
+  });
+
   it("ships valid built-in presets for strumming, fingerpicking, and piano broken chords", () => {
     expect(BUILTIN_STRUM_PATTERNS.length).toBeGreaterThanOrEqual(10);
     expect(BUILTIN_FINGERPICK_PATTERNS.length).toBeGreaterThanOrEqual(8);

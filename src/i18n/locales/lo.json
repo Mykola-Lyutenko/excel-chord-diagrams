@@ -378,5 +378,10 @@
   "audio.preset.pianoPopAcomp": "ເບສ — ຄອດ",
   "audio.preset.pianoWaltz": "ວອລຊ໌ (ເບສ — ສູງ — ສູງ)",
   "audio.preset.pianoRolling68": "6/8 ໄຫຼລື່ນ",
-  "audio.preset.pianoMarch24": "ມາຊ / ໂພລກາ"
+  "audio.preset.pianoMarch24": "ມາຊ / ໂພລກາ",
+  "audio.targetAll": "ທັງໝົດ ({count})",
+  "audio.targetCells": "{count} ເຊວ",
+  "audio.selectAll": "ທັງໝົດ",
+  "audio.mixed": "ປະສົມ",
+  "audio.timelineSelHint": "ຄລິກ — ຫ້ອງເພງ • Shift — ຊ່ວງ • Ctrl — ຫຼາຍອັນ • ຫົວຂໍ້ — ສ່ວນ"
 }

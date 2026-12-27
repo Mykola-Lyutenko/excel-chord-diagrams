@@ -142,14 +142,14 @@ Ekspor PDF bawaan Excel dan *Microsoft Print to PDF* mengompresi ulang gambar se
 
 Tab **Audio** khusus memutar sel Excel yang dipilih (baik diagram yang telah dikonversi dengan voicing dan stem tersimpan secara persis, maupun teks akor biasa) serta mengekspor berkas audio sepenuhnya secara offline tanpa backend:
 
-- **1 sel = 1 birama & penguraian bentuk musik**:
-  - Beberapa akor di dalam satu sel membagi birama secara merata secara bawaan, atau dapat disesuaikan per birama (mis. `3 + 1` alih-alih `2 + 2`).
+- **1 sel = 1 birama, gaya per sel & penguraian bentuk musik**:
+  - **Tempo & Tanda Birama** dan **Gaya Permainan** bekerja seperti pemformatan sel Excel: berlaku untuk seluruh pilihan, satu sel, atau subkumpulan birama mana pun (di Excel maupun di linimasa melalui klik, `Shift`, `Ctrl`, atau dengan mengeklik judul bagian), dan setiap sel menyimpan BPM, tanda birama, pembagian durasi akor (`3 + 1`, dll.), serta gaya permainannya sendiri.
   - Menguraikan pengulangan (`|: ... :|`, `xN`), volta multi-akhiran & bersarang (`[1-2.]`, `[1.]`, `[2.] :|`, `[3.]`), `Segno`, `Coda`, `To Coda`, `D.S.` / `D.S. con rep.`, `D.C.` / `D.C. con rep.`, `Fine`, jeda (`N.C.`), dan pengulangan birama simile (`%`) secara otomatis.
   - Mendukung tanda birama yang dapat dikonfigurasi (`4/4`, `3/4`, `2/4`, `6/8`, `12/8`, `5/4`, `7/8`, kustom), tempo (`BPM`), metronom, dan penyorotan birama aktif secara langsung.
 - **Gaya permainan instrumen berfret**:
   - **Strum** — preset bawaan dan editor kisi langkah (`↓`, `↓s`, `↑`, `✕`, `B`, mute).
   - **Fingerpicking** — editor matriks peran senar (`1`, `2`, `3`, `B2`, `B`).
-  - **Single hit** atau **Arpeggio** di awal setiap akor (naik / turun dengan waktu petikan beruntun yang dapat diatur).
+  - **Pukul** atau **Arpeggio** — dimainkan sekali di awal akor **atau berulang pada durasi ritmis pilihan** (`1/1`, `1/2.`, `1/2`, `1/4.`, `1/4`, `1/8.`, `1/8`, `1/8T`, `1/16`), dengan arah dan waktu petikan beruntun yang dapat diatur.
 - **Gaya permainan piano**:
   - **Block chord**, **Arpeggio**, atau **Broken chord** (editor matriks suara).
   - Setiap mode dimainkan baik **sekali di awal setiap akor** maupun **berulang pada durasi ritmis pilihan** (penuh, setengah, seperempat, seperdelapan, bertitik, dan triplet).
@@ -190,8 +190,8 @@ npm run build:pages   # Bangun bundel statis GitHub Pages + manifest.xml + versi
 2. Buat tag dan push untuk membangun serta melampirkan `ExcelChordDiagrams-Setup-win.exe`, `ExcelChordDiagrams-Installer-macos.dmg`, `manifest.xml`, dan `SHA256SUMS.txt` ke **GitHub Releases**:
 
 ```bash
-git tag v1.3.1
-git push origin v1.3.1
+git tag v1.4.0
+git push origin v1.4.0
 ```
 
 ---

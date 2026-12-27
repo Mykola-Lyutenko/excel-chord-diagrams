@@ -142,14 +142,14 @@ Exportul PDF integrat al Excel și *Microsoft Print to PDF* recomprimă imaginil
 
 Fila dedicată **Audio** redă celulele Excel selectate (atât diagramele convertite, folosind exact pozițiile și acordajul lor salvate, cât și textul simplu de acorduri) și exportă fișiere audio complet offline, fără niciun server:
 
-- **1 celulă = 1 măsură și desfășurarea formei muzicale**:
-  - Mai multe acorduri dintr-o celulă împart măsura în mod egal în mod implicit sau pot fi personalizate per măsură (de ex. `3 + 1` în loc de `2 + 2`).
+- **1 celulă = 1 măsură, stilizare per celulă și desfășurarea formei muzicale**:
+  - **Tempo și măsură** și **Stil de interpretare** se comportă ca formatarea celulelor din Excel: se aplică întregii selecții, unei singure celule sau oricărui subset de măsuri (în Excel sau în cronologie prin clic, `Shift`, `Ctrl` sau clic pe titlul unei secțiuni), iar fiecare celulă își păstrează propriul BPM, măsura, împărțirea duratei acordurilor (`3 + 1` etc.) și stilul de interpretare.
   - Desfășoară automat repetițiile (`|: ... :|`, `xN`), voltele multiple și imbricate (`[1-2.]`, `[1.]`, `[2.] :|`, `[3.]`), `Segno`, `Coda`, `To Coda`, `D.S.` / `D.S. con rep.`, `D.C.` / `D.C. con rep.`, `Fine`, pauzele (`N.C.`) și repetările de măsură simile (`%`).
   - Acceptă măsuri configurabile (`4/4`, `3/4`, `2/4`, `6/8`, `12/8`, `5/4`, `7/8`, personalizat), tempo (`BPM`), metronom și evidențierea live a măsurii curente.
 - **Stiluri de interpretare pentru instrumente cu taste**:
   - **Bătaie (Strum)** — presetări integrate și editor cu grilă de pași (`↓`, `↓s`, `↑`, `✕`, `B`, estompare).
   - **Ciupit (Fingerpicking)** — editor matriceal pe roluri ale corzilor (`1`, `2`, `3`, `B2`, `B`).
-  - **Lovitură unică** sau **Arpegiu** la începutul fiecărui acord (ascendent / descendent cu timp de rulare configurabil).
+  - **Lovitură** sau **Arpegiu** — cântă fie o singură dată la începutul acordului, **fie se repetă la durata ritmică aleasă** (`1/1`, `1/2.`, `1/2`, `1/4.`, `1/4`, `1/8.`, `1/8`, `1/8T`, `1/16`), cu direcție și timp de rulare configurabile.
 - **Stiluri de interpretare la pian**:
   - **Acord bloc**, **Arpegiu** sau **Acord spart** (editor matriceal de voci).
   - Fiecare mod cântă fie **o singură dată la începutul fiecărui acord**, fie **se repetă la durata ritmică aleasă** (notă întreagă, doime, pătrime, optime, durate cu punct și trioleți).
@@ -190,8 +190,8 @@ npm run build:pages   # Construiește pachetul static GitHub Pages + manifest.xm
 2. Creați și trimiteți un tag pentru a construi și atașa `ExcelChordDiagrams-Setup-win.exe`, `ExcelChordDiagrams-Installer-macos.dmg`, `manifest.xml` și `SHA256SUMS.txt` în **GitHub Releases**:
 
 ```bash
-git tag v1.3.1
-git push origin v1.3.1
+git tag v1.4.0
+git push origin v1.4.0
 ```
 
 ---

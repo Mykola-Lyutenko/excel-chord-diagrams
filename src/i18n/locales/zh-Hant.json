@@ -378,5 +378,10 @@
   "audio.preset.pianoPopAcomp": "低音 — 和弦",
   "audio.preset.pianoWaltz": "華爾滋（低音 — 高音 — 高音）",
   "audio.preset.pianoRolling68": "6/8 滾奏",
-  "audio.preset.pianoMarch24": "進行曲 / 波爾卡"
+  "audio.preset.pianoMarch24": "進行曲 / 波爾卡",
+  "audio.targetAll": "全部 ({count})",
+  "audio.targetCells": "{count} 個儲存格",
+  "audio.selectAll": "全部",
+  "audio.mixed": "混合",
+  "audio.timelineSelHint": "點擊 — 小節 • Shift — 範圍 • Ctrl — 多選 • 標題 — 段落"
 }

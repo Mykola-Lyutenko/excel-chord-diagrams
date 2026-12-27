@@ -378,5 +378,10 @@
   "audio.preset.pianoPopAcomp": "ਬੇਸ — ਕੋਰਡ",
   "audio.preset.pianoWaltz": "ਵਾਲਟਜ਼ (ਬੇਸ — ਸਿਖਰ — ਸਿਖਰ)",
   "audio.preset.pianoRolling68": "6/8 ਰੋਲਿੰਗ",
-  "audio.preset.pianoMarch24": "ਮਾਰਚ / ਪੋਲਕਾ"
+  "audio.preset.pianoMarch24": "ਮਾਰਚ / ਪੋਲਕਾ",
+  "audio.targetAll": "ਸਭ ({count})",
+  "audio.targetCells": "{count} ਸੈੱਲ",
+  "audio.selectAll": "ਸਭ",
+  "audio.mixed": "ਮਿਸ਼ਰਤ",
+  "audio.timelineSelHint": "ਕਲਿੱਕ — ਬਾਰ • Shift — ਸੀਮਾ • Ctrl — ਕਈ • ਸਿਰਲੇਖ — ਭਾਗ"
 }

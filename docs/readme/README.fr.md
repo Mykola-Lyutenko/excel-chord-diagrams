@@ -142,14 +142,14 @@ Le **Studio PDF vectoriel** génère des **PDF 100 % vectoriels** directement à
 
 L'onglet dédié **Audio** lit les cellules Excel sélectionnées (à la fois les diagrammes convertis avec leurs voicings et accordage exacts, et le texte brut d'accords) et exporte les fichiers audio entièrement hors ligne, sans serveur :
 
-- **1 cellule = 1 mesure et déroulement de la forme musicale** :
-  - Plusieurs accords dans une même cellule divisent la mesure à parts égales par défaut, ou peuvent être personnalisés par mesure (ex. `3 + 1` au lieu de `2 + 2`).
+- **1 cellule = 1 mesure, style par cellule et déroulement de la forme musicale** :
+  - **Tempo et signature rythmique** et **Style de jeu** fonctionnent comme la mise en forme des cellules dans Excel : ils s'appliquent à toute la sélection, à une seule cellule ou à n'importe quel sous-ensemble de mesures (dans Excel ou dans la ligne temporelle par clic, `Shift`, `Ctrl` ou en cliquant sur l'en-tête d'une section), chaque cellule conservant son propre BPM, sa signature rythmique, sa répartition des durées d'accords (`3 + 1`, etc.) et son style de jeu.
   - Déroule automatiquement les reprises (`|: ... :|`, `xN`), les voltes multiples et imbriquées (`[1-2.]`, `[1.]`, `[2.] :|`, `[3.]`), `Segno`, `Coda`, `To Coda`, `D.S.` / `D.S. con rep.`, `D.C.` / `D.C. con rep.`, `Fine`, les silences (`N.C.`) et les répétitions de mesure simile (`%`).
   - Prend en charge les signatures rythmiques configurables (`4/4`, `3/4`, `2/4`, `6/8`, `12/8`, `5/4`, `7/8`, personnalisée), le tempo (`BPM`), le métronome et la mise en évidence en direct de la mesure en cours.
 - **Styles de jeu pour instruments frettés** :
   - **Strum (rythmique)** — préréglages intégrés et éditeur de grille pas à pas (`↓`, `↓s`, `↑`, `✕`, `B`, étouffé).
   - **Fingerpicking (jeu aux doigts)** — éditeur matriciel par rôle de corde (`1`, `2`, `3`, `B2`, `B`).
-  - **Attaque simple** ou **Arpège** au début de chaque accord (montant / descendant avec minutage d'égrènement configurable).
+  - **Attaque** ou **Arpège** — une fois au début de l'accord **ou en boucle selon la durée rythmique choisie** (`1/1`, `1/2.`, `1/2`, `1/4.`, `1/4`, `1/8.`, `1/8`, `1/8T`, `1/16`), avec direction et minutage d'égrènement configurables.
 - **Styles de jeu au piano** :
   - **Accord plaqué**, **Arpège** ou **Accord brisé** (éditeur de matrice de voix).
   - Chaque mode joue soit **une fois au début de chaque accord**, soit **en boucle selon la durée rythmique choisie** (ronde, blanche, noire, croche, durées pointées et triolets).
@@ -190,8 +190,8 @@ npm run build:pages   # Construire le bundle statique GitHub Pages + manifest.xm
 2. Créez et poussez un tag pour compiler et joindre `ExcelChordDiagrams-Setup-win.exe`, `ExcelChordDiagrams-Installer-macos.dmg`, `manifest.xml` et `SHA256SUMS.txt` à **GitHub Releases** :
 
 ```bash
-git tag v1.3.1
-git push origin v1.3.1
+git tag v1.4.0
+git push origin v1.4.0
 ```
 
 ---

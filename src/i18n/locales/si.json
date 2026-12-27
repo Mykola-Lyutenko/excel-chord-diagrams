@@ -378,5 +378,10 @@
   "audio.preset.pianoPopAcomp": "බේස් — කෝඩ්",
   "audio.preset.pianoWaltz": "වෝල්ට්ස් (බේස් — ඉහළ — ඉහළ)",
   "audio.preset.pianoRolling68": "6/8 රෝලිං",
-  "audio.preset.pianoMarch24": "මාර්ච් / පොල්කා"
+  "audio.preset.pianoMarch24": "මාර්ච් / පොල්කා",
+  "audio.targetAll": "සියල්ල ({count})",
+  "audio.targetCells": "සෛල {count}",
+  "audio.selectAll": "සියල්ල",
+  "audio.mixed": "මිශ්‍ර",
+  "audio.timelineSelHint": "ක්ලික් — බාර් • Shift — පරාසය • Ctrl — බහු • මාතෘකාව — කොටස"
 }

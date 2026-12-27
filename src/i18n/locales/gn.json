@@ -378,5 +378,10 @@
   "audio.preset.pianoPopAcomp": "Báho — Akórde",
   "audio.preset.pianoWaltz": "Válse (Báho — Yvate — Yvate)",
   "audio.preset.pianoRolling68": "6/8 Jere",
-  "audio.preset.pianoMarch24": "Márcha / Pólka"
+  "audio.preset.pianoMarch24": "Márcha / Pólka",
+  "audio.targetAll": "Opavave ({count})",
+  "audio.targetCells": "{count} koty'i",
+  "audio.selectAll": "Opavave",
+  "audio.mixed": "Jehe'a",
+  "audio.timelineSelHint": "Klik — takt • Shift — pa'ũ • Ctrl — heta • Téra — vore"
 }

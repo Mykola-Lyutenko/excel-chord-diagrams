@@ -378,5 +378,10 @@
   "audio.preset.pianoPopAcomp": "Bas — Akord",
   "audio.preset.pianoWaltz": "Valcer (Bas — Gornji — Gornji)",
   "audio.preset.pianoRolling68": "6/8 valoviti",
-  "audio.preset.pianoMarch24": "Marš / Polka"
+  "audio.preset.pianoMarch24": "Marš / Polka",
+  "audio.targetAll": "Све ({count})",
+  "audio.targetCells": "{count} ћел.",
+  "audio.selectAll": "Све",
+  "audio.mixed": "Различито",
+  "audio.timelineSelHint": "Клик — такт • Shift — опсег • Ctrl — више • Наслов — секција"
 }

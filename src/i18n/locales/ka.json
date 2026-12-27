@@ -378,5 +378,10 @@
   "audio.preset.pianoPopAcomp": "ბანი — აკორდი",
   "audio.preset.pianoWaltz": "ვალსი (ბანი — ზედა — ზედა)",
   "audio.preset.pianoRolling68": "6/8 ტალღოვანი",
-  "audio.preset.pianoMarch24": "მარში / პოლკა"
+  "audio.preset.pianoMarch24": "მარში / პოლკა",
+  "audio.targetAll": "ყველა ({count})",
+  "audio.targetCells": "{count} უჯრ.",
+  "audio.selectAll": "ყველა",
+  "audio.mixed": "შერეული",
+  "audio.timelineSelHint": "დაწკაპუნება — ტაქტი • Shift — დიაპაზონი • Ctrl — რამდენიმე • სათაური — სექცია"
 }

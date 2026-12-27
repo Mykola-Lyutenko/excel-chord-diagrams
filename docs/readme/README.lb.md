@@ -142,14 +142,14 @@ De **Vektor-PDF-Studio** generéiert **100% Vektor-PDFen** direkt aus SVG-Primit
 
 Den eegenen **Audio**-Tab spillt gewielt Excel-Zellen of (souwuel ëmgewandelt Diagrammer mat hire genee gespäicherte Grëffer a Stëmmung wéi och normalen Akkordtext) an exportéiert Audiodateie komplett offline ouni Backend:
 
-- **1 Zell = 1 Takt & Opléise vun der musikalescher Form**:
-  - Méi Akkorder an enger Zell deelen den Takt standardméisseg gläichméisseg op oder kënne pro Takt ugepasst ginn (z. B. `3 + 1` amplaz `2 + 2`).
+- **1 Zell = 1 Takt, Astellungen pro Zell & Opléise vun der musikalescher Form**:
+  - **Tempo & Taktart** a **Spillstil** funktionéiere wéi d'Zellformatéierung an Excel: Si gëlle fir déi ganz Auswiel, eng eenzel Zell oder e beliebegen Deelberäich vun Takten (an Excel oder an der Timeline iwwer Klick, `Shift`, `Ctrl` oder Klick op eng Sektiounsiwwerschrëft), a jiddwer Zell behält hiren eegene BPM, hir Taktart, hir Akkorddauer-Opdeelung (`3 + 1`, asw.) an hire Spillstil.
   - Léist automatesch Widderhuelungen (`|: ... :|`, `xN`), Volte mat méi Schlëss a verschachtelt Volten (`[1-2.]`, `[1.]`, `[2.] :|`, `[3.]`), `Segno`, `Coda`, `To Coda`, `D.S.` / `D.S. con rep.`, `D.C.` / `D.C. con rep.`, `Fine`, Pausen (`N.C.`) a Simile-Taktwidderhuelungen (`%`) op.
   - Ënnerstëtzt konfiguréierbar Taktarten (`4/4`, `3/4`, `2/4`, `6/8`, `12/8`, `5/4`, `7/8`, eege), Tempo (`BPM`), Metronom a Live-Markéierung vum aktuellen Takt.
 - **Spillstiler fir Säiteninstrumenter**:
   - **Schlagbegleedung** — agebaut Virstellungen a Schrëtt-Raster-Editor (`↓`, `↓s`, `↑`, `✕`, `B`, Dämpfung).
   - **Fingerpicking** — Säiterollen-Matrix-Editor (`1`, `2`, `3`, `B2`, `B`).
-  - **Eenzelschlag** oder **Arpeggio** um Ufank vun all Akkord (erop / erof mat konfiguréierbarem Roll-Timing).
+  - **Schlag** oder **Arpeggio** — spillt eemol um Ufank vum Akkord **oder widderhëlt sech mat enger gewielter rhythmescher Dauer** (`1/1`, `1/2.`, `1/2`, `1/4.`, `1/4`, `1/8.`, `1/8`, `1/8T`, `1/16`), mat konfiguréierbarer Richtung a Roll-Timing.
 - **Piano-Spillstiler**:
   - **Blockakkord**, **Arpeggio** oder **Gebrachenen Akkord** (Stëmm-Matrix-Editor).
   - All Modus spillt entweder **eemol um Ufank vun all Akkord** oder **widderhëlt sech mat enger gewielter rhythmescher Dauer** (Ganz-, Hallef-, Véirel-, Aachtel-, punktéiert an Triolen-Noutendauer).
@@ -190,8 +190,8 @@ npm run build:pages   # Statesche GitHub Pages Bundle + manifest.xml + version.j
 2. Taggen a pushen, fir `ExcelChordDiagrams-Setup-win.exe`, `ExcelChordDiagrams-Installer-macos.dmg`, `manifest.xml` a `SHA256SUMS.txt` ze bauen an un **GitHub Releases** unzehänken:
 
 ```bash
-git tag v1.3.1
-git push origin v1.3.1
+git tag v1.4.0
+git push origin v1.4.0
 ```
 
 ---

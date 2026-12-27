@@ -142,14 +142,14 @@ Eksporti i integruar PDF i Excel dhe *Microsoft Print to PDF* rikompresojnë ima
 
 Skeda e dedikuar **Audio** luan qelizat e zgjedhura të Excel (si diagramet e konvertuara me pozicionet dhe akordimin e tyre të saktë të ruajtur, ashtu edhe tekstin e thjeshtë të akordeve) dhe eksporton skedarë audio plotësisht offline pa asnjë server:
 
-- **1 qelizë = 1 masë dhe shpalosja e formës muzikore**:
-  - Disa akorde brenda një qelize e ndajnë masën në mënyrë të barabartë si parazgjedhje, ose mund të personalizohen për çdo masë (p.sh. `3 + 1` në vend të `2 + 2`).
+- **1 qelizë = 1 masë, stilizim për qelizë dhe shpalosja e formës muzikore**:
+  - **Tempo & Masa muzikore** dhe **Stili i luajtjes** sillen si formatimi i qelizave në Excel: zbatohen për të gjithë përzgjedhjen, një qelizë të vetme ose çdo nëngrup masash (në Excel ose në vijën kohore me klikim, `Shift`, `Ctrl` ose duke klikuar titullin e një seksioni), dhe çdo qelizë ruan BPM-në e vet, masën muzikore, ndarjen e kohëzgjatjes së akordeve (`3 + 1` etj.) dhe stilin e luajtjes.
   - Shpalos automatikisht përsëritjet (`|: ... :|`, `xN`), voltat me shumë funde dhe të ndërthurura (`[1-2.]`, `[1.]`, `[2.] :|`, `[3.]`), `Segno`, `Coda`, `To Coda`, `D.S.` / `D.S. con rep.`, `D.C.` / `D.C. con rep.`, `Fine`, pushimet (`N.C.`) dhe përsëritjet e masës (`%`).
   - Mbështet masa kohore të konfigurueshme (`4/4`, `3/4`, `2/4`, `6/8`, `12/8`, `5/4`, `7/8`, të personalizuara), tempo (`BPM`), metronom dhe theksim në kohë reale të masës aktuale.
 - **Stilet e luajtjes për instrumentet me tela**:
   - **Strum** — parazgjedhje të integruara dhe editor me rrjetë hapash (`↓`, `↓s`, `↑`, `✕`, `B`, shuarje).
   - **Fingerpicking** — editor me matricë të roleve të telave (`1`, `2`, `3`, `B2`, `B`).
-  - **Goditje e vetme** ose **Arpeggio** në fillim të çdo akordi (lart / poshtë me kohë të konfigurueshme rrotullimi).
+  - **Goditje** ose **Arpeggio** — luhet ose një herë në fillim të akordit, **ose përsëritet me një kohëzgjatje ritmike të zgjedhur** (`1/1`, `1/2.`, `1/2`, `1/4.`, `1/4`, `1/8.`, `1/8`, `1/8T`, `1/16`), me drejtim dhe kohë rrotullimi të konfigurueshme.
 - **Stilet e luajtjes së pianos**:
   - **Akord i plotë (Block chord)**, **Arpeggio** ose **Akord i thyer (Broken chord)** (editor me matricë zërash).
   - Çdo modalitet luhet ose **një herë në fillim të çdo akordi** ose **përsëritet me një kohëzgjatje ritmike të zgjedhur** (notë e plotë, gjysmë, katërshe, tetëshe, me pikë dhe triole).
@@ -190,8 +190,8 @@ npm run build:pages   # Ndërto paketën statike GitHub Pages + manifest.xml + v
 2. Krijoni etiketën (tag) dhe shtyjeni për të ndërtuar dhe bashkëngjitur `ExcelChordDiagrams-Setup-win.exe`, `ExcelChordDiagrams-Installer-macos.dmg`, `manifest.xml` dhe `SHA256SUMS.txt` në **GitHub Releases**:
 
 ```bash
-git tag v1.3.1
-git push origin v1.3.1
+git tag v1.4.0
+git push origin v1.4.0
 ```
 
 ---
