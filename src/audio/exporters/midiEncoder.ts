@@ -122,6 +122,15 @@ export function encodeScoreToMidi(score: CompiledAudioScore): Uint8Array {
 
   let lastTsSig = "";
   let lastTempoSig = `${score.bpm}:${score.tempoUnit}`;
+  if (score.countInTicks > 0 && score.measures.length > 0) {
+    const firstTs = score.measures[0].timeSignature;
+    conductor.push({
+      tick: 0,
+      priority: 2,
+      bytes: makeTimeSigMeta(firstTs),
+    });
+    lastTsSig = `${firstTs.numerator}/${firstTs.denominator}`;
+  }
   for (const exp of score.measures) {
     const tSig = `${exp.bpm}:${exp.tempoUnit}`;
     if (tSig !== lastTempoSig) {

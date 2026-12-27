@@ -82,6 +82,9 @@ export class SampleBankLoader {
     BaseAudioContext,
     Map<string, LoadedSampleBank>
   >();
+  /** Lightweight 1-frame OfflineAudioContext decoder + decoded cache keyed by sample rate (for instant repeat exports) */
+  private readonly decodeCtxByRate = new Map<number, BaseAudioContext>();
+  private readonly decodedByRate = new Map<number, Map<string, LoadedSampleBank>>();
 
   async loadRawBank(
     bankId: SampleBankId | "perc-chuck",
@@ -169,6 +172,75 @@ export class SampleBankLoader {
         result.set(bankId, loadedBank);
       } catch {
         // Offline or network error -> omit bank so WebAudioSampler seamlessly falls back to local synth
+      }
+    }
+
+    return result;
+  }
+
+  /**
+   * Loads & decodes the requested sample banks at `sampleRate` using a cached 1-frame
+   * `OfflineAudioContext` decoder, reusing decoded `AudioBuffer`s across repeated exports.
+   * Returns an empty map gracefully when `OfflineAudioContext` is unavailable (e.g. headless Node tests).
+   */
+  async loadBanksForSampleRate(
+    sampleRate: number,
+    bankIds: Array<SampleBankId | "perc-chuck">,
+    onProgress?: (p: SampleLoadProgress) => void
+  ): Promise<Map<string, LoadedSampleBank>> {
+    const OfflineCtxCtor =
+      typeof window !== "undefined"
+        ? (window.OfflineAudioContext ||
+            (window as unknown as { webkitOfflineAudioContext?: typeof OfflineAudioContext })
+              .webkitOfflineAudioContext)
+        : undefined;
+
+    if (!OfflineCtxCtor) {
+      return new Map();
+    }
+
+    let rateCache = this.decodedByRate.get(sampleRate);
+    if (!rateCache) {
+      rateCache = new Map();
+      this.decodedByRate.set(sampleRate, rateCache);
+    }
+
+    let decodeCtx = this.decodeCtxByRate.get(sampleRate);
+    if (!decodeCtx) {
+      decodeCtx = new OfflineCtxCtor(2, 1, sampleRate);
+      this.decodeCtxByRate.set(sampleRate, decodeCtx);
+    }
+
+    const uniqueIds = Array.from(new Set(bankIds));
+    const result = new Map<string, LoadedSampleBank>();
+
+    for (const bankId of uniqueIds) {
+      const cached = rateCache.get(bankId);
+      if (cached) {
+        result.set(bankId, cached);
+        continue;
+      }
+
+      try {
+        const raw = await this.loadRawBank(bankId, onProgress);
+        const buffers = new Map<string, AudioBuffer>();
+        const entries = Array.from(raw.rawFiles.entries());
+
+        await runConcurrencyPool(entries, 6, async ([file, arrayBuf]) => {
+          const copy = arrayBuf.slice(0);
+          const decoded = await decodeCtx!.decodeAudioData(copy);
+          buffers.set(file, decoded);
+        });
+
+        const loadedBank: LoadedSampleBank = {
+          id: bankId,
+          manifest: raw.manifest,
+          buffers,
+        };
+        rateCache.set(bankId, loadedBank);
+        result.set(bankId, loadedBank);
+      } catch {
+        // Offline or decode failure -> omit bank so renderer falls back to local synth cleanly
       }
     }
 

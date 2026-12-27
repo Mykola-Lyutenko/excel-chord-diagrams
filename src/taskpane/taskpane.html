@@ -853,6 +853,20 @@
           <span data-i18n="audio.exportMetronome">Включити метроном у файл</span>
         </label>
 
+        <label class="check-row">
+          <input id="aud-exp-countin" type="checkbox" />
+          <span data-i18n="audio.exportCountIn">Включити відлік 1 такт перед стартом</span>
+        </label>
+
+        <div class="export-filename-col">
+          <label class="inline-label" for="aud-exp-filename" data-i18n="audio.exportFileName">Назва файлу</label>
+          <div class="export-filename-row">
+            <input id="aud-exp-filename" class="export-filename-input" type="text" maxlength="120" spellcheck="false" />
+            <span id="aud-exp-ext" class="export-ext-badge">.wav</span>
+            <button id="aud-exp-filename-reset" class="btn btn-mini hidden" type="button" data-i18n-title="audio.exportFileNameReset">↺</button>
+          </div>
+        </div>
+
         <button id="aud-btn-export" class="btn btn-primary btn-export-audio" type="button">
           ⬇ <span data-i18n="audio.btnExport">Створити аудіофайл</span>
         </button>

@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
+  buildDefaultAudioBaseName,
   clampSampleRateForFormat,
   compileAudioScore,
   createConfiguredAudioContext,
@@ -10,13 +11,19 @@ import {
   encodeStereoMp3,
   encodeStereoWav,
   extractScoreFromTextGrid,
+  extractWorkbookBaseName,
   normalizeStereoPeak,
   pickSampleForNote,
   PPQN,
+  promptAudioSaveHandle,
+  renderScoreToStereoPcm,
   SAMPLE_BANK_CATALOG,
+  SampleBankLoader,
+  sanitizeAudioFileName,
   synthesizeFallbackPercPcm,
   synthesizeFallbackPianoPcm,
   synthesizeFallbackPluckPcm,
+  writeAudioToHandleOrDownload,
   type AudioContextConstructorLike,
   type SampleBankManifest,
 } from "../../src/audio";
@@ -238,5 +245,142 @@ describe("Audio Exporters (WAV 16/24-bit, MP3, MIDI) & Fallback Synth", () => {
     const loudR = new Float32Array([0.2, -0.4, 0.9]);
     normalizeStereoPeak(loudL, loudR, 0.891);
     expect(Math.max(...Array.from(loudL).map(Math.abs))).toBeCloseTo(0.891, 3);
+  });
+
+  it("renders stereo PCM directly in O(N) Float32 mixer and includes audible 1-bar count-in when enabled", async () => {
+    const pluginSettings = {
+      ...DEFAULT_PLUGIN_SETTINGS,
+      instrument: getDefaultInstrumentConfig("guitar-6"),
+    };
+    const measures = extractScoreFromTextGrid([["G", "D"]], pluginSettings);
+    const audioSettings = JSON.parse(JSON.stringify(DEFAULT_AUDIO_PLAYBACK_SETTINGS));
+    audioSettings.bpm = 120; // 1 bar (4/4) = exactly 2.0 seconds
+    audioSettings.export.format = "wav";
+    audioSettings.export.sampleRate = 22050;
+
+    const scoreNoCountIn = compileAudioScore(measures, audioSettings, {}, {
+      includeMetronome: false,
+      includeCountIn: false,
+    });
+    const scoreWithCountIn = compileAudioScore(measures, audioSettings, {}, {
+      includeMetronome: false,
+      includeCountIn: true,
+    });
+
+    expect(scoreWithCountIn.countInSec).toBeCloseTo(2.0, 4);
+    expect(scoreWithCountIn.totalDurationSec - scoreNoCountIn.totalDurationSec).toBeCloseTo(2.0, 4);
+
+    const loader = new SampleBankLoader();
+    const progress: number[] = [];
+    const pcmNo = await renderScoreToStereoPcm(scoreNoCountIn, audioSettings, loader);
+    const pcmYes = await renderScoreToStereoPcm(
+      scoreWithCountIn,
+      audioSettings,
+      loader,
+      undefined,
+      (f) => progress.push(f)
+    );
+
+    expect(pcmYes.durationSec - pcmNo.durationSec).toBeGreaterThan(1.7);
+    expect(progress[0]).toBe(0);
+    expect(progress[progress.length - 1]).toBe(1);
+
+    // Verify audible metronome click energy exists inside the count-in window [0.0..1.9s]
+    const countInFrames = Math.floor(1.9 * pcmYes.sampleRate);
+    let countInPeak = 0;
+    for (let i = 0; i < countInFrames; i++) {
+      const a = Math.max(Math.abs(pcmYes.left[i]), Math.abs(pcmYes.right[i]));
+      if (a > countInPeak) countInPeak = a;
+    }
+    expect(countInPeak).toBeGreaterThan(0.05);
+
+    // Verify MIDI with count-in emits time signature at tick 0 and percussion clicks
+    const midWithCountIn = encodeScoreToMidi(scoreWithCountIn);
+    expect(String.fromCharCode(midWithCountIn[0], midWithCountIn[1], midWithCountIn[2], midWithCountIn[3])).toBe("MThd");
+    const view = new DataView(midWithCountIn.buffer, midWithCountIn.byteOffset, midWithCountIn.byteLength);
+    expect(view.getUint16(10, false)).toBe(3); // Conductor + Guitar + Percussion (count-in clicks!)
+  });
+
+  it("extracts Excel workbook name, builds clean automatic audio filenames, and opens Save-As picker upfront", async () => {
+    expect(extractWorkbookBaseName("Above All акорди.xlsx", undefined)).toBe("Above All акорди");
+    expect(
+      extractWorkbookBaseName("", "D:\\Mykol\\Downloads\\Above All акорди.xlsx")
+    ).toBe("Above All акорди");
+    expect(
+      extractWorkbookBaseName(
+        "",
+        "https://contoso.sharepoint.com/docs/Above%20All%20%D0%B0%D0%BA%D0%BE%D1%80%D0%B4%D0%B8.xlsx?web=1"
+      )
+    ).toBe("Above All акорди");
+
+    // Single-sheet workbook with generic Sheet1/Аркуш1 -> clean workbook name
+    expect(buildDefaultAudioBaseName("Above All акорди", "Аркуш1", 1)).toBe("Above All акорди");
+    expect(buildDefaultAudioBaseName("Above All акорди", "Sheet1", 1)).toBe("Above All акорди");
+    // Custom sheet name or multi-sheet workbook -> "Workbook - Sheet"
+    expect(buildDefaultAudioBaseName("Above All акорди", "Приспів", 1)).toBe(
+      "Above All акорди - Приспів"
+    );
+    expect(buildDefaultAudioBaseName("Above All акорди", "Аркуш1", 2)).toBe(
+      "Above All акорди - Аркуш1"
+    );
+
+    // Preserves clean readable spaces, strips forbidden chars
+    expect(sanitizeAudioFileName("Above All: акорди?", "mp3")).toBe("Above All акорди.mp3");
+    expect(sanitizeAudioFileName("My Song.mp3", "wav")).toBe("My Song.wav");
+
+    // Verify Save-As picker handle flow (picked + written, and cancelled)
+    let writtenBlob: Blob | null = null;
+    let closed = false;
+    const origWin = (globalThis as { window?: unknown }).window;
+    try {
+      let lastSuggested = "";
+      (globalThis as { window?: unknown }).window = {
+        showSaveFilePicker: async (opts: { suggestedName: string }) => {
+          lastSuggested = opts.suggestedName;
+          return {
+            name: "Custom Path Name.mp3",
+            createWritable: async () => ({
+              write: async (blob: Blob) => {
+                writtenBlob = blob;
+              },
+              close: async () => {
+                closed = true;
+              },
+            }),
+          };
+        },
+      };
+
+      const pick = await promptAudioSaveHandle("Above All акорди", "mp3");
+      expect(lastSuggested).toBe("Above All акорди.mp3");
+      expect(pick.status).toBe("picked");
+      if (pick.status === "picked") {
+        const res = await writeAudioToHandleOrDownload(
+          new Uint8Array([0xff, 0xfb, 0x90, 0x00]),
+          pick.handle,
+          "Above All акорди",
+          "mp3"
+        );
+        expect(res.outcome).toBe("saved_picker");
+        expect(res.fileName).toBe("Custom Path Name.mp3");
+        expect(writtenBlob).not.toBeNull();
+        expect(closed).toBe(true);
+      }
+
+      // Cancelled case -> immediate abort
+      (globalThis as { window?: unknown }).window = {
+        showSaveFilePicker: async () => {
+          throw new DOMException("User cancelled", "AbortError");
+        },
+      };
+      const cancelled = await promptAudioSaveHandle("Above All акорди", "mp3");
+      expect(cancelled.status).toBe("cancelled");
+    } finally {
+      if (origWin === undefined) {
+        delete (globalThis as { window?: unknown }).window;
+      } else {
+        (globalThis as { window?: unknown }).window = origWin;
+      }
+    }
   });
 });

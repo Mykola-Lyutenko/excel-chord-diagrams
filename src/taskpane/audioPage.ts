@@ -2,6 +2,7 @@ import {
   BUILTIN_FINGERPICK_PATTERNS,
   BUILTIN_PIANO_BROKEN_PATTERNS,
   BUILTIN_STRUM_PATTERNS,
+  buildDefaultAudioBaseName,
   clampSampleRateForFormat,
   compileAudioScore,
   encodeScoreToMidi,
@@ -9,12 +10,14 @@ import {
   encodeStereoWav,
   extractScoreFromSnapshot,
   extractScoreFromTextGrid,
+  extractWorkbookBaseName,
   findFingerpickPatternById,
   findPianoBrokenPatternById,
   findStrumPatternById,
   fitFingerpickStepsToMeasure,
   fitPianoBrokenStepsToMeasure,
   fitStrumStepsToMeasure,
+  getAudioFormatExtension,
   getQuickSplitPresets,
   hasAnyMeasureOverride,
   isCompoundMeter,
@@ -22,11 +25,12 @@ import {
   pickBestFingerpickPresetForMeter,
   pickBestPianoBrokenPresetForMeter,
   pickBestStrumPresetForMeter,
+  promptAudioSaveHandle,
   renderScoreToStereoPcm,
   resolveEffectiveMeasureSettings,
   SAMPLE_BANK_CATALOG,
   SampleBankLoader,
-  saveAudioBytesToDisk,
+  writeAudioToHandleOrDownload,
   type ArpeggioDirection,
   type ArpeggioRhythm,
   type AudioExportFormat,
@@ -180,6 +184,9 @@ export class AudioPageController {
   private tapTimes: number[] = [];
   private scrubbing = false;
   private busyExport = false;
+  private workbookBaseName = "";
+  private workbookSheetCount = 1;
+  private customExportFileName: string | null = null;
   private openInlineEditor: { kind: PatternKind; action: PresetInlineAction } | null = null;
 
   // DOM Elements — Source, Transport & Timeline
@@ -325,6 +332,10 @@ export class AudioPageController {
   private readonly expMp3BrEl = el<HTMLSelectElement>("aud-exp-mp3-br");
   private readonly expRepeatsEl = el<HTMLSelectElement>("aud-exp-repeats");
   private readonly expMetroEl = el<HTMLInputElement>("aud-exp-metro");
+  private readonly expCountInEl = el<HTMLInputElement>("aud-exp-countin");
+  private readonly expFilenameEl = el<HTMLInputElement>("aud-exp-filename");
+  private readonly expExtEl = el<HTMLSpanElement>("aud-exp-ext");
+  private readonly btnExpFilenameReset = el<HTMLButtonElement>("aud-exp-filename-reset");
   private readonly btnExport = el<HTMLButtonElement>("aud-btn-export");
   private readonly expProgressWrap = el<HTMLDivElement>("aud-exp-progress-wrap");
   private readonly expProgressFill = el<HTMLDivElement>("aud-exp-progress-fill");
@@ -1270,12 +1281,24 @@ export class AudioPageController {
 
     try {
       if (this.bridge.isExcelHost() && typeof Excel !== "undefined" && Excel.run) {
+        let excelWorkbookName = "";
+        let excelSheetCount = 1;
         const snapshot = await Excel.run(async (context) => {
-          const sheet = context.workbook.worksheets.getActiveWorksheet();
+          const wb = context.workbook;
+          const sheet = wb.worksheets.getActiveWorksheet();
+          try {
+            wb.load("name");
+            const countRes = wb.worksheets.getCount();
+            await context.sync();
+            excelWorkbookName = wb.name || "";
+            excelSheetCount = countRes.value || 1;
+          } catch {
+            // Older ExcelApi fallback — we'll use Office.context.document.url below
+          }
           const range =
             audio.scope === "sheet"
               ? sheet.getUsedRangeOrNullObject(true)
-              : context.workbook.getSelectedRange();
+              : wb.getSelectedRange();
           if (audio.scope === "sheet") {
             range.load("isNullObject");
             await context.sync();
@@ -1284,10 +1307,17 @@ export class AudioPageController {
           return await readRangeSnapshot(context, range);
         });
 
+        const docUrl =
+          typeof Office !== "undefined" ? Office.context?.document?.url : undefined;
+        this.workbookBaseName = extractWorkbookBaseName(excelWorkbookName, docUrl);
+        this.workbookSheetCount = excelSheetCount;
+
         this.sourceMeasures = snapshot
           ? extractScoreFromSnapshot(snapshot, pluginSettings)
           : [];
       } else {
+        this.workbookBaseName = "";
+        this.workbookSheetCount = 1;
         this.sourceMeasures = extractScoreFromTextGrid(DEMO_PREVIEW_GRID, pluginSettings);
       }
     } catch (err) {
@@ -1613,6 +1643,36 @@ export class AudioPageController {
     this.expMp3BrEl.value = String(a.export.mp3Bitrate);
     this.expRepeatsEl.value = String(a.export.repeatSongCount);
     this.expMetroEl.checked = a.export.includeMetronome;
+    this.expCountInEl.checked = a.countIn;
+    this.syncExportFilenameUi();
+  }
+
+  private getAutoExportBaseName(): string {
+    return buildDefaultAudioBaseName(
+      this.workbookBaseName,
+      this.sourceMeasures[0]?.sheetName,
+      this.workbookSheetCount
+    );
+  }
+
+  private getEffectiveExportBaseName(): string {
+    const custom = this.customExportFileName?.trim();
+    return custom || this.getAutoExportBaseName();
+  }
+
+  private syncExportFilenameUi(): void {
+    const fmt = this.getAudio().export.format;
+    const autoName = this.getAutoExportBaseName();
+    this.expExtEl.textContent = getAudioFormatExtension(fmt);
+    if (document.activeElement !== this.expFilenameEl) {
+      this.expFilenameEl.value = this.customExportFileName ?? autoName;
+    }
+    this.expFilenameEl.placeholder = autoName;
+    const hasCustom =
+      this.customExportFileName !== null &&
+      this.customExportFileName.trim() !== "" &&
+      this.customExportFileName.trim() !== autoName;
+    this.btnExpFilenameReset.classList.toggle("hidden", !hasCustom);
   }
 
   private renderChordSplitEditor(targets: ScoreMeasure[], effTs: TimeSignature): void {
@@ -2225,13 +2285,25 @@ export class AudioPageController {
 
     const a = this.getAudio();
     const fmt = a.export.format;
+    const baseName = this.getEffectiveExportBaseName();
+
+    // Open the native OS "Save As" dialog IMMEDIATELY on click while user gesture activation is active
+    // (before rendering/encoding starts), so users always pick filename & path and can cancel instantly.
+    const pick = await promptAudioSaveHandle(baseName, fmt);
+    if (pick.status === "cancelled") {
+      this.setExportProgress(null);
+      this.showExportStatus(t("audio.status.exportCancelled"), "warn");
+      this.busyExport = false;
+      this.btnExport.disabled = this.sourceMeasures.length === 0;
+      return;
+    }
+
     const exportScore = compileAudioScore(this.sourceMeasures, a, this.overrides, {
       includeMetronome: a.export.includeMetronome,
-      includeCountIn: false,
+      includeCountIn: a.countIn,
       repeatSongCount: a.export.repeatSongCount,
     });
 
-    const baseName = this.sourceMeasures[0]?.sheetName || "chords";
     const paintFrame = () => new Promise<void>((resolve) => setTimeout(resolve, 16));
 
     try {
@@ -2245,9 +2317,12 @@ export class AudioPageController {
         bytes = encodeScoreToMidi(exportScore);
         this.setExportProgress(100, false);
       } else {
-        this.setExportProgress(8, true);
+        this.setExportProgress(4, true);
         this.showExportStatus(t("audio.status.rendering"), "warn");
         await paintFrame();
+
+        const renderStartPct = 15;
+        const renderSpanPct = fmt === "mp3" ? 40 : 72;
 
         const pcm = await renderScoreToStereoPcm(
           exportScore,
@@ -2255,8 +2330,8 @@ export class AudioPageController {
           this.sampleLoader,
           (prog) => {
             const pct =
-              prog.totalFiles > 0 ? 5 + Math.round((prog.loadedFiles / prog.totalFiles) * 20) : 15;
-            this.setExportProgress(pct, true);
+              prog.totalFiles > 0 ? 4 + Math.round((prog.loadedFiles / prog.totalFiles) * 11) : 10;
+            this.setExportProgress(pct, false);
             this.showExportStatus(
               t("audio.status.loadingSamples", {
                 loaded: prog.loadedFiles,
@@ -2265,20 +2340,22 @@ export class AudioPageController {
               "warn"
             );
           },
-          () => {
-            this.setExportProgress(35, true);
-            this.showExportStatus(t("audio.status.rendering"), "warn");
+          (renderFrac) => {
+            const pct = renderStartPct + Math.round(renderFrac * renderSpanPct);
+            const rPct = Math.round(renderFrac * 100);
+            this.setExportProgress(pct, false);
+            this.showExportStatus(`${t("audio.status.rendering")} ${rPct}%`, "warn");
           }
         );
 
         if (fmt === "wav") {
-          this.setExportProgress(75, true);
+          this.setExportProgress(90, true);
           this.showExportStatus(t("audio.status.encodingWav"), "warn");
           await paintFrame();
           bytes = encodeStereoWav(pcm.left, pcm.right, pcm.sampleRate, a.export.wavBitDepth);
           this.setExportProgress(100, false);
         } else {
-          this.setExportProgress(50, false);
+          this.setExportProgress(55, false);
           this.showExportStatus(`${t("audio.status.encodingMp3")} 0%`, "warn");
           await paintFrame();
           bytes = await encodeStereoMp3(
@@ -2288,7 +2365,7 @@ export class AudioPageController {
             a.export.mp3Bitrate,
             (frac) => {
               const mp3Pct = Math.round(frac * 100);
-              this.setExportProgress(50 + Math.round(frac * 48), false);
+              this.setExportProgress(55 + Math.round(frac * 43), false);
               this.showExportStatus(`${t("audio.status.encodingMp3")} ${mp3Pct}%`, "warn");
             }
           );
@@ -2296,7 +2373,12 @@ export class AudioPageController {
         }
       }
 
-      const saved = await saveAudioBytesToDisk(bytes, baseName, fmt);
+      const saved = await writeAudioToHandleOrDownload(
+        bytes,
+        pick.status === "picked" ? pick.handle : null,
+        baseName,
+        fmt
+      );
       const ms = Math.round(performance.now() - t0);
       this.setExportProgress(null);
       if (saved.outcome === "cancelled") {
@@ -3058,6 +3140,23 @@ export class AudioPageController {
       this.mutateAudio((d) => {
         d.export.includeMetronome = this.expMetroEl.checked;
       }, false);
+    });
+    this.expCountInEl.addEventListener("change", () => {
+      this.mutateAudio((d) => {
+        d.countIn = this.expCountInEl.checked;
+      });
+    });
+    this.expFilenameEl.addEventListener("input", () => {
+      const val = this.expFilenameEl.value;
+      const autoName = this.getAutoExportBaseName();
+      this.customExportFileName = val.trim() === "" || val.trim() === autoName ? null : val;
+      const hasCustom = this.customExportFileName !== null;
+      this.btnExpFilenameReset.classList.toggle("hidden", !hasCustom);
+    });
+    this.btnExpFilenameReset.addEventListener("click", () => {
+      this.customExportFileName = null;
+      this.expFilenameEl.value = this.getAutoExportBaseName();
+      this.btnExpFilenameReset.classList.add("hidden");
     });
 
     this.btnExport.addEventListener("click", () => {
