@@ -34,7 +34,28 @@ function bytesToBase64(bytes: Uint8Array): string {
   return btoa(parts.join(""));
 }
 
+const PDF_FONTS_CACHE_NAME = "xcd-pdf-fonts-v1";
+
 async function fetchFontAsBase64(url: string): Promise<string> {
+  if (typeof caches !== "undefined") {
+    try {
+      const cache = await caches.open(PDF_FONTS_CACHE_NAME);
+      const cached = await cache.match(url);
+      if (cached && cached.ok) {
+        const buf = await cached.arrayBuffer();
+        return bytesToBase64(new Uint8Array(buf));
+      }
+      const resp = await fetch(url);
+      if (!resp.ok) {
+        throw new Error(`Не вдалося завантажити PDF-шрифт ${url} (HTTP ${resp.status})`);
+      }
+      void cache.put(url, resp.clone()).catch(() => undefined);
+      const buf = await resp.arrayBuffer();
+      return bytesToBase64(new Uint8Array(buf));
+    } catch {
+      // Fall through to direct fetch if Cache API is blocked in sandboxed WebView
+    }
+  }
   const resp = await fetch(url);
   if (!resp.ok) {
     throw new Error(`Не вдалося завантажити PDF-шрифт ${url} (HTTP ${resp.status})`);

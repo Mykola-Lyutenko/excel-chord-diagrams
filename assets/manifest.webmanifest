@@ -1,0 +1,32 @@
+{
+  "name": "Chord Diagrams Studio",
+  "short_name": "ChordDiagrams",
+  "description": "Autonomous chord diagrams studio, 100% Vector PDF exporter, audio player & WAV/MP3/MIDI/XLSX exporter for 15 instruments.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#1a66f5",
+  "background_color": "#f5f6f8",
+  "categories": ["music", "productivity", "utilities"],
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

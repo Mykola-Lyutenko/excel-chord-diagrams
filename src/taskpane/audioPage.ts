@@ -63,7 +63,10 @@ import {
   type TimbreSelection,
 } from "../audio";
 import { getInstrumentProfile } from "../chords";
-import { readRangeSnapshot } from "../excel/rangeReader";
+import {
+  readRangeSnapshot,
+  type ReadRangeSnapshot,
+} from "../excel/rangeReader";
 import {
   loadEffectiveAudioOverrides,
   persistAudioOverrides,
@@ -71,10 +74,20 @@ import {
 } from "../excel/settingsStore";
 import { t } from "../i18n";
 
+export interface ExternalAudioScoreSource {
+  snapshot: ReadRangeSnapshot;
+  workbookBaseName: string;
+  sheetCount: number;
+}
+
 export interface AudioPageBridge {
   getSettings: () => PluginSettings;
   updateAudioSettings: (next: AudioPlaybackSettings) => void;
   isExcelHost: () => boolean;
+  /** Optional external grid provider (used by standalone Web/PWA Studio). */
+  readExternalScoreSource?: (scope: "selection" | "sheet") => ExternalAudioScoreSource | null;
+  /** Optional live playback highlight hook for syncing active cell in Web/PWA grid. */
+  onActiveMeasureChanged?: (measureId: string | null, slotIndex: number) => void;
 }
 
 const STANDARD_TS_PRESETS = new Set([
@@ -171,6 +184,7 @@ export class AudioPageController {
   private overrides: Record<string, MeasurePlaybackOverride> = {};
   /** Empty set = all measures in `sourceMeasures` are targeted for edits. */
   private selectedMeasureIds = new Set<string>();
+  private multiSelectMode = false;
   private lastClickedMeasureId: string | null = null;
   private lastSourceKey = "";
   private activeFamilyTab: "fretted" | "piano" = "fretted";
@@ -206,6 +220,7 @@ export class AudioPageController {
   private readonly statusEl = el<HTMLDivElement>("aud-status");
   private readonly tlToolbarEl = el<HTMLDivElement>("aud-tl-toolbar");
   private readonly tlTargetEl = el<HTMLSpanElement>("aud-tl-target");
+  private readonly btnTlMulti = document.getElementById("aud-tl-multi") as HTMLButtonElement | null;
   private readonly btnTlSelectAll = el<HTMLButtonElement>("aud-tl-select-all");
   private readonly btnTlResetSel = el<HTMLButtonElement>("aud-tl-reset-sel");
   private readonly timelineEl = el<HTMLDivElement>("aud-timeline");
@@ -1315,6 +1330,17 @@ export class AudioPageController {
         this.sourceMeasures = snapshot
           ? extractScoreFromSnapshot(snapshot, pluginSettings)
           : [];
+      } else if (this.bridge.readExternalScoreSource) {
+        const ext = this.bridge.readExternalScoreSource(audio.scope);
+        if (ext) {
+          this.workbookBaseName = ext.workbookBaseName;
+          this.workbookSheetCount = ext.sheetCount;
+          this.sourceMeasures = extractScoreFromSnapshot(ext.snapshot, pluginSettings);
+        } else {
+          this.workbookBaseName = "";
+          this.workbookSheetCount = 1;
+          this.sourceMeasures = [];
+        }
       } else {
         this.workbookBaseName = "";
         this.workbookSheetCount = 1;
@@ -2180,7 +2206,7 @@ export class AudioPageController {
           } else {
             this.selectedMeasureIds = new Set([clickedId]);
           }
-        } else if (ev.ctrlKey || ev.metaKey) {
+        } else if (ev.ctrlKey || ev.metaKey || this.multiSelectMode) {
           if (this.selectedMeasureIds.has(clickedId)) {
             this.selectedMeasureIds.delete(clickedId);
           } else {
@@ -2245,6 +2271,7 @@ export class AudioPageController {
   }
 
   private highlightPlayingBarInDom(playIndex: number, slotIndex: number): void {
+    let activeMeasureId: string | null = null;
     for (const bar of this.timelineEl.querySelectorAll<HTMLButtonElement>(".tl-bar")) {
       const idx = Number(bar.dataset.playIndex);
       const isActive = idx === playIndex;
@@ -2254,9 +2281,11 @@ export class AudioPageController {
         sp.classList.toggle("tl-bar-slot-active", isActive && sIdx === slotIndex);
       });
       if (isActive) {
+        activeMeasureId = bar.dataset.measureId ?? null;
         bar.scrollIntoView({ block: "nearest", inline: "nearest" });
       }
     }
+    this.bridge.onActiveMeasureChanged?.(activeMeasureId, slotIndex);
   }
 
   private showExportStatus(msg: string, kind: "ok" | "warn" | "err"): void {
@@ -2447,6 +2476,12 @@ export class AudioPageController {
     });
 
     // Timeline selection toolbar
+    this.btnTlMulti?.addEventListener("click", () => {
+      this.multiSelectMode = !this.multiSelectMode;
+      this.btnTlMulti?.classList.toggle("active", this.multiSelectMode);
+      this.btnTlMulti?.setAttribute("aria-pressed", String(this.multiSelectMode));
+    });
+
     this.btnTlSelectAll.addEventListener("click", () => {
       this.selectedMeasureIds.clear();
       this.populateStaticDropdowns();

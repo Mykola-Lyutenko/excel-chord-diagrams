@@ -2,7 +2,7 @@
 <html lang="uk">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Excel Chord Diagrams</title>
   <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
   <link rel="stylesheet" href="./styles.css" />
@@ -363,6 +363,7 @@
         <div id="aud-tl-toolbar" class="tl-toolbar hidden">
           <span id="aud-tl-target" class="scope-pill">—</span>
           <div class="tl-toolbar-actions">
+            <button id="aud-tl-multi" class="btn btn-mini btn-toggle" type="button" data-i18n-title="audio.multiSelectTitle" aria-pressed="false">☑ <span data-i18n="audio.multiSelect">Кілька</span></button>
             <button id="aud-tl-select-all" class="btn btn-mini hidden" type="button" data-i18n="audio.selectAll">Усі</button>
             <button id="aud-tl-reset-sel" class="btn btn-mini hidden" type="button" data-i18n-title="audio.measReset">↺</button>
           </div>

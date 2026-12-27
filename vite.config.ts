@@ -40,6 +40,7 @@ export default defineConfig({
     sourcemap: true,
     rollupOptions: {
       input: {
+        web: path.resolve(__dirname, "index.html"),
         taskpane: path.resolve(__dirname, "src/taskpane/taskpane.html"),
         pdfStudio: path.resolve(__dirname, "src/taskpane/pdf-studio.html"),
       },

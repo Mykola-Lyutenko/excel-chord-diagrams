@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#1a66f5" />
+  <meta name="description" content="Chord Diagrams Studio — автономний веб-додаток і PWA для створення акордових сіток (15 інструментів, Вітербі), відтворення та експорту WAV/MP3/MIDI, 100% векторного PDF та Excel (.xlsx)." />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Chord Diagrams" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./icon-32.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon-180.png" />
+  <title>Chord Diagrams Studio — Web &amp; PWA</title>
+  <link rel="stylesheet" href="./src/taskpane/styles.css" />
+  <link rel="stylesheet" href="./src/taskpane/pdfStudio.css" />
+  <link rel="stylesheet" href="./src/web/web.css" />
+</head>
+<body class="web-studio-body">
+  <div id="web-app" class="web-app" data-view="sheet">
+    <!-- ==================== TOP APP BAR ==================== -->
+    <header class="web-topbar">
+      <div class="web-topbar-left">
+        <button id="web-btn-drawer" class="web-icon-btn" type="button" data-i18n-title="web.menuTitle" aria-label="Меню проєктів">☰</button>
+        <span class="web-logo-icon" aria-hidden="true">🎸</span>
+        <div class="web-song-title-wrap">
+          <input id="web-project-name" class="web-project-name" type="text" maxlength="80" spellcheck="false" data-i18n-title="web.renameSongTitle" />
+          <div class="web-meta-line">
+            <span id="web-save-state" class="web-save-pill" data-i18n="web.saved">Збережено</span>
+            <span id="web-offline-dot" class="web-offline-pill hidden" data-i18n="web.offlineMode">Офлайн</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Desktop Mode Tabs -->
+      <nav class="web-desktop-nav" role="tablist">
+        <button id="web-nav-sheet" class="web-nav-btn active" type="button" role="tab" aria-selected="true">
+          🎸 <span data-i18n="web.nav.sheet">Аркуш</span>
+        </button>
+        <button id="web-nav-audio" class="web-nav-btn" type="button" role="tab" aria-selected="false">
+          🔊 <span data-i18n="tab.audio">Аудіо</span>
+        </button>
+        <button id="web-nav-pdf" class="web-nav-btn" type="button" role="tab" aria-selected="false">
+          📄 <span data-i18n="web.nav.pdf">Векторний PDF</span>
+        </button>
+      </nav>
+
+      <div class="web-topbar-right">
+        <button id="web-btn-install" class="web-pill-btn web-pill-install hidden" type="button" data-i18n-title="web.installPwaTitle">
+          📲 <span class="web-hide-xs" data-i18n="web.installPwa">Встановити</span>
+        </button>
+        <button id="web-btn-export-menu" class="web-pill-btn web-pill-primary" type="button" data-i18n-title="web.exportMenuTitle">
+          ⬇ <span class="web-hide-xs" data-i18n="web.export">Експорт</span>
+        </button>
+        <button id="web-btn-excel-info" class="web-pill-btn web-hide-sm" type="button" data-i18n-title="web.excelAddinTitle">
+          📊 <span data-i18n="web.excelAddin">Для Excel</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- PWA Update Ready Banner -->
+    <div id="web-sw-update-banner" class="web-toast-banner hidden">
+      <span data-i18n="web.swUpdateReady">Доступна нова версія додатку!</span>
+      <button id="web-btn-sw-reload" class="btn btn-mini btn-primary-inline" type="button" data-i18n="update.applyNow">Оновити зараз</button>
+    </div>
+
+    <!-- Language Choice Prompt (Russian OS/browser prompt policy) -->
+    <section id="web-lang-prompt" class="web-lang-prompt hidden">
+      <div class="web-lang-prompt-inner">
+        <strong data-i18n="langPrompt.title">Оберіть мову інтерфейсу</strong>
+        <span data-i18n="langPrompt.desc">Виявлено непідтримувану мову інтерфейсу (російську). Оберіть зручну мову:</span>
+        <div id="web-lang-prompt-btns" class="lang-prompt-buttons"></div>
+      </div>
+    </section>
+
+    <!-- Global Status Toast -->
+    <div id="web-toast" class="web-toast hidden" role="status" aria-live="polite"></div>
+
+    <!-- ==================== MAIN WORKSPACE ==================== -->
+    <div class="web-main">
+      <!-- SHEET & AUDIO SPLIT CONTAINER -->
+      <div id="web-workspace-stage" class="web-workspace-stage">
+        <!-- LEFT / PRIMARY: INTERACTIVE CHORD SHEET -->
+        <section id="web-sheet-pane" class="web-sheet-pane">
+          <!-- Sheet Toolbar -->
+          <div class="web-sheet-toolbar">
+            <div class="web-tb-group">
+              <div class="mini-seg" role="group">
+                <button id="web-mode-diagrams" class="mini-seg-btn active" type="button">🎸 <span data-i18n="web.viewDiagrams">Сітки</span></button>
+                <button id="web-mode-text" class="mini-seg-btn" type="button">Aa <span data-i18n="web.viewText">Текст</span></button>
+              </div>
+              <button id="web-btn-quicktext" class="btn btn-mini" type="button" data-i18n-title="web.quickTextTitle">
+                📝 <span data-i18n="web.quickText">Швидкий текст</span>
+              </button>
+            </div>
+
+            <div class="web-tb-group">
+              <button id="web-btn-undo" class="btn btn-mini" type="button" disabled data-i18n-title="btn.undo">↩ <span id="web-undo-count" class="pill">0</span></button>
+              <button id="web-btn-redo" class="btn btn-mini" type="button" disabled data-i18n-title="web.redo">↪</button>
+              <button id="web-btn-range-select" class="btn btn-mini btn-toggle" type="button" aria-pressed="false" data-i18n-title="web.rangeSelectTitle">
+                ☐ <span data-i18n="web.rangeSelect">Вибір</span>
+              </button>
+            </div>
+
+            <div class="web-tb-group web-tb-transpose">
+              <span class="web-tb-label" data-i18n="web.transposeShort">Тон:</span>
+              <button class="btn btn-mini web-tr-btn" data-semi="-2" type="button">-2</button>
+              <button class="btn btn-mini web-tr-btn" data-semi="-1" type="button">-1</button>
+              <button class="btn btn-mini web-tr-btn" data-semi="1" type="button">+1</button>
+              <button class="btn btn-mini web-tr-btn" data-semi="2" type="button">+2</button>
+            </div>
+
+            <div class="web-tb-group">
+              <button id="web-btn-add-row" class="btn btn-mini" type="button" data-i18n="web.addRow">+ Рядок</button>
+              <button id="web-btn-add-section" class="btn btn-mini" type="button" data-i18n="web.addSection">+ Секція</button>
+              <button id="web-btn-add-col" class="btn btn-mini" type="button" data-i18n-title="web.addColTitle">+ Стовп.</button>
+              <button id="web-btn-del-col" class="btn btn-mini" type="button" data-i18n-title="web.delColTitle">− Стовп.</button>
+            </div>
+          </div>
+
+          <!-- Interactive Grid Canvas -->
+          <div id="web-grid-scroll" class="web-grid-scroll">
+            <div id="web-grid-container" class="web-grid-container"></div>
+
+            <div class="web-grid-footer-actions">
+              <button id="web-btn-add-row-btm" class="btn btn-mini" type="button" data-i18n="web.addRow">+ Рядок</button>
+              <button id="web-btn-add-sec-btm" class="btn btn-mini" type="button" data-i18n="web.addSection">+ Секція</button>
+            </div>
+          </div>
+
+          <!-- Mobile Docked Active-Cell Quick Bar (visible on <= 860px when editing cell) -->
+          <div id="web-mobile-cell-dock" class="web-mobile-cell-dock">
+            <div class="web-mob-dock-row">
+              <span id="web-mob-addr" class="addr-pill">A1</span>
+              <input id="web-mob-cell-input" class="web-cell-text-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-i18n-placeholder="web.cellPlaceholder" placeholder="Am7, D/F#, |: C G :|..." />
+              <button id="web-mob-btn-next" class="btn btn-mini btn-primary-inline" type="button" data-i18n-title="web.nextCellTitle">→</button>
+              <button id="web-mob-btn-inspector" class="btn btn-mini" type="button" data-i18n-title="web.openInspectorTitle">🎸</button>
+            </div>
+            <div id="web-mob-symbol-chips" class="web-symbol-chips"></div>
+          </div>
+
+          <!-- Bottom Sheet Tabs Bar (like Excel worksheets) -->
+          <div class="web-sheet-tabs-bar">
+            <div id="web-sheet-tabs" class="web-sheet-tabs"></div>
+            <button id="web-btn-add-sheet" class="web-sheet-tab-add" type="button" data-i18n-title="web.addSheetTitle">+ <span data-i18n="web.newSheet">Аркуш</span></button>
+          </div>
+        </section>
+
+        <!-- RIGHT SIDEBAR (Desktop: Inspector + Instrument + Settings; Mobile Tab 2: Instrument & Settings) -->
+        <aside id="web-side-pane" class="web-side-pane">
+          <!-- Inspector Card (in Sheet mode on Desktop, or bottom sheet modal on Mobile) -->
+          <section id="web-inspector-card" class="card web-inspector-card">
+            <div class="inspector-header">
+              <span class="card-title" data-i18n="section.inspector">Інспектор клітинки</span>
+              <div class="web-insp-header-right">
+                <span id="web-insp-addr" class="addr-pill">A1</span>
+                <button id="web-insp-close-mob" class="btn btn-icon-sm web-mob-only" type="button" aria-label="Close">✕</button>
+              </div>
+            </div>
+
+            <div class="web-cell-editor-row">
+              <input id="web-cell-input" class="web-cell-text-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-i18n-placeholder="web.cellPlaceholder" placeholder="Am7, D/F#, |: C G :|..." />
+              <button id="web-btn-toggle-header" class="btn btn-icon-sm btn-toggle" type="button" data-i18n-title="web.toggleHeaderTitle">H</button>
+              <button id="web-btn-clear-cell" class="btn btn-icon-sm btn-danger-ghost" type="button" data-i18n-title="web.clearCellTitle">✕</button>
+            </div>
+
+            <!-- Quick Music Symbol Bar -->
+            <div id="web-symbol-chips" class="web-symbol-chips"></div>
+
+            <div id="web-insp-empty" class="inspector-empty" data-i18n="web.inspectorHint">
+              Введіть акорд, послідовність або знак форми (напр. Am7, D/F#, |: C G Am F :| x2, [1.] Dm E7, Segno, Coda).
+            </div>
+
+            <div id="web-insp-body" class="inspector-body hidden">
+              <div id="web-insp-svg" class="svg-stage"></div>
+              <div id="web-insp-chips" class="chord-chips"></div>
+              <div class="voicing-switcher">
+                <button id="web-btn-v-prev" class="btn btn-icon" type="button" data-i18n-title="inspector.prevVoicing">◀</button>
+                <div id="web-v-label" class="voicing-label">—</div>
+                <button id="web-btn-v-next" class="btn btn-icon" type="button" data-i18n-title="inspector.nextVoicing">▶</button>
+              </div>
+              <div class="web-insp-actions-row">
+                <button id="web-btn-unpin" class="btn btn-mini hidden" type="button" data-i18n="web.unpinVoicing">Авто (Вітербі)</button>
+                <button id="web-btn-save-cell-svg" class="btn btn-mini" type="button" data-i18n="web.downloadCellSvg">⬇ SVG</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Instrument, Tuning, Display & Offline Settings -->
+          <div id="web-tools-column" class="web-tools-column">
+            <!-- Instrument & Tuning Card -->
+            <section class="card instrument-card">
+              <div class="card-title" data-i18n="section.instrument">Інструмент і стрій</div>
+              <label class="field-row">
+                <span data-i18n="label.instrument">Інструмент</span>
+                <select id="web-opt-instrument"></select>
+              </label>
+              <label id="web-tuning-preset-row" class="field-row">
+                <span data-i18n="label.tuning">Стрій</span>
+                <select id="web-opt-tuning-preset"></select>
+              </label>
+              <div id="web-custom-tuning-wrap" class="custom-tuning-wrap">
+                <div id="web-string-tuners" class="string-tuners"></div>
+                <div class="tuning-shift-row">
+                  <button id="web-btn-tune-down" class="btn btn-mini" type="button" data-i18n="btn.tuneDown">−½ тону</button>
+                  <button id="web-btn-tune-up" class="btn btn-mini" type="button" data-i18n="btn.tuneUp">+½ тону</button>
+                  <button id="web-btn-tune-reset" class="btn btn-mini" type="button" data-i18n="btn.tuneReset">Скинути</button>
+                </div>
+              </div>
+            </section>
+
+            <!-- Transpose Card (helpful on Mobile Instrument tab too) -->
+            <section class="card">
+              <div class="card-title" data-i18n="section.transpose">Транспонування виділення</div>
+              <div class="transpose-row">
+                <button class="btn btn-secondary btn-tr web-tr-btn" data-semi="-2" type="button">-2</button>
+                <button class="btn btn-secondary btn-tr web-tr-btn" data-semi="-1" type="button" data-i18n="btn.semiDown1">-1 півтон</button>
+                <button class="btn btn-secondary btn-tr web-tr-btn" data-semi="1" type="button" data-i18n="btn.semiUp1">+1 півтон</button>
+                <button class="btn btn-secondary btn-tr web-tr-btn" data-semi="2" type="button">+2</button>
+              </div>
+            </section>
+
+            <!-- Settings Accordion -->
+            <details class="card settings-card" open>
+              <summary class="card-title" data-i18n="section.settings">Налаштування</summary>
+              <div class="settings-body">
+                <!-- Language -->
+                <div class="setting-group">
+                  <div class="group-label" data-i18n="group.language">Мова інтерфейсу</div>
+                  <label class="field-row">
+                    <span data-i18n="label.langSource">Джерело мови</span>
+                    <select id="web-opt-lang-source">
+                      <option value="os" data-i18n="langSource.os">За мовою ОС</option>
+                      <option value="manual" data-i18n="langSource.manual">Вручну</option>
+                    </select>
+                  </label>
+                  <label id="web-lang-manual-row" class="field-row hidden">
+                    <span data-i18n="label.langManual">Мова</span>
+                    <select id="web-opt-lang-manual"></select>
+                  </label>
+                </div>
+
+                <!-- Music & Viterbi -->
+                <div class="setting-group">
+                  <div class="group-label" data-i18n="group.music">Музика</div>
+                  <label class="field-row">
+                    <span data-i18n="label.notation">Нотація</span>
+                    <select id="web-opt-notation">
+                      <option value="intl" data-i18n="notation.intl">Міжнародна (B / Bb)</option>
+                      <option value="eu_h" data-i18n="notation.eu_h">Європейська (H / B)</option>
+                    </select>
+                  </label>
+                  <label class="check-row">
+                    <input id="web-opt-optimize" type="checkbox" checked />
+                    <span data-i18n="check.optimize">Оптимізувати переходи в послідовності</span>
+                  </label>
+                  <label class="check-row">
+                    <input id="web-opt-across" type="checkbox" checked />
+                    <span data-i18n="check.acrossCells">Оптимізувати у всьому виділеному діапазоні</span>
+                  </label>
+                  <label class="check-row">
+                    <input id="web-opt-thumb" type="checkbox" checked />
+                    <span data-i18n="check.thumbSixth">Великий палець (0) на 6-й струні</span>
+                  </label>
+                  <label class="check-row">
+                    <input id="web-opt-lefthand" type="checkbox" />
+                    <span data-i18n="check.leftHanded">Режим ліворукого гітариста</span>
+                  </label>
+                  <label class="check-row">
+                    <input id="web-opt-flats" type="checkbox" />
+                    <span data-i18n="check.flats">Бемолі при транспонуванні (Bb)</span>
+                  </label>
+                </div>
+
+                <!-- Appearance -->
+                <div class="setting-group">
+                  <div class="group-label" data-i18n="group.appearance">Оформлення та вставка</div>
+                  <label class="field-row">
+                    <span data-i18n="label.theme">Тема сітки</span>
+                    <select id="web-opt-theme">
+                      <option value="light" data-i18n="theme.light">Світла</option>
+                      <option value="print-bw" data-i18n="theme.printBw">ЧБ для друку</option>
+                      <option value="dark" data-i18n="theme.dark">Темна</option>
+                      <option value="transparent" data-i18n="theme.transparent">Прозора</option>
+                    </select>
+                  </label>
+                  <label class="field-row">
+                    <span data-i18n="label.tuningLabels">Підпис строю</span>
+                    <select id="web-opt-tuning-labels">
+                      <option value="auto" data-i18n="tuningLabels.auto">Авто (нестандартний)</option>
+                      <option value="always" data-i18n="tuningLabels.always">Завжди</option>
+                      <option value="never" data-i18n="tuningLabels.never">Не показувати</option>
+                    </select>
+                  </label>
+                  <label class="check-row">
+                    <input id="web-opt-fingers" type="checkbox" checked />
+                    <span data-i18n="check.fingers">Показувати номери пальців</span>
+                  </label>
+                  <label class="check-row">
+                    <input id="web-opt-notes" type="checkbox" />
+                    <span data-i18n="check.notes">Показувати назви нот на точках</span>
+                  </label>
+                  <label class="check-row">
+                    <input id="web-opt-root" type="checkbox" checked />
+                    <span data-i18n="check.root">Підсвічувати тоніку</span>
+                  </label>
+                </div>
+
+                <!-- Offline PWA Cache -->
+                <div class="setting-group">
+                  <div class="group-label" data-i18n="web.offlineGroup">Офлайн-режим (PWA)</div>
+                  <div id="web-offline-status" class="field-hint">—</div>
+                  <button id="web-btn-download-offline" class="btn btn-secondary" type="button">
+                    📥 <span data-i18n="web.downloadOfflineBtn">Зберегти семпли й шрифти офлайн (~8 МБ)</span>
+                  </button>
+                  <div id="web-offline-progress-wrap" class="export-progress-wrap hidden">
+                    <div class="export-progress-track">
+                      <div id="web-offline-progress-fill" class="export-progress-fill"></div>
+                    </div>
+                    <span id="web-offline-progress-pct" class="export-progress-pct">0%</span>
+                  </div>
+                  <div class="field-hint">
+                    <span id="web-version-label">v1.5.0</span> • <span data-i18n="web.pwaHint">Працює повністю локально у браузері без сервера.</span>
+                  </div>
+                </div>
+              </div>
+            </details>
+          </div>
+        </aside>
+
+        <!-- AUDIO PANE (mounted with shared AudioPageController) -->
+        <aside id="web-audio-pane" class="web-audio-pane hidden">
+          <div id="web-audio-mount" class="page-panel"></div>
+        </aside>
+      </div>
+
+      <!-- VECTOR PDF STUDIO VIEW (mounted with shared PdfStudioController) -->
+      <section id="web-pdf-pane" class="web-pdf-pane hidden">
+        <div id="web-pdf-mount"></div>
+      </section>
+    </div>
+
+    <!-- ==================== MOBILE BOTTOM NAVIGATION ==================== -->
+    <nav class="web-bottom-nav" role="tablist">
+      <button id="web-bnav-sheet" class="web-bnav-btn active" type="button" role="tab" aria-selected="true">
+        <span class="web-bnav-ico">🎸</span>
+        <span data-i18n="web.nav.sheet">Аркуш</span>
+      </button>
+      <button id="web-bnav-tools" class="web-bnav-btn" type="button" role="tab" aria-selected="false">
+        <span class="web-bnav-ico">🎛</span>
+        <span data-i18n="web.nav.tools">Інструмент</span>
+      </button>
+      <button id="web-bnav-audio" class="web-bnav-btn" type="button" role="tab" aria-selected="false">
+        <span class="web-bnav-ico">🔊</span>
+        <span data-i18n="tab.audio">Аудіо</span>
+      </button>
+      <button id="web-bnav-pdf" class="web-bnav-btn" type="button" role="tab" aria-selected="false">
+        <span class="web-bnav-ico">📄</span>
+        <span data-i18n="web.nav.pdfShort">PDF</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ==================== SLIDE-OVER DRAWER: PROJECTS & IMPORT/EXPORT ==================== -->
+  <div id="web-drawer-backdrop" class="web-backdrop hidden"></div>
+  <aside id="web-drawer" class="web-drawer hidden" aria-label="Меню">
+    <div class="web-drawer-head">
+      <div class="web-drawer-brand">
+        <span>🎸</span>
+        <strong>Chord Diagrams Studio</strong>
+      </div>
+      <button id="web-drawer-close" class="web-icon-btn" type="button" aria-label="Close">✕</button>
+    </div>
+
+    <div class="web-drawer-body">
+      <!-- Projects -->
+      <div class="web-drawer-sec">
+        <div class="web-drawer-sec-head">
+          <span class="group-label" data-i18n="web.mySongs">Мої пісні</span>
+          <button id="web-btn-new-project" class="btn btn-mini btn-primary-inline" type="button" data-i18n="web.newSong">+ Нова</button>
+        </div>
+        <div id="web-projects-list" class="web-projects-list"></div>
+      </div>
+
+      <!-- Import -->
+      <div class="web-drawer-sec">
+        <div class="group-label" data-i18n="web.importTitle">Імпорт файлу</div>
+        <input id="web-import-file-input" type="file" accept=".xlsx,.json,.csv,.tsv,.txt" class="hidden" />
+        <button id="web-btn-import-file" class="btn btn-secondary" type="button">
+          📂 <span data-i18n="web.importBtn">Відкрити .xlsx / .json / .csv / .txt</span>
+        </button>
+        <div class="field-hint" data-i18n="web.importHint">
+          Підтримує таблиці Excel (.xlsx), зокрема вже перетворені сітки плагіна зі збереженими аплікатурами.
+        </div>
+      </div>
+
+      <!-- Export -->
+      <div class="web-drawer-sec">
+        <div class="group-label" data-i18n="web.exportTitle">Експорт та обмін</div>
+        <div class="web-drawer-actions">
+          <button id="web-exp-xlsx" class="btn btn-secondary" type="button">📊 <span data-i18n="web.expXlsx">Excel (.xlsx із сітками в клітинках)</span></button>
+          <button id="web-exp-pdf" class="btn btn-secondary" type="button">📄 <span data-i18n="web.expQuickPdf">Швидкий векторний PDF</span></button>
+          <button id="web-exp-png" class="btn btn-secondary" type="button">🖼 <span data-i18n="web.expPng">Зображення PNG</span></button>
+          <button id="web-exp-svg" class="btn btn-secondary" type="button">📐 <span data-i18n="web.expSvg">Векторний SVG</span></button>
+          <button id="web-exp-json" class="btn btn-secondary" type="button">💾 <span data-i18n="web.expJson">Резервна копія (.xcd.json)</span></button>
+          <button id="web-exp-share" class="btn btn-secondary" type="button">🔗 <span data-i18n="web.shareLink">Скопіювати посилання на пісню</span></button>
+        </div>
+      </div>
+
+      <!-- Excel Add-in Section -->
+      <div class="web-drawer-sec">
+        <div class="group-label" data-i18n="web.excelAddinSec">Надбудова для Microsoft Excel</div>
+        <p class="field-hint" data-i18n="web.excelAddinDesc">
+          Працюєте на ПК у Microsoft Excel? Встановіть нативну надбудову з кнопкою прямо на стрічці Excel:
+        </p>
+        <div class="web-drawer-actions">
+          <a class="btn btn-secondary" href="https://github.com/Mykola-Lyutenko/excel-chord-diagrams/releases/latest/download/ExcelChordDiagrams-Setup-win.exe" target="_blank" rel="noopener">🪟 Windows (.exe)</a>
+          <a class="btn btn-secondary" href="https://github.com/Mykola-Lyutenko/excel-chord-diagrams/releases/latest/download/ExcelChordDiagrams-Installer-macos.dmg" target="_blank" rel="noopener">🍎 macOS (.dmg)</a>
+          <a class="btn btn-secondary" href="./manifest.xml" download="manifest.xml">🌐 Excel Web (manifest.xml)</a>
+          <a class="btn btn-mini" href="https://github.com/Mykola-Lyutenko/excel-chord-diagrams" target="_blank" rel="noopener">GitHub (85 мов)</a>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ==================== MODAL: QUICK BULK TEXT EDITOR ==================== -->
+  <div id="web-quicktext-modal" class="web-modal hidden" role="dialog" aria-modal="true">
+    <div class="web-modal-card">
+      <div class="web-modal-head">
+        <strong data-i18n="web.quickTextModalTitle">Швидке введення або вставка пісні</strong>
+        <button id="web-qt-close" class="web-icon-btn" type="button">✕</button>
+      </div>
+      <p class="field-hint" data-i18n="web.quickTextModalDesc">
+        Вставте текст із буфера (Excel, Telegram, нотатки) або введіть акорди через «|» чи табуляцію. Заголовки на кшталт «ВСТУП» або «ПРИСПІВ» розпізнаються автоматично.
+      </p>
+      <textarea id="web-qt-textarea" class="web-qt-textarea" rows="10" spellcheck="false"></textarea>
+      <div class="web-modal-foot">
+        <button id="web-qt-cancel" class="btn btn-secondary" type="button" data-i18n="audio.preset.cancelBtn">Скасувати</button>
+        <button id="web-qt-apply" class="btn btn-primary-inline" type="button" data-i18n="web.quickTextApply">Застосувати до аркуша</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: EXPORT MENU & EXCEL INFO ==================== -->
+  <div id="web-export-modal" class="web-modal hidden" role="dialog" aria-modal="true">
+    <div class="web-modal-card web-modal-sm">
+      <div class="web-modal-head">
+        <strong data-i18n="web.exportTitle">Експорт та обмін</strong>
+        <button id="web-exp-modal-close" class="web-icon-btn" type="button">✕</button>
+      </div>
+      <div class="web-drawer-actions">
+        <button id="web-mexp-xlsx" class="btn btn-primary" type="button">📊 <span data-i18n="web.expXlsx">Excel (.xlsx із сітками в клітинках)</span></button>
+        <button id="web-mexp-pdf" class="btn btn-secondary" type="button">📄 <span data-i18n="web.expQuickPdf">Швидкий векторний PDF</span></button>
+        <button id="web-mexp-png" class="btn btn-secondary" type="button">🖼 <span data-i18n="web.expPng">Зображення PNG</span></button>
+        <button id="web-mexp-svg" class="btn btn-secondary" type="button">📐 <span data-i18n="web.expSvg">Векторний SVG</span></button>
+        <button id="web-mexp-json" class="btn btn-secondary" type="button">💾 <span data-i18n="web.expJson">Резервна копія (.xcd.json)</span></button>
+        <button id="web-mexp-share" class="btn btn-secondary" type="button">🔗 <span data-i18n="web.shareLink">Скопіювати посилання на пісню</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: iOS INSTALL / EXCEL ADD-IN INFO ==================== -->
+  <div id="web-info-modal" class="web-modal hidden" role="dialog" aria-modal="true">
+    <div class="web-modal-card web-modal-sm">
+      <div class="web-modal-head">
+        <strong id="web-info-modal-title">Info</strong>
+        <button id="web-info-modal-close" class="web-icon-btn" type="button">✕</button>
+      </div>
+      <div id="web-info-modal-body" class="web-info-modal-body"></div>
+    </div>
+  </div>
+
+  <script type="module" src="./src/web/main.ts"></script>
+</body>
+</html>
